@@ -59,6 +59,9 @@ export interface OrderInput {
   items: CartItem[];
 }
 
+/** pending = received; the admin panel (phase 3) moves orders through the rest. */
+export type OrderStatus = "pending" | "confirmed" | "shipped" | "delivered" | "cancelled";
+
 export interface Order extends OrderInput {
   id: string;
   orderNumber: string;
@@ -66,6 +69,7 @@ export interface Order extends OrderInput {
   deliveryCharge: number;
   subtotal: number;
   total: number;
-  status: "pending";
+  status: OrderStatus;
+  statusHistory: { status: OrderStatus; at: string }[];
   createdAt: string;
 }

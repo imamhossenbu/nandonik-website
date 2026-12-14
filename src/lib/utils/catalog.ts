@@ -1,3 +1,4 @@
+import { searchProducts } from "./search";
 import type { Category, Product } from "@/types";
 
 export type SortKey = "newest" | "price_asc" | "price_desc" | "discount";
@@ -37,7 +38,6 @@ export function getMaxDiscount(p: Product): number {
 }
 
 export function filterAndSortProducts(products: Product[], categories: Category[], query: ProductQuery): Product[] {
-  const categoryById = new Map(categories.map((c) => [c.id, c]));
   let result = products;
 
   if (query.category) {
@@ -55,12 +55,10 @@ export function filterAndSortProducts(products: Product[], categories: Category[
     result = result.filter((p) => p.variants.some((v) => wanted.has(v.label)));
   }
 
-  const q = query.q?.trim().toLowerCase();
-  if (q) {
-    result = result.filter((p) => {
-      const haystack = `${p.name} ${categoryById.get(p.categoryId)?.name ?? ""}`.toLowerCase();
-      return haystack.includes(q);
-    });
+  if (query.q?.trim()) {
+    // Bangla, English or Banglish ("modhu") — see utils/search.
+    const hits = new Set(searchProducts(result, categories, query.q).map((p) => p.id));
+    result = result.filter((p) => hits.has(p.id));
   }
 
   const sorted = [...result];

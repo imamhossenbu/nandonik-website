@@ -23,3 +23,24 @@ export function discountPercent(price: number, compareAt?: number): number | nul
   if (!compareAt || compareAt <= price) return null;
   return Math.round(((compareAt - price) / compareAt) * 100);
 }
+
+const BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+
+/** "10 ডিসেম্বর 2026" (optionally ", 4:05 PM") in Dhaka time. */
+export function formatDate(iso: string, withTime = false): string {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Dhaka",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    })
+      .formatToParts(new Date(iso))
+      .map((p) => [p.type, p.value]),
+  );
+  const date = `${parts.day} ${BN_MONTHS[Number(parts.month) - 1]} ${parts.year}`;
+  return withTime ? `${date}, ${parts.hour}:${parts.minute} ${parts.dayPeriod}` : date;
+}

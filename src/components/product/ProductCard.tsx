@@ -20,7 +20,7 @@ const LOW_STOCK = 5;
  * a full-width bar that slides up on hover (or keyboard focus) on desktop.
  */
 const actionCls =
-  "absolute right-2.5 bottom-2.5 z-10 grid h-10 w-10 place-items-center rounded-full bg-white text-navy shadow-lg ring-1 ring-navy/10 transition-all duration-300 hover:bg-navy hover:text-white " +
+  "absolute right-2.5 bottom-2.5 z-10 grid h-10 w-10 place-items-center rounded-full bg-white text-navy shadow-sm ring-1 ring-navy/10 transition-all duration-300 hover:bg-navy hover:text-white " +
   "lg:inset-x-3 lg:right-3 lg:bottom-3 lg:flex lg:h-11 lg:w-auto lg:translate-y-3 lg:items-center lg:justify-center lg:gap-2 lg:rounded-xl lg:bg-navy lg:text-sm lg:font-semibold lg:text-white lg:opacity-0 lg:ring-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:focus-visible:translate-y-0 lg:focus-visible:opacity-100 lg:hover:bg-navy-dark";
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
@@ -53,7 +53,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
     <motion.article
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-navy/6 shadow-[0_1px_2px_rgba(30,58,95,0.04),0_8px_24px_-16px_rgba(30,58,95,0.25)] transition-shadow duration-300 hover:shadow-[0_24px_48px_-20px_rgba(30,58,95,0.35)]"
+      className="group relative flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-navy/6 shadow-soft transition-shadow duration-300 hover:shadow-pop"
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-b from-sky/40 to-cream">
         <Link href={href} tabIndex={-1} className="absolute inset-0">

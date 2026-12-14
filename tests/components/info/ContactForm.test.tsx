@@ -20,6 +20,13 @@ describe("ContactForm", () => {
     render(<ContactForm />);
     fireEvent.change(screen.getByLabelText("আপনার নাম"), { target: { value: "রহিম উদ্দিন" } });
     fireEvent.change(screen.getByLabelText("মোবাইল নম্বর"), { target: { value: "01712345678" } });
+    const topic = screen.getByLabelText("বিষয়");
+    expect(topic).toHaveTextContent("অর্ডার সংক্রান্ত");
+    expect(topic).not.toHaveTextContent("অন্যান্য");
+    expect(document.querySelector("select")).toBeNull();
+    fireEvent.click(topic);
+    fireEvent.click(screen.getByRole("option", { name: /ডেলিভারি/ }));
+    expect(topic).toHaveTextContent("ডেলিভারি");
     fireEvent.change(screen.getByLabelText("বার্তা"), { target: { value: "আমার অর্ডার কবে আসবে জানতে চাই" } });
     fireEvent.click(screen.getByRole("button", { name: /বার্তা পাঠান/ }));
     await waitFor(() => expect(success).toHaveBeenCalled());

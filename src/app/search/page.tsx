@@ -17,7 +17,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
     return (
       <Container className="max-w-xl py-10">
         <SearchBar autoFocus />
-        <EmptyState icon={Search} title="কী খুঁজছেন?" description="পণ্যের নাম বা ক্যাটাগরি লিখে খুঁজুন — যেমন: আতর, ছাতা, ফ্যান।" />
+        <EmptyState icon={Search} title="কী খুঁজছেন?" description="পণ্যের নাম বা ক্যাটাগরি লিখে খুঁজুন — বাংলা, English বা Banglish — যেমন: আতর, modhu, umbrella।" />
       </Container>
     );
   }

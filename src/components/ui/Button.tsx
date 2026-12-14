@@ -5,7 +5,7 @@ type Variant = "cta" | "navy" | "outline" | "ghost";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  cta: "bg-cta-gradient text-navy-dark shadow-[0_8px_20px_-8px_rgba(245,158,11,0.7)] hover:brightness-105 ring-1 ring-amber-300/60",
+  cta: "bg-cta-gradient text-navy-dark shadow-[0_4px_10px_-6px_rgba(245,158,11,0.45)] hover:brightness-105 ring-1 ring-amber-300/60",
   navy: "bg-navy text-white hover:bg-navy-dark shadow-sm",
   outline: "border border-navy/20 bg-white text-navy hover:border-navy/40 hover:bg-sky/40",
   ghost: "text-navy hover:bg-sky/50",

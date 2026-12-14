@@ -35,7 +35,7 @@ export function VariantPicker({ product, selectedId, onSelect }: Props) {
               onClick={() => onSelect(v.id)}
               className={cn(
                 "relative inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-sm font-medium transition",
-                checked ? "border-navy bg-navy text-white shadow-md" : "border-navy/15 bg-white text-navy hover:border-navy/40",
+                checked ? "border-navy bg-navy text-white shadow-sm" : "border-navy/15 bg-white text-navy hover:border-navy/40",
                 out && "cursor-not-allowed border-dashed opacity-55 hover:border-navy/15",
               )}
             >

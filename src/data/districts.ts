@@ -20,3 +20,20 @@ export const DISTRICTS: string[] = [
   // ময়মনসিংহ বিভাগ
   "ময়মনসিংহ", "জামালপুর", "শেরপুর", "নেত্রকোণা",
 ];
+
+/** English names so customers can search "dhaka", "ctg" etc. Same order as DISTRICTS. */
+const EN = [
+  "dhaka", "gazipur", "narayanganj", "narsingdi", "manikganj", "munshiganj", "tangail",
+  "kishoreganj", "faridpur", "gopalganj", "madaripur", "rajbari", "shariatpur",
+  "chittagong chattogram ctg", "coxs bazar cox's bazar", "comilla cumilla", "feni", "noakhali", "lakshmipur", "chandpur",
+  "brahmanbaria", "khagrachari", "rangamati", "bandarban",
+  "rajshahi", "natore", "naogaon", "chapainawabganj", "pabna", "sirajganj", "bogura bogra", "joypurhat",
+  "khulna", "jessore jashore", "satkhira", "bagerhat", "narail", "magura", "jhenaidah", "kushtia",
+  "chuadanga", "meherpur",
+  "barisal barishal", "patuakhali", "bhola", "pirojpur", "jhalokati", "barguna",
+  "sylhet", "moulvibazar", "habiganj", "sunamganj",
+  "rangpur", "dinajpur", "thakurgaon", "panchagarh", "nilphamari", "lalmonirhat", "kurigram", "gaibandha",
+  "mymensingh", "jamalpur", "sherpur", "netrokona",
+];
+
+export const DISTRICT_EN: Record<string, string> = Object.fromEntries(DISTRICTS.map((d, i) => [d, EN[i] ?? ""]));

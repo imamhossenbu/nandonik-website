@@ -52,10 +52,11 @@ export function HeaderActions() {
       <AnimatePresence>
         {searchOpen && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="absolute inset-x-0 top-full overflow-hidden border-b border-navy/5 bg-white/95 px-4 pb-3 backdrop-blur md:hidden"
+            initial={{ y: -8, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -8, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="absolute inset-x-0 top-full border-b border-navy/5 bg-white/95 px-4 pb-3 backdrop-blur md:hidden"
           >
             <SearchBar autoFocus />
           </motion.div>

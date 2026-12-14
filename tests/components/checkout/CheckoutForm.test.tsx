@@ -10,10 +10,15 @@ import { useCartStore } from "@/store/cart";
 
 const line = { productId: "p1", variantId: "v1", slug: "p1", name: "মিশক আম্বার আতর", variantLabel: "6ml", image: "/products/attar-rose.jpg", price: 650, stock: 5 };
 
+function pickDistrict(name: string) {
+  fireEvent.click(screen.getByLabelText("জেলা"));
+  fireEvent.click(screen.getByRole("option", { name: new RegExp(name) }));
+}
+
 function fill() {
   fireEvent.change(screen.getByLabelText("আপনার নাম"), { target: { value: "রহিম উদ্দিন" } });
   fireEvent.change(screen.getByLabelText("মোবাইল নম্বর"), { target: { value: "01712345678" } });
-  fireEvent.change(screen.getByLabelText("জেলা"), { target: { value: "ঢাকা" } });
+  pickDistrict("^ঢাকা");
   fireEvent.change(screen.getByLabelText("পূর্ণ ঠিকানা"), { target: { value: "বাড়ি ১২, রোড ৫, ধানমন্ডি" } });
 }
 
@@ -34,11 +39,14 @@ describe("CheckoutForm", () => {
   it("updates delivery charge from the district", () => {
     useCartStore.getState().addItem(line, 2);
     render(<CheckoutForm />);
-    fireEvent.change(screen.getByLabelText("জেলা"), { target: { value: "ঢাকা" } });
+    expect(screen.getByTestId("delivery-charge")).toHaveTextContent("জেলা বাছাই করুন");
+    pickDistrict("^ঢাকা");
     expect(screen.getByTestId("delivery-charge")).toHaveTextContent("৳60");
+    expect(screen.getByTestId("district-zone")).toHaveTextContent("ঢাকার ভেতরে");
     expect(screen.getByTestId("order-total")).toHaveTextContent("৳1,360");
-    fireEvent.change(screen.getByLabelText("জেলা"), { target: { value: "খুলনা" } });
+    pickDistrict("^খুলনা");
     expect(screen.getByTestId("delivery-charge")).toHaveTextContent("৳120");
+    expect(screen.getByTestId("district-zone")).toHaveTextContent("ঢাকার বাইরে");
   });
 
   it("shows validation errors", async () => {

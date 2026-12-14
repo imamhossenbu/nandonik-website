@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Check, PhoneCall } from "lucide-react";
+import { Check, PackageSearch, PhoneCall } from "lucide-react";
 import Skeleton from "react-loading-skeleton";
 import { ButtonLink } from "@/components/ui/Button";
 import { getLastOrder } from "@/lib/api/orders";
@@ -30,7 +30,7 @@ export function OrderSuccess() {
         initial={{ scale: 0, rotate: -90 }}
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 200, damping: 14 }}
-        className="mx-auto grid h-24 w-24 place-items-center rounded-full bg-emerald-500 text-white shadow-[0_16px_40px_-12px_rgba(16,185,129,0.7)]"
+        className="mx-auto grid h-24 w-24 place-items-center rounded-full bg-emerald-500 text-white shadow-[0_8px_20px_-10px_rgba(16,185,129,0.45)]"
       >
         <Check className="h-12 w-12" strokeWidth={3} />
       </motion.div>
@@ -47,7 +47,13 @@ export function OrderSuccess() {
       <div className="text-left">
         <OrderSummary items={order.items} subtotal={order.subtotal} deliveryCharge={order.deliveryCharge} zone={order.deliveryZone} />
       </div>
-      <ButtonLink href="/shop" variant="cta" size="lg">আরও কেনাকাটা করুন</ButtonLink>
+      <div className="flex flex-col justify-center gap-3 sm:flex-row">
+        <ButtonLink href="/orders" variant="navy" size="lg">
+          <PackageSearch className="h-5 w-5" /> অর্ডার ট্র্যাক করুন
+        </ButtonLink>
+        <ButtonLink href="/shop" variant="cta" size="lg">আরও কেনাকাটা করুন</ButtonLink>
+      </div>
+      <p className="text-sm text-gray-500">অর্ডার নম্বরটি সংরক্ষণ করুন — যেকোনো ডিভাইস থেকে ট্র্যাক করতে লাগবে।</p>
     </div>
   );
 }

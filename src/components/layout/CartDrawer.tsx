@@ -41,7 +41,7 @@ export function CartDrawer() {
             role="dialog"
             aria-modal="true"
             aria-label="শপিং কার্ট"
-            className="absolute top-0 right-0 flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
+            className="absolute top-0 right-0 flex h-full w-full max-w-md flex-col bg-white shadow-pop"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}

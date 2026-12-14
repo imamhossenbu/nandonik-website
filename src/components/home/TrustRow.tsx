@@ -11,7 +11,7 @@ export function TrustRow() {
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
       {POINTS.map(({ icon: Icon, title, text }) => (
-        <div key={title} className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-navy/5 shadow-[0_4px_16px_-8px_rgba(30,58,95,0.15)] sm:p-5">
+        <div key={title} className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-navy/5 shadow-soft sm:p-5">
           <span className="bg-brand-gradient grid h-11 w-11 shrink-0 place-items-center rounded-full ring-1 ring-gold/30 sm:h-12 sm:w-12">
             <Icon className="text-navy h-5 w-5" />
           </span>

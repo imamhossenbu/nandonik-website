@@ -28,3 +28,12 @@ describe("discountPercent", () => {
     expect(discountPercent(1500, 1000)).toBeNull();
   });
 });
+
+import { formatDate } from "@/lib/utils/format";
+
+describe("formatDate", () => {
+  it("shows Dhaka time with a Bangla month and English digits", () => {
+    expect(formatDate("2026-12-10T10:05:00.000Z")).toBe("10 ডিসেম্বর 2026");
+    expect(formatDate("2026-12-10T19:30:00.000Z", true)).toBe("11 ডিসেম্বর 2026, 1:30 AM");
+  });
+});

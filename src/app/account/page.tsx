@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Heart, PackageSearch, ShieldCheck, Zap } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Heart, PackageSearch, ShieldCheck, Zap } from "lucide-react";
 import { AuthForms } from "@/components/account/AuthForms";
 import { LogoMark } from "@/components/layout/LogoMark";
 import { Container } from "@/components/ui/Container";
@@ -47,6 +48,17 @@ export default function AccountPage() {
           </aside>
           <AuthForms />
         </div>
+        <Link
+          href="/orders"
+          className="group mx-auto mt-6 flex max-w-5xl items-center gap-4 rounded-3xl bg-white p-5 ring-1 ring-navy/8 transition hover:-translate-y-0.5 hover:shadow-soft"
+        >
+          <span className="bg-gold-light text-navy grid h-12 w-12 shrink-0 place-items-center rounded-2xl"><PackageSearch className="h-6 w-6" /></span>
+          <span className="flex-1">
+            <span className="text-navy block font-bold">আমার অর্ডার</span>
+            <span className="text-sm text-gray-500">লগইন ছাড়াই এই ডিভাইস থেকে করা সব অর্ডার আর তার অবস্থা দেখুন</span>
+          </span>
+          <ArrowRight className="text-gold h-5 w-5 transition-transform group-hover:translate-x-1" />
+        </Link>
       </Container>
     </div>
   );

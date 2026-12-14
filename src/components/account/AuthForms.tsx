@@ -9,6 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/Button";
+import { FormField, inputClass } from "@/components/ui/FormField";
 import { cn } from "@/lib/utils/cn";
 import { isValidBdPhone } from "@/lib/utils/phone";
 
@@ -27,33 +28,8 @@ const registerSchema = loginSchema
 type LoginValues = z.infer<typeof loginSchema>;
 type RegisterValues = z.infer<typeof registerSchema>;
 
-const inputCls =
-  "w-full rounded-xl border border-navy/15 bg-white py-3 pr-4 pl-11 text-[15px] text-navy placeholder:text-gray-400 transition focus:border-gold focus:ring-4 focus:ring-gold/20 focus:outline-none aria-invalid:border-rose-400";
-
-function IconField({
-  id,
-  label,
-  icon: Icon,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="text-navy block text-sm font-semibold">{label}</label>
-      <div className="relative">
-        <Icon className="pointer-events-none absolute top-1/2 left-4 h-4.5 w-4.5 -translate-y-1/2 text-gray-400" />
-        {children}
-      </div>
-      {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
-    </div>
-  );
-}
+const inputCls = inputClass(true);
+const IconField = FormField;
 
 function PasswordInput({ id, invalid, ...props }: { id: string; invalid: boolean } & React.ComponentProps<"input">) {
   const [show, setShow] = useState(false);
@@ -81,10 +57,10 @@ function LoginForm() {
   return (
     <form noValidate className="space-y-4" onSubmit={(e) => handleSubmit(comingSoon)(e)}>
       <IconField id="phone" label="মোবাইল নম্বর" icon={Phone} error={errors.phone?.message}>
-        <input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" aria-invalid={!!errors.phone} className={inputCls} {...register("phone")} />
+        <input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="যেমন: 01712345678" aria-invalid={!!errors.phone} className={inputCls} {...register("phone")} />
       </IconField>
       <IconField id="password" label="পাসওয়ার্ড" icon={Lock} error={errors.password?.message}>
-        <PasswordInput id="password" autoComplete="current-password" placeholder="••••••" invalid={!!errors.password} {...register("password")} />
+        <PasswordInput id="password" autoComplete="current-password" placeholder="আপনার পাসওয়ার্ড" invalid={!!errors.password} {...register("password")} />
       </IconField>
       <div className="flex justify-end">
         <button type="button" onClick={comingSoon} className="text-gold hover:text-navy text-sm font-semibold">
@@ -111,14 +87,14 @@ function RegisterForm() {
         <input id="name" autoComplete="name" placeholder="যেমন: রহিম উদ্দিন" aria-invalid={!!errors.name} className={inputCls} {...register("name")} />
       </IconField>
       <IconField id="phone" label="মোবাইল নম্বর" icon={Phone} error={errors.phone?.message}>
-        <input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" aria-invalid={!!errors.phone} className={inputCls} {...register("phone")} />
+        <input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="যেমন: 01712345678" aria-invalid={!!errors.phone} className={inputCls} {...register("phone")} />
       </IconField>
       <div className="grid gap-4 sm:grid-cols-2">
         <IconField id="password" label="পাসওয়ার্ড" icon={Lock} error={errors.password?.message}>
           <PasswordInput id="password" autoComplete="new-password" placeholder="কমপক্ষে 6 অক্ষর" invalid={!!errors.password} {...register("password")} />
         </IconField>
         <IconField id="confirm" label="পাসওয়ার্ড আবার লিখুন" icon={Lock} error={errors.confirm?.message}>
-          <PasswordInput id="confirm" autoComplete="new-password" placeholder="••••••" invalid={!!errors.confirm} {...register("confirm")} />
+          <PasswordInput id="confirm" autoComplete="new-password" placeholder="পাসওয়ার্ডটি আবার লিখুন" invalid={!!errors.confirm} {...register("confirm")} />
         </IconField>
       </div>
       <div>
@@ -143,7 +119,7 @@ export function AuthForms() {
   const isRegister = tab === "register";
 
   return (
-    <div className="rounded-3xl bg-white p-6 shadow-[0_30px_60px_-30px_rgba(30,58,95,0.45)] ring-1 ring-navy/8 sm:p-9">
+    <div className="rounded-3xl bg-white p-6 shadow-soft ring-1 ring-navy/8 sm:p-9">
       <h2 className="text-navy text-2xl font-bold">{isRegister ? "নতুন অ্যাকাউন্ট খুলুন" : "আবার স্বাগতম!"}</h2>
       <p className="mt-1 mb-6 text-sm text-gray-500">
         {isRegister ? "মাত্র এক মিনিটে অ্যাকাউন্ট খুলে সুবিধাগুলো নিন" : "আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন"}

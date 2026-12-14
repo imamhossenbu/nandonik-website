@@ -87,7 +87,7 @@ export function ProductGallery({ images, active, onChange, alt, discount }: Prop
               type="button"
               aria-label="আগের ছবি"
               onClick={() => step(-1)}
-              className="text-navy absolute top-1/2 left-3 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-md transition hover:scale-105 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+              className="text-navy absolute top-1/2 left-3 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-sm transition hover:scale-105 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -95,7 +95,7 @@ export function ProductGallery({ images, active, onChange, alt, discount }: Prop
               type="button"
               aria-label="পরের ছবি"
               onClick={() => step(1)}
-              className="text-navy absolute top-1/2 right-3 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-md transition hover:scale-105 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+              className="text-navy absolute top-1/2 right-3 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-sm transition hover:scale-105 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
             >
               <ChevronRight className="h-5 w-5" />
             </button>

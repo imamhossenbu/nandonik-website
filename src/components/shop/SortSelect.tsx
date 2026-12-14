@@ -100,7 +100,7 @@ export function SortSelect({ basePath, current }: { basePath: string; current: P
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-2xl bg-white p-1.5 shadow-[0_20px_40px_-12px_rgba(30,58,95,0.3)] ring-1 ring-navy/10 focus:outline-none"
+            className="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-2xl bg-white p-1.5 shadow-pop ring-1 ring-navy/10 focus:outline-none"
           >
             {OPTIONS.map((o, i) => {
               const isSel = i === selected;

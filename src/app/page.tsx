@@ -47,7 +47,7 @@ export default function Home() {
           <div className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-gold/10" />
           <p className="text-gold font-latin text-sm font-semibold tracking-widest">CASH ON DELIVERY</p>
           <h2 className="mt-2 text-2xl font-bold sm:text-4xl">অগ্রিম টাকা লাগবে না — পণ্য হাতে পেয়ে পেমেন্ট করুন</h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-white/75 sm:text-base">ঢাকার ভেতরে ডেলিভারি ৳৬০, ঢাকার বাইরে ৳১২০। অর্ডারের পর আমাদের প্রতিনিধি ফোন করে নিশ্চিত করবেন।</p>
+          <p className="mx-auto mt-3 max-w-xl text-sm text-white/75 sm:text-base">ঢাকার ভেতরে ডেলিভারি ৳60, ঢাকার বাইরে ৳120। অর্ডারের পর আমাদের প্রতিনিধি ফোন করে নিশ্চিত করবেন।</p>
         </div>
       </Container>
 

@@ -4,7 +4,7 @@ import { ProductGrid, ProductGridSkeleton } from "@/components/product/ProductGr
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { ProductQuery } from "@/lib/utils/catalog";
-import { toBanglaDigits } from "@/lib/utils/format";
+import { formatNumber } from "@/lib/utils/format";
 import type { Category, Product } from "@/types";
 import { MobileFilterSheet } from "./MobileFilterSheet";
 import { ShopFilters } from "./ShopFilters";
@@ -46,7 +46,7 @@ export function ShopView({ title, subtitle, products, categories, basePath, curr
         </aside>
         <section>
           <div className="mb-5 flex items-center justify-between gap-3">
-            <p className="text-sm text-gray-500">{toBanglaDigits(products.length)}টি পণ্য</p>
+            <p className="text-sm text-gray-500">{formatNumber(products.length)}টি পণ্য</p>
             <div className="flex items-center gap-2">
               <MobileFilterSheet key={key} basePath={basePath} categories={categories} current={current} lockCategory={lockCategory} />
               <SortSelect basePath={basePath} current={current} />

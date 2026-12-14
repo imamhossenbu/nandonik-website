@@ -12,7 +12,7 @@ import "swiper/css";
 import "swiper/css/effect-fade";
 import type { HeroSlide } from "@/data/hero-slides";
 import { cn } from "@/lib/utils/cn";
-import { toBanglaDigits } from "@/lib/utils/format";
+import { formatNumber } from "@/lib/utils/format";
 
 const frame = "relative mx-auto w-full max-w-7xl px-0 sm:px-6 sm:pt-4";
 const card = "relative block aspect-[16/9] overflow-hidden bg-cream sm:rounded-3xl sm:shadow-[0_18px_50px_-24px_rgba(30,58,95,0.45)] sm:ring-1 sm:ring-navy/5";
@@ -105,7 +105,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
             <button
               key={s.id}
               type="button"
-              aria-label={`স্লাইড ${toBanglaDigits(i + 1)}`}
+              aria-label={`স্লাইড ${formatNumber(i + 1)}`}
               aria-current={active === i}
               onClick={() => swiperRef.current?.slideToLoop(i)}
               className={cn("h-2.5 rounded-full transition-all", active === i ? "bg-navy w-8" : "w-2.5 bg-navy/25 hover:bg-navy/40")}

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Banknote } from "lucide-react";
-import { formatPrice, toBanglaDigits } from "@/lib/utils/format";
+import { formatPrice, formatNumber } from "@/lib/utils/format";
 import type { CartItem, DeliveryZone } from "@/types";
 
 interface Props {
@@ -20,7 +20,7 @@ export function OrderSummary({ items, subtotal, deliveryCharge, zone }: Props) {
             <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-sky/40">
               <Image src={i.image} alt={i.name} fill sizes="56px" className="object-cover" />
               <span className="bg-navy absolute -top-0 -right-0 grid h-5 min-w-5 place-items-center rounded-bl-lg px-1 text-[10px] font-bold text-white">
-                {toBanglaDigits(i.qty)}
+                {formatNumber(i.qty)}
               </span>
             </div>
             <div className="min-w-0 flex-1">

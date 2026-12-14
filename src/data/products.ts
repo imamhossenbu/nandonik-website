@@ -14,7 +14,7 @@ function sizes(productId: string, specs: SizeSpec[]): ProductVariant[] {
 }
 
 const ATTAR_NOTE =
-  "\n\n• অ্যালকোহলমুক্ত, ত্বকে সরাসরি ব্যবহারযোগ্য\n• দীর্ঘস্থায়ী সুগন্ধ (৮–১২ ঘণ্টা)\n• রোল-অন বোতল, সহজে বহনযোগ্য";
+  "\n\n• অ্যালকোহলমুক্ত, ত্বকে সরাসরি ব্যবহারযোগ্য\n• দীর্ঘস্থায়ী সুগন্ধ (8–12 ঘণ্টা)\n• রোল-অন বোতল, সহজে বহনযোগ্য";
 
 export const PRODUCTS: Product[] = [
   {
@@ -113,7 +113,7 @@ export const PRODUCTS: Product[] = [
     slug: "auto-open-folding-umbrella",
     categoryId: "cat-umbrella",
     description:
-      "এক বাটনে খোলা ও বন্ধ। ৩ ভাঁজের কমপ্যাক্ট ডিজাইন, ব্যাগে সহজে রাখা যায়।\n\n• মজবুত ফাইবারগ্লাস রিব\n• পানি-নিরোধক টেফলন কাপড়\n• ইউভি সুরক্ষা",
+      "এক বাটনে খোলা ও বন্ধ। 3 ভাঁজের কমপ্যাক্ট ডিজাইন, ব্যাগে সহজে রাখা যায়।\n\n• মজবুত ফাইবারগ্লাস রিব\n• পানি-নিরোধক টেফলন কাপড়\n• ইউভি সুরক্ষা",
     images: ["/products/umbrella-auto-black.jpg", "/products/umbrella-auto-teal.jpg"],
     basePrice: 750,
     variantType: "color",
@@ -132,7 +132,7 @@ export const PRODUCTS: Product[] = [
     name: "উইন্ডপ্রুফ বড় ছাতা",
     slug: "windproof-large-umbrella",
     categoryId: "cat-umbrella",
-    description: "ঝড়ো বাতাসেও উল্টে যায় না। বড় ছাউনি, দুজনের জন্য যথেষ্ট।\n\n• ডাবল ক্যানোপি ডিজাইন\n• কাঠের হাতল\n• ১২০ সেমি ব্যাস",
+    description: "ঝড়ো বাতাসেও উল্টে যায় না। বড় ছাউনি, দুজনের জন্য যথেষ্ট।\n\n• ডাবল ক্যানোপি ডিজাইন\n• কাঠের হাতল\n• 120 সেমি ব্যাস",
     images: ["/products/umbrella-windproof.jpg", "/products/umbrella-windproof-2.jpg"],
     basePrice: 950,
     compareAtPrice: 1300,
@@ -179,7 +179,7 @@ export const PRODUCTS: Product[] = [
     slug: "rechargeable-handheld-mini-fan",
     categoryId: "cat-fan",
     description:
-      "হাতে ধরে বা টেবিলে রেখে ব্যবহার করুন। ইউএসবি-সি চার্জিং, একবার চার্জে ৬–১০ ঘণ্টা।\n\n• ৩ স্পিড মোড\n• ২০০০mAh ব্যাটারি\n• নিঃশব্দ মোটর",
+      "হাতে ধরে বা টেবিলে রেখে ব্যবহার করুন। ইউএসবি-সি চার্জিং, একবার চার্জে 6–10 ঘণ্টা।\n\n• 3 স্পিড মোড\n• 2000mAh ব্যাটারি\n• নিঃশব্দ মোটর",
     images: ["/products/fan-handheld-pink.jpg"],
     basePrice: 650,
     variantType: "color",
@@ -198,7 +198,7 @@ export const PRODUCTS: Product[] = [
     name: "মেটাল ডেস্ক ফ্যান (ইউএসবি)",
     slug: "metal-desk-fan-usb",
     categoryId: "cat-fan",
-    description: "ভিনটেজ লুকের মজবুত মেটাল ফ্যান। ল্যাপটপ বা পাওয়ার ব্যাংক থেকে চলে।\n\n• ৩৬০° ঘোরানো যায়\n• ৬ ইঞ্চি ব্লেড",
+    description: "ভিনটেজ লুকের মজবুত মেটাল ফ্যান। ল্যাপটপ বা পাওয়ার ব্যাংক থেকে চলে।\n\n• 360° ঘোরানো যায়\n• 6 ইঞ্চি ব্লেড",
     images: ["/products/fan-desk-metal.jpg"],
     basePrice: 890,
     compareAtPrice: 1200,

@@ -1,7 +1,7 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
-import { toBanglaDigits } from "@/lib/utils/format";
+import { formatNumber } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 
 interface Props {
@@ -27,7 +27,7 @@ export function QuantityStepper({ value, min = 1, max, onChange, size = "md", cl
         <Minus className="h-4 w-4" />
       </button>
       <span aria-live="polite" className={cn("min-w-8 text-center font-semibold text-navy", size === "sm" && "text-sm")}>
-        {toBanglaDigits(value)}
+        {formatNumber(value)}
       </span>
       <button
         type="button"

@@ -2,9 +2,9 @@ import { BadgeCheck, RotateCcw, Truck, Zap } from "lucide-react";
 
 const POINTS = [
   { icon: Truck, title: "ক্যাশ অন ডেলিভারি", text: "পণ্য হাতে পেয়ে টাকা দিন" },
-  { icon: BadgeCheck, title: "১০০% কোয়ালিটি গ্যারান্টি", text: "যাচাই করা প্রিমিয়াম পণ্য" },
-  { icon: RotateCcw, title: "সহজ রিটার্ন", text: "সমস্যা হলে ৭ দিনের মধ্যে" },
-  { icon: Zap, title: "দ্রুত ডেলিভারি", text: "ঢাকায় ১–২, বাইরে ২–৪ দিন" },
+  { icon: BadgeCheck, title: "100% কোয়ালিটি গ্যারান্টি", text: "যাচাই করা প্রিমিয়াম পণ্য" },
+  { icon: RotateCcw, title: "সহজ রিটার্ন", text: "সমস্যা হলে 7 দিনের মধ্যে" },
+  { icon: Zap, title: "দ্রুত ডেলিভারি", text: "ঢাকায় 1–2, বাইরে 2–4 দিন" },
 ];
 
 export function TrustRow() {

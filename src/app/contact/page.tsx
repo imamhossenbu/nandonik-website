@@ -13,7 +13,7 @@ export default function ContactPage() {
   ];
   return (
     <InfoPage title="যোগাযোগ">
-      <p>অর্ডার, ডেলিভারি বা যেকোনো প্রশ্নে আমাদের সাথে যোগাযোগ করুন। সকাল ১০টা থেকে রাত ৮টা পর্যন্ত।</p>
+      <p>অর্ডার, ডেলিভারি বা যেকোনো প্রশ্নে আমাদের সাথে যোগাযোগ করুন। সকাল 10টা থেকে রাত 8টা পর্যন্ত।</p>
       <div className="grid gap-4 sm:grid-cols-3">
         {rows.map(({ icon: Icon, label, value }) => (
           <div key={label} className="rounded-2xl bg-white p-5 ring-1 ring-navy/10">

@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 import { Badge } from "@/components/ui/Badge";
 import { buttonClasses, Button } from "@/components/ui/Button";
 import { getDisplayPrice, getTotalStock } from "@/lib/utils/catalog";
-import { discountPercent, toBanglaDigits } from "@/lib/utils/format";
+import { discountPercent, formatNumber } from "@/lib/utils/format";
 import { useCartStore } from "@/store/cart";
 import type { Product } from "@/types";
 import { PriceTag } from "./PriceTag";
@@ -52,7 +52,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5">
-          {off && <Badge>{toBanglaDigits(off)}% ছাড়</Badge>}
+          {off && <Badge>{formatNumber(off)}% ছাড়</Badge>}
           {product.isNew && <Badge tone="navy">নতুন</Badge>}
         </div>
         {stock === 0 && (

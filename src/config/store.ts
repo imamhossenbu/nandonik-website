@@ -3,7 +3,7 @@ import type { DeliveryZone } from "@/types";
 export const STORE = {
   name: "Nandonik",
   tagline: "সব দরকারি পণ্য এক ঠিকানায়",
-  phone: "০১XXXXXXXXX",
+  phone: "01XXXXXXXXX",
   email: "info@example.com",
   address: "ঢাকা, বাংলাদেশ",
   insideDhakaDistrict: "ঢাকা",

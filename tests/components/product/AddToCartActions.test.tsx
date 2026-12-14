@@ -31,13 +31,13 @@ describe("AddToCartActions", () => {
   it("preselects the first in-stock variant", () => {
     render(<AddToCartActions product={attar} />);
     expect(screen.getByRole("radio", { name: /6ml/ })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByTestId("product-price")).toHaveTextContent("৳৬৫০");
+    expect(screen.getByTestId("product-price")).toHaveTextContent("৳650");
   });
 
   it("updates the price when another variant is chosen", () => {
     render(<AddToCartActions product={attar} />);
     fireEvent.click(screen.getByRole("radio", { name: /12ml/ }));
-    expect(screen.getByTestId("product-price")).toHaveTextContent("৳১,২০০");
+    expect(screen.getByTestId("product-price")).toHaveTextContent("৳1,200");
   });
 
   it("disables an out-of-stock variant and labels it", () => {

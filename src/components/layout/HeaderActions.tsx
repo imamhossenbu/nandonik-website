@@ -5,7 +5,7 @@ import { Heart, Search, ShoppingBag, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { useHydrated } from "@/lib/hooks/useHydrated";
-import { toBanglaDigits } from "@/lib/utils/format";
+import { formatNumber } from "@/lib/utils/format";
 import { cartCount, useCartStore } from "@/store/cart";
 import { useUiStore } from "@/store/ui";
 import { useWishlistStore } from "@/store/wishlist";
@@ -20,7 +20,7 @@ function CountBadge({ n }: { n: number }) {
       animate={{ scale: 1 }}
       className="bg-cta-gradient text-navy-dark absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold"
     >
-      {toBanglaDigits(n)}
+      {formatNumber(n)}
     </motion.span>
   );
 }

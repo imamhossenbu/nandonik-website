@@ -18,7 +18,7 @@ describe("CartDrawer", () => {
     render(<CartDrawer />);
     expect(screen.getByText("মিশক আম্বার আতর")).toBeInTheDocument();
     expect(screen.getByText("রংধনু ছাতা")).toBeInTheDocument();
-    expect(screen.getByTestId("cart-subtotal")).toHaveTextContent("৳১,৮৫০");
+    expect(screen.getByTestId("cart-subtotal")).toHaveTextContent("৳1,850");
     expect(screen.getByRole("link", { name: /চেকআউট/ })).toHaveAttribute("href", "/checkout");
   });
 

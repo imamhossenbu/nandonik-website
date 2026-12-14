@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { discountPercent, formatPrice, toBanglaDigits } from "@/lib/utils/format";
+import { discountPercent, formatNumber, formatPrice } from "@/lib/utils/format";
 
 describe("formatPrice", () => {
-  it("formats with taka sign and Bangla digits", () => {
-    expect(formatPrice(1200)).toBe("৳১,২০০");
+  it("formats with taka sign and English digits (easier to read than Bangla digits)", () => {
+    expect(formatPrice(1200)).toBe("৳1,200");
   });
   it("uses lakh grouping", () => {
-    expect(formatPrice(120000)).toBe("৳১,২০,০০০");
+    expect(formatPrice(120000)).toBe("৳1,20,000");
   });
 });
 
-describe("toBanglaDigits", () => {
-  it("converts digits", () => {
-    expect(toBanglaDigits(50)).toBe("৫০");
-    expect(toBanglaDigits("01712")).toBe("০১৭১২");
+describe("formatNumber", () => {
+  it("keeps English digits", () => {
+    expect(formatNumber(50)).toBe("50");
+    expect(formatNumber("01712")).toBe("01712");
   });
 });
 

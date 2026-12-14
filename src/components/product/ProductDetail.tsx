@@ -32,8 +32,8 @@ export function ProductDetail({ product, category }: { product: Product; categor
         />
         <ul className="grid gap-3 rounded-2xl bg-cream/70 p-4 text-sm text-gray-700 ring-1 ring-gold/20 sm:grid-cols-3">
           <li className="flex items-center gap-2"><Truck className="text-navy h-5 w-5 shrink-0" />ক্যাশ অন ডেলিভারি</li>
-          <li className="flex items-center gap-2"><ShieldCheck className="text-navy h-5 w-5 shrink-0" />১০০% আসল পণ্য</li>
-          <li className="flex items-center gap-2"><RotateCcw className="text-navy h-5 w-5 shrink-0" />৭ দিনে রিটার্ন</li>
+          <li className="flex items-center gap-2"><ShieldCheck className="text-navy h-5 w-5 shrink-0" />100% আসল পণ্য</li>
+          <li className="flex items-center gap-2"><RotateCcw className="text-navy h-5 w-5 shrink-0" />7 দিনে রিটার্ন</li>
         </ul>
         <div>
           <h2 className="text-navy mb-2 text-lg font-semibold">পণ্যের বিবরণ</h2>

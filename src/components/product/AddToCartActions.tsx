@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
-import { discountPercent, toBanglaDigits } from "@/lib/utils/format";
+import { discountPercent, formatNumber } from "@/lib/utils/format";
 import { useCartStore } from "@/store/cart";
 import type { Product } from "@/types";
 import { PriceTag } from "./PriceTag";
@@ -59,7 +59,7 @@ export function AddToCartActions({ product, onVariantChange }: Props) {
         <div data-testid="product-price">
           <PriceTag price={price} compareAtPrice={compareAt} size="lg" />
         </div>
-        {off && <Badge className="text-sm">{toBanglaDigits(off)}% ছাড়</Badge>}
+        {off && <Badge className="text-sm">{formatNumber(off)}% ছাড়</Badge>}
       </div>
 
       <VariantPicker
@@ -76,7 +76,7 @@ export function AddToCartActions({ product, onVariantChange }: Props) {
         {stock <= 0 ? (
           <span className="font-semibold text-rose-600">স্টক শেষ</span>
         ) : stock <= 5 ? (
-          <span className="font-semibold text-amber-600">মাত্র {toBanglaDigits(stock)}টি বাকি — তাড়াতাড়ি অর্ডার করুন</span>
+          <span className="font-semibold text-amber-600">মাত্র {formatNumber(stock)}টি বাকি — তাড়াতাড়ি অর্ডার করুন</span>
         ) : (
           <span className="font-semibold text-emerald-600">স্টকে আছে</span>
         )}

@@ -13,7 +13,7 @@ export function Footer() {
           <p className="text-sm leading-relaxed">{STORE.tagline}। প্রিমিয়াম কোয়ালিটি ও সাশ্রয়ী মূল্যে।</p>
           <div className="flex gap-3 pt-2 text-xs">
             <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><Truck className="text-gold h-3.5 w-3.5" />ক্যাশ অন ডেলিভারি</span>
-            <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><ShieldCheck className="text-gold h-3.5 w-3.5" />১০০% কোয়ালিটি</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><ShieldCheck className="text-gold h-3.5 w-3.5" />100% কোয়ালিটি</span>
           </div>
         </div>
         <div>
@@ -45,7 +45,7 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-white/60 sm:px-6">
-          © ২০২৬ {STORE.name}। সর্বস্বত্ব সংরক্ষিত।
+          © 2026 {STORE.name}। সর্বস্বত্ব সংরক্ষিত।
         </p>
       </div>
     </footer>

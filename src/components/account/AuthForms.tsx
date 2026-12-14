@@ -11,7 +11,7 @@ import { isValidBdPhone } from "@/lib/utils/phone";
 
 const loginSchema = z.object({
   phone: z.string().refine(isValidBdPhone, "সঠিক মোবাইল নম্বর দিন"),
-  password: z.string().min(6, "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের"),
+  password: z.string().min(6, "পাসওয়ার্ড কমপক্ষে 6 অক্ষরের"),
 });
 const registerSchema = loginSchema.extend({ name: z.string().trim().min(3, "নাম লিখুন") });
 type RegisterValues = z.infer<typeof registerSchema>;

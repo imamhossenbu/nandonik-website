@@ -20,9 +20,9 @@ describe("ProductCard", () => {
   it("shows name, price, compare price and discount badge", () => {
     render(<ProductCard product={base} />);
     expect(screen.getByText("উইন্ডপ্রুফ বড় ছাতা")).toBeInTheDocument();
-    expect(screen.getByText("৳৭৫০")).toBeInTheDocument();
-    expect(screen.getByText("৳১,৫০০")).toBeInTheDocument();
-    expect(screen.getByText("৫০% ছাড়")).toBeInTheDocument();
+    expect(screen.getByText("৳750")).toBeInTheDocument();
+    expect(screen.getByText("৳1,500")).toBeInTheDocument();
+    expect(screen.getByText("50% ছাড়")).toBeInTheDocument();
   });
 
   it("links to the product page", () => {

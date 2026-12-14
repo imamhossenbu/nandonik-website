@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, LayoutGrid, ShoppingBag, User } from "lucide-react";
 import { useHydrated } from "@/lib/hooks/useHydrated";
-import { toBanglaDigits } from "@/lib/utils/format";
+import { formatNumber } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 import { cartCount, useCartStore } from "@/store/cart";
 import { useUiStore } from "@/store/ui";
@@ -28,7 +28,7 @@ function Nav({ pathname }: { pathname: string | null }) {
             <ShoppingBag className="h-5 w-5" />
             {hydrated && count > 0 && (
               <span className="bg-cta-gradient text-navy-dark absolute -top-2 -right-3 grid h-4.5 min-w-4.5 place-items-center rounded-full px-1 text-[10px] font-bold">
-                {toBanglaDigits(count)}
+                {formatNumber(count)}
               </span>
             )}
           </span>

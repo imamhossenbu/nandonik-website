@@ -63,7 +63,7 @@ export function CartPageView() {
             <span>সাবটোটাল</span>
             <span>{formatPrice(cartSubtotal(items))}</span>
           </div>
-          <p className="text-sm text-gray-500">ডেলিভারি চার্জ: ঢাকার ভেতরে ৳৬০, বাইরে ৳১২০ — চেকআউটে যোগ হবে।</p>
+          <p className="text-sm text-gray-500">ডেলিভারি চার্জ: ঢাকার ভেতরে ৳60, বাইরে ৳120 — চেকআউটে যোগ হবে।</p>
           <ButtonLink href="/checkout" variant="cta" size="lg" className="w-full">চেকআউট করুন</ButtonLink>
           <ButtonLink href="/shop" variant="ghost" className="w-full">আরও কেনাকাটা করুন</ButtonLink>
         </div>

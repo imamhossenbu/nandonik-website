@@ -35,10 +35,10 @@ describe("CheckoutForm", () => {
     useCartStore.getState().addItem(line, 2);
     render(<CheckoutForm />);
     fireEvent.change(screen.getByLabelText("জেলা"), { target: { value: "ঢাকা" } });
-    expect(screen.getByTestId("delivery-charge")).toHaveTextContent("৳৬০");
-    expect(screen.getByTestId("order-total")).toHaveTextContent("৳১,৩৬০");
+    expect(screen.getByTestId("delivery-charge")).toHaveTextContent("৳60");
+    expect(screen.getByTestId("order-total")).toHaveTextContent("৳1,360");
     fireEvent.change(screen.getByLabelText("জেলা"), { target: { value: "খুলনা" } });
-    expect(screen.getByTestId("delivery-charge")).toHaveTextContent("৳১২০");
+    expect(screen.getByTestId("delivery-charge")).toHaveTextContent("৳120");
   });
 
   it("shows validation errors", async () => {
@@ -70,6 +70,6 @@ describe("CheckoutForm", () => {
     await waitFor(() => expect(useCartStore.getState().items).toEqual([]));
     expect(screen.queryByText("আপনার কার্ট খালি")).not.toBeInTheDocument();
     expect(screen.getByText("মিশক আম্বার আতর")).toBeInTheDocument();
-    expect(screen.getByTestId("order-total")).toHaveTextContent("৳৭১০");
+    expect(screen.getByTestId("order-total")).toHaveTextContent("৳710");
   });
 });

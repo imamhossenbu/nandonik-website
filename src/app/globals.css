@@ -65,3 +65,20 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-page-in, .animate-rise { animation: none; }
 }
+
+/* Review wall (CustomerReviews): seamless loops over a duplicated list; pause on hover. */
+@keyframes marquee-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes marquee-x { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes review-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.marquee-up { animation: marquee-up 38s linear infinite; }
+.marquee-down { animation: marquee-up 44s linear infinite reverse; }
+.marquee-x { animation: marquee-x 40s linear infinite; }
+.marquee-pause:hover .marquee-up,
+.marquee-pause:hover .marquee-down,
+.marquee-pause:hover .marquee-x { animation-play-state: paused; }
+.review-progress { animation: review-progress 6s linear both; transform-origin: left; }
+.review-paused .review-progress { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-up, .marquee-down, .marquee-x { animation: none; }
+  .review-progress { animation: none; transform: scaleX(1); }
+}

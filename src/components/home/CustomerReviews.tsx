@@ -1,60 +1,188 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { BadgeCheck, Quote, Star } from "lucide-react";
-import { SectionHeading } from "@/components/home/SectionHeading";
-import { cn } from "@/lib/utils/cn";
+import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
+import { useState } from "react";
+import { PRODUCTS } from "@/data/products";
 import type { Review } from "@/data/reviews";
+import { cn } from "@/lib/utils/cn";
 
-function Stars({ rating }: { rating: number }) {
+const productImage = new Map(PRODUCTS.map((p) => [p.slug, p.images[0]]));
+
+function Stars({ rating, className }: { rating: number; className?: string }) {
   return (
-    <span role="img" aria-label={`${rating} এর মধ্যে 5 স্টার`} className="flex gap-0.5">
+    <span role="img" aria-label={`${rating} এর মধ্যে 5 স্টার`} className={cn("flex gap-0.5", className)}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} className={cn("h-4 w-4", i <= rating ? "fill-gold text-gold" : "fill-gray-200 text-gray-200")} />
+        <Star key={i} aria-hidden className={cn("h-4 w-4", i <= rating ? "fill-gold text-gold" : "fill-white/15 text-white/15")} />
       ))}
     </span>
   );
 }
 
+function Avatar({ name, className }: { name: string; className?: string }) {
+  return <span className={cn("grid shrink-0 place-items-center rounded-full font-bold", className)}>{name.charAt(0)}</span>;
+}
+
+/** Compact card for the scrolling wall. */
+function WallCard({ r, as: Tag = "article" }: { r: Review; as?: "article" | "div" }) {
+  const img = productImage.get(r.productSlug);
+  return (
+    <Tag className="rounded-2xl bg-white p-4 text-left text-navy shadow-soft">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex gap-0.5" aria-label={`${r.rating} এর মধ্যে 5 স্টার`} role="img">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <Star key={i} aria-hidden className={cn("h-3.5 w-3.5", i <= r.rating ? "fill-gold text-gold" : "fill-gray-200 text-gray-200")} />
+          ))}
+        </span>
+        <Quote aria-hidden className="h-5 w-5 text-gold/40" />
+      </div>
+      <p className="mt-2 text-sm leading-relaxed text-gray-700">{r.text}</p>
+      <div className="mt-3 flex items-center gap-2.5">
+        {img ? (
+          <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-lg bg-sky/40">
+            <Image src={img} alt="" fill sizes="32px" className="object-cover" />
+          </span>
+        ) : (
+          <Avatar name={r.name} className="bg-navy h-8 w-8 text-xs text-gold-light" />
+        )}
+        <div className="min-w-0 leading-tight">
+          <p className="truncate text-xs font-semibold">{r.name}</p>
+          <p className="truncate text-[11px] text-gray-500">{r.district} · {r.productName}</p>
+        </div>
+      </div>
+    </Tag>
+  );
+}
+
+/**
+ * A column that loops forever: one copy of the sequence, then the same again hidden from assistive tech.
+ * Short lists are doubled inside each copy so a copy is always taller than the wall (no gap at the loop).
+ */
+function LoopColumn({ items, className, exposed }: { items: Review[]; className: string; exposed: boolean }) {
+  const seq = items.length < 4 ? [...items, ...items] : items;
+  return (
+    <div className={cn("flex flex-col gap-4", className)}>
+      <div className="flex flex-col gap-4">
+        {seq.map((r, i) =>
+          exposed && i < items.length ? (
+            <WallCard key={`${r.id}-${i}`} r={r} />
+          ) : (
+            <div key={`${r.id}-${i}`} aria-hidden>
+              <WallCard r={r} as="div" />
+            </div>
+          ),
+        )}
+      </div>
+      <div aria-hidden className="flex flex-col gap-4">
+        {seq.map((r, i) => <WallCard key={`${r.id}-${i}`} r={r} as="div" />)}
+      </div>
+    </div>
+  );
+}
+
 export function CustomerReviews({ reviews }: { reviews: Review[] }) {
   const reduce = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
   const hasSamples = reviews.some((r) => r.sample);
+  const r = reviews[index];
+  const img = productImage.get(r.productSlug);
+  const go = (d: number) => setIndex((i) => (i + d + reviews.length) % reviews.length);
+  const colA = reviews.filter((_, i) => i % 2 === 0);
+  const colB = reviews.filter((_, i) => i % 2 === 1);
 
   return (
-    <section>
-      <SectionHeading title="গ্রাহকদের মতামত" subtitle="যাঁরা কিনেছেন, তাঁরা কী বলছেন" />
-      {hasSamples && <p className="-mt-3 mb-5 text-xs text-gray-400 sm:-mt-5">নমুনা রিভিউ — আসল গ্রাহকদের রিভিউ যোগ হলে এখানে দেখানো হবে।</p>}
-      <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
-        {reviews.map((r, i) => (
-          <motion.article
-            key={r.id}
-            initial={reduce ? false : { opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.45, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex w-[82%] shrink-0 snap-start flex-col rounded-3xl bg-white p-5 ring-1 ring-navy/8 transition hover:-translate-y-1 hover:shadow-soft sm:w-auto sm:p-6"
-          >
-            <Quote aria-hidden className="text-gold/25 absolute top-5 right-5 h-9 w-9" />
-            <Stars rating={r.rating} />
-            <p className="mt-3 flex-1 leading-relaxed text-gray-700">“{r.text}”</p>
-            <div className="mt-5 flex items-center gap-3 border-t border-dashed border-navy/10 pt-4">
-              <span className="bg-navy text-gold-light grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold">{r.name.charAt(0)}</span>
-              <div className="min-w-0">
-                <p className="text-navy flex items-center gap-1 text-sm font-semibold">
-                  {r.name}
-                  {!r.sample && <BadgeCheck aria-label="যাচাইকৃত ক্রেতা" className="h-4 w-4 text-emerald-600" />}
-                </p>
-                <p className="truncate text-xs text-gray-500">
-                  {r.district} ·{" "}
-                  <Link href={`/product/${r.productSlug}`} className="hover:text-navy underline-offset-2 hover:underline">
-                    {r.productName}
-                  </Link>
-                </p>
+    <section className="bg-navy relative overflow-hidden rounded-[2rem] px-5 py-10 text-white sm:px-10 sm:py-14 lg:py-0">
+      <div aria-hidden className="pointer-events-none absolute -top-32 -left-24 h-80 w-80 rounded-full border border-gold/25" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-40 left-1/3 h-96 w-96 rounded-full bg-gold/10 blur-3xl" />
+
+      <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
+        {/* Spotlight */}
+        <div
+          className={cn("lg:py-14", paused && "review-paused")}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+        >
+          <span className="text-gold-light font-latin inline-flex rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold tracking-widest ring-1 ring-gold/40">
+            CUSTOMER LOVE
+          </span>
+          <h2 className="mt-4 text-3xl font-bold sm:text-4xl">গ্রাহকদের মতামত</h2>
+          <p className="mt-2 text-white/70">যাঁরা কিনেছেন, তাঁদের নিজের কথায়</p>
+          {hasSamples && <p className="mt-1 text-xs text-white/40">নমুনা রিভিউ — আসল গ্রাহকদের রিভিউ যোগ হলে এখানে দেখানো হবে।</p>}
+
+          <div data-testid="review-spotlight" aria-live="polite" className="relative mt-7 rounded-3xl bg-white/[0.06] p-6 ring-1 ring-white/10 backdrop-blur sm:p-8">
+            <Quote aria-hidden className="text-gold absolute -top-5 left-6 h-10 w-10 rounded-full bg-navy p-2 ring-1 ring-gold/40" />
+            <motion.div key={r.id} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+              <Stars rating={r.rating} />
+              <p className="mt-4 text-lg leading-relaxed text-white/90 sm:text-xl">“{r.text}”</p>
+              <div className="mt-6 flex items-center gap-3">
+                <Avatar name={r.name} className="bg-gold h-11 w-11 text-navy-dark" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{r.name}</p>
+                  <p className="text-sm text-white/60">{r.district}</p>
+                </div>
+                <Link href={`/product/${r.productSlug}`} className="group flex items-center gap-2 rounded-2xl bg-white/10 p-1.5 pr-3 ring-1 ring-white/10 transition hover:bg-white/15">
+                  {img && (
+                    <span className="relative h-9 w-9 overflow-hidden rounded-xl bg-white">
+                      <Image src={img} alt="" fill sizes="36px" className="object-cover" />
+                    </span>
+                  )}
+                  <span className="hidden max-w-[9rem] truncate text-xs text-white/80 group-hover:text-white sm:block">{r.productName}</span>
+                </Link>
               </div>
+            </motion.div>
+            <div className="mt-6 h-0.5 overflow-hidden rounded-full bg-white/10">
+              <div key={`${r.id}-bar`} onAnimationEnd={() => go(1)} className="review-progress bg-gold h-full" />
             </div>
-          </motion.article>
-        ))}
+          </div>
+
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <div className="flex -space-x-2">
+              {reviews.map((x, i) => (
+                <button
+                  key={x.id}
+                  type="button"
+                  aria-label={`রিভিউ ${i + 1}: ${x.name}`}
+                  aria-pressed={i === index}
+                  onClick={() => setIndex(i)}
+                  className={cn(
+                    "grid h-9 w-9 place-items-center rounded-full text-xs font-bold ring-2 ring-navy transition-all",
+                    i === index ? "bg-gold text-navy-dark z-10 scale-110" : "bg-white/15 text-white/80 hover:bg-white/25",
+                  )}
+                >
+                  {x.name.charAt(0)}
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <button type="button" aria-label="আগের রিভিউ" onClick={() => go(-1)} className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-white/25 transition hover:bg-white hover:text-navy">
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button type="button" aria-label="পরের রিভিউ" onClick={() => go(1)} className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-white/25 transition hover:bg-white hover:text-navy">
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Wall: two columns drifting in opposite directions (lg), one sideways row on smaller screens. */}
+        <div className="marquee-pause relative hidden h-[580px] grid-cols-2 gap-4 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)] lg:grid">
+          <LoopColumn items={colA} exposed className="marquee-up" />
+          <LoopColumn items={colB} exposed className="marquee-down" />
+        </div>
+        <div aria-hidden className="marquee-pause -mx-5 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] sm:-mx-10 lg:hidden">
+          <div className="marquee-x flex w-max gap-4 px-5">
+            {[...reviews, ...reviews].map((x, i) => (
+              <div key={`${x.id}-${i}`} className="w-72 shrink-0">
+                <WallCard r={x} as="div" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

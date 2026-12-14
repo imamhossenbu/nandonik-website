@@ -6,12 +6,20 @@ import { HomeFaq } from "@/components/home/HomeFaq";
 import { REVIEWS } from "@/data/reviews";
 
 describe("home sections", () => {
-  it("reviews show each review with its rating, and say plainly when they are samples", () => {
+  it("reviews spotlight one review, can switch between them, and list all in the wall", () => {
     render(<CustomerReviews reviews={REVIEWS} />);
     expect(screen.getByRole("heading", { name: "গ্রাহকদের মতামত" })).toBeInTheDocument();
-    const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(REVIEWS.length);
-    expect(within(cards[0]).getByRole("img", { name: `${REVIEWS[0].rating} এর মধ্যে 5 স্টার` })).toBeInTheDocument();
+    const spotlight = screen.getByTestId("review-spotlight");
+    expect(spotlight).toHaveTextContent(REVIEWS[0].text);
+    expect(within(spotlight).getByRole("img", { name: `${REVIEWS[0].rating} এর মধ্যে 5 স্টার` })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: `রিভিউ 3: ${REVIEWS[2].name}` }));
+    expect(screen.getByTestId("review-spotlight")).toHaveTextContent(REVIEWS[2].text);
+    fireEvent.click(screen.getByRole("button", { name: "পরের রিভিউ" }));
+    expect(screen.getByTestId("review-spotlight")).toHaveTextContent(REVIEWS[3].text);
+
+    // The scrolling wall repeats its cards for a seamless loop; only one copy is exposed to assistive tech.
+    expect(screen.getAllByRole("article")).toHaveLength(REVIEWS.length);
     expect(screen.getByText(/নমুনা রিভিউ/)).toBeInTheDocument();
   });
 

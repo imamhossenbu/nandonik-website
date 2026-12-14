@@ -12,7 +12,7 @@ export function OrderTimeline({ status, history }: { status: OrderStatus; histor
 
   if (status === "cancelled") {
     return (
-      <div className="flex items-center gap-3 rounded-2xl bg-rose-50 px-4 py-3 text-rose-700 ring-1 ring-rose-200">
+      <div className="flex items-center gap-3 rounded-xl bg-rose-50 px-4 py-3 text-rose-700 ring-1 ring-rose-200">
         <XCircle className="h-5 w-5 shrink-0" />
         <div>
           <p className="font-semibold">অর্ডারটি বাতিল হয়েছে</p>
@@ -66,16 +66,16 @@ export function OrderTimeline({ status, history }: { status: OrderStatus; histor
                   "relative grid h-10 w-10 shrink-0 place-items-center rounded-full ring-4 ring-white transition-colors",
                   state === "done" && "bg-emerald-500 text-white",
                   state === "current" && "bg-navy text-white",
-                  state === "todo" && "bg-gray-100 text-gray-400",
+                  state === "todo" && "bg-gray-100 text-gray-500",
                 )}
               >
                 {state === "current" && !reduce && <span className="bg-navy/30 absolute inset-0 animate-ping rounded-full" />}
                 {state === "done" ? <Check className="h-5 w-5" strokeWidth={3} /> : <Icon className="relative h-5 w-5" />}
               </span>
               <div className="min-w-0 pt-1 md:pt-0">
-                <p className={cn("text-sm font-semibold", state === "todo" ? "text-gray-400" : "text-navy")}>{step.label}</p>
-                <p className="text-xs text-gray-500">{step.desc}</p>
-                {at && <p className="mt-0.5 text-[11px] text-gray-400">{formatDate(at, true)}</p>}
+                <p className={cn("text-sm font-semibold", state === "todo" ? "text-gray-500" : "text-navy")}>{step.label}</p>
+                <p className="text-xs text-gray-600">{step.desc}</p>
+                {at && <p className="mt-0.5 text-xs text-gray-500">{formatDate(at, true)}</p>}
               </div>
             </motion.li>
           );

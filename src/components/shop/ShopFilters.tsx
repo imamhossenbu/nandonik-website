@@ -29,7 +29,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-const countCls = "ml-auto rounded-full bg-navy/5 px-2 py-0.5 text-xs font-medium tabular-nums text-gray-500";
+const countCls = "ml-auto rounded-full bg-navy/5 px-2 py-0.5 text-xs font-medium tabular-nums text-gray-600";
 
 function CheckRow({ label, count, checked, onChange }: { label: string; count?: number; checked: boolean; onChange: () => void }) {
   return (
@@ -156,7 +156,7 @@ export function ShopFilters({ basePath, categories, facets, current, lockCategor
             onChange={(e) => setMin(e.target.value)}
             className="focus:ring-gold/30 h-10 w-full min-w-0 rounded-xl border border-navy/15 px-3 text-sm tabular-nums focus:border-gold focus:ring-4 focus:outline-none"
           />
-          <span className="text-gray-400">–</span>
+          <span className="text-gray-500">–</span>
           <input
             aria-label="সর্বোচ্চ দাম"
             inputMode="numeric"
@@ -174,7 +174,7 @@ export function ShopFilters({ basePath, categories, facets, current, lockCategor
           </button>
         </form>
         {facets.price && (
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-gray-600">
             দামের পরিসর: {formatPrice(facets.price.min)} – {formatPrice(facets.price.max)}
           </p>
         )}

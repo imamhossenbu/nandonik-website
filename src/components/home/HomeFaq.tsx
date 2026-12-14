@@ -19,7 +19,7 @@ export function HomeFaq() {
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,340px)_1fr] lg:gap-12">
       <div className="lg:sticky lg:top-28 lg:self-start">
-        <span className="bg-gold-light text-navy grid h-14 w-14 place-items-center rounded-2xl">
+        <span className="bg-gold-light text-navy grid h-14 w-14 place-items-center rounded-xl">
           <MessageCircleQuestion className="h-7 w-7" />
         </span>
         <p className="text-navy mt-4 text-xl font-bold">কিছু জানার আছে?</p>

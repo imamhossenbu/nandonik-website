@@ -12,7 +12,7 @@ export function ProfileCard() {
   const profile = useProfileStore((s) => s.profile);
   const p = hydrated ? profile : null;
   return (
-    <div className="bg-navy relative overflow-hidden rounded-2xl p-4 text-white lg:p-5">
+    <div className="bg-navy relative overflow-hidden rounded-xl p-4 text-white lg:p-5">
       <div className="relative flex items-center gap-3">
         <span className="bg-gold text-navy-dark grid h-12 w-12 shrink-0 place-items-center rounded-full text-lg font-bold">
           {p ? p.name.charAt(0) : <UserRound className="h-6 w-6" />}
@@ -20,7 +20,7 @@ export function ProfileCard() {
         <div className="min-w-0">
           <p className="truncate font-semibold">{p ? p.name : "অতিথি ক্রেতা"}</p>
           {p ? (
-            <p className="font-latin truncate text-sm text-white/60">{p.phone}</p>
+            <p className="font-latin truncate text-sm text-white/80">{p.phone}</p>
           ) : (
             <Link href="/dashboard/profile" className="text-gold-light text-sm hover:underline">প্রোফাইল সেট করুন →</Link>
           )}
@@ -32,7 +32,7 @@ export function ProfileCard() {
 
 export function HelpCard() {
   return (
-    <div className="hidden rounded-2xl bg-cream p-5 ring-1 ring-gold/20 lg:block">
+    <div className="hidden rounded-xl bg-cream p-5 ring-1 ring-gold/20 lg:block">
       <Headset className="text-gold h-6 w-6" />
       <p className="text-navy mt-2 font-semibold">সাহায্য লাগবে?</p>
       <p className="mt-1 text-sm text-gray-600">অর্ডার নিয়ে যেকোনো প্রশ্নে কল করুন</p>

@@ -46,7 +46,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-white/60 sm:px-6">
+        <p className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-white/80 sm:px-6">
           © 2026 {STORE.name}। সর্বস্বত্ব সংরক্ষিত।
         </p>
       </div>

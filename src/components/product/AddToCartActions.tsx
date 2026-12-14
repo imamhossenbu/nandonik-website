@@ -56,7 +56,7 @@ export function AddToCartActions({ product, onVariantChange }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl bg-gradient-to-r from-cream to-sky/40 p-5 ring-1 ring-gold/15">
+      <div className="rounded-xl bg-gradient-to-r from-cream to-sky/40 p-5 ring-1 ring-gold/15">
         <div className="flex flex-wrap items-center gap-3">
           <div data-testid="product-price">
             <PriceTag price={price} compareAtPrice={compareAt} size="lg" />

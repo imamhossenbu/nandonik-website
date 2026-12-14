@@ -45,8 +45,8 @@ export function VariantPicker({ product, selectedId, onSelect }: Props) {
                 </span>
               )}
               {v.label}
-              {!isColor && <span className={cn("text-xs", checked ? "text-gold-light" : "text-gray-500")}>{formatPrice(v.price)}</span>}
-              {out && <span className="text-[11px] text-rose-500">স্টক শেষ</span>}
+              {!isColor && <span className={cn("text-xs", checked ? "text-gold-light" : "text-gray-600")}>{formatPrice(v.price)}</span>}
+              {out && <span className="text-xs text-rose-500">স্টক শেষ</span>}
             </button>
           );
         })}

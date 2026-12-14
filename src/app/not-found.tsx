@@ -10,7 +10,7 @@ export default function NotFound() {
       </div>
       <p className="text-gold font-latin mt-6 text-6xl font-extrabold">404</p>
       <h1 className="text-navy mt-2 text-2xl font-bold">পেজটি খুঁজে পাওয়া যায়নি</h1>
-      <p className="mt-2 text-gray-500">লিংকটি ভুল অথবা পেজটি সরিয়ে ফেলা হয়েছে।</p>
+      <p className="mt-2 text-gray-600">লিংকটি ভুল অথবা পেজটি সরিয়ে ফেলা হয়েছে।</p>
       <ButtonLink href="/" variant="cta" size="lg" className="mt-6">হোমে ফিরে যান</ButtonLink>
     </Container>
   );

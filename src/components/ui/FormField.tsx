@@ -31,13 +31,13 @@ export function FormField({ id, label, icon: Icon, iconTop, error, hint, optiona
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-navy flex items-center gap-1.5 text-sm font-semibold">
         {label}
-        {optional && <span className="text-xs font-normal text-gray-400">(ঐচ্ছিক)</span>}
+        {optional && <span className="text-xs font-normal text-gray-500">(ঐচ্ছিক)</span>}
       </label>
       <div className="group/field relative">
         {Icon && (
           <Icon
             className={cn(
-              "pointer-events-none absolute left-4 z-[1] h-[18px] w-[18px] text-gray-400 transition-colors group-focus-within/field:text-gold",
+              "pointer-events-none absolute left-4 z-[1] h-[18px] w-[18px] text-gray-500 transition-colors group-focus-within/field:text-gold",
               iconTop ? "top-3.5" : "top-1/2 -translate-y-1/2",
             )}
           />
@@ -59,7 +59,7 @@ export function FormField({ id, label, icon: Icon, iconTop, error, hint, optiona
             {error}
           </motion.p>
         ) : hint ? (
-          <motion.div key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-xs text-gray-500">
+          <motion.div key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-xs text-gray-600">
             {hint}
           </motion.div>
         ) : null}

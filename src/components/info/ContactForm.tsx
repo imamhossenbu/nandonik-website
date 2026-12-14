@@ -37,10 +37,10 @@ export function ContactForm() {
   };
 
   return (
-    <form noValidate onSubmit={(e) => handleSubmit(onSubmit)(e)} className="space-y-4 rounded-3xl bg-white p-6 shadow-soft ring-1 ring-navy/8 sm:p-8">
+    <form noValidate onSubmit={(e) => handleSubmit(onSubmit)(e)} className="space-y-4 rounded-2xl bg-white p-6 shadow-soft ring-1 ring-navy/8 sm:p-8">
       <div>
         <h2 className="text-navy text-xl font-bold">বার্তা পাঠান</h2>
-        <p className="mt-1 text-sm text-gray-500">সাধারণত কয়েক ঘণ্টার মধ্যে উত্তর দিই।</p>
+        <p className="mt-1 text-sm text-gray-600">সাধারণত কয়েক ঘণ্টার মধ্যে উত্তর দিই।</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="c-name" label="আপনার নাম" icon={User} error={errors.name?.message}>

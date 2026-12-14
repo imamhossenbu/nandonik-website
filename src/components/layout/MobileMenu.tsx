@@ -42,7 +42,7 @@ function Row({ href, label, icon: Icon, pathname, onPick }: { href: string; labe
         aria-current={active ? "page" : undefined}
         className={cn("flex items-center gap-3 rounded-lg px-3 py-3 text-[15px] transition-colors", active ? "bg-navy/5 text-navy font-semibold" : "text-gray-700 hover:bg-navy/5")}
       >
-        <Icon className={cn("h-5 w-5", active ? "text-navy" : "text-gray-400")} />
+        <Icon className={cn("h-5 w-5", active ? "text-navy" : "text-gray-500")} />
         {label}
       </Link>
     </li>
@@ -79,7 +79,7 @@ function Panel({ onClose }: { onClose: () => void }) {
         <nav aria-label="মোবাইল মেনু" className="flex-1 overflow-y-auto px-3 py-3">
           <ul>{MAIN.map((l) => <Row key={l.href} {...l} pathname={pathname} onPick={onClose} />)}</ul>
 
-          <p className="mt-4 mb-1 px-3 text-xs font-semibold text-gray-400">ক্যাটাগরি</p>
+          <p className="mt-4 mb-1 px-3 text-xs font-semibold text-gray-500">ক্যাটাগরি</p>
           <ul>
             {CATEGORIES.map((c) => {
               const href = `/category/${c.slug}`;
@@ -103,10 +103,10 @@ function Panel({ onClose }: { onClose: () => void }) {
             })}
           </ul>
 
-          <p className="mt-4 mb-1 px-3 text-xs font-semibold text-gray-400">আমার অ্যাকাউন্ট</p>
+          <p className="mt-4 mb-1 px-3 text-xs font-semibold text-gray-500">আমার অ্যাকাউন্ট</p>
           <ul>{ACCOUNT.map((l) => <Row key={l.href} {...l} pathname={pathname} onPick={onClose} />)}</ul>
 
-          <p className="mt-4 mb-1 px-3 text-xs font-semibold text-gray-400">সাহায্য</p>
+          <p className="mt-4 mb-1 px-3 text-xs font-semibold text-gray-500">সাহায্য</p>
           <ul>{HELP.map((l) => <Row key={l.href} {...l} pathname={pathname} onPick={onClose} />)}</ul>
         </nav>
 

@@ -32,14 +32,14 @@ export function AddressesView() {
     return fromOrders;
   }, [orders, profile]);
 
-  if (!hydrated) return <Skeleton count={2} height={140} className="mb-4" borderRadius="1.5rem" />;
+  if (!hydrated) return <Skeleton count={2} height={140} className="mb-4" borderRadius="1rem" />;
 
   if (list.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-3xl bg-white px-6 py-14 text-center ring-1 ring-navy/8">
+      <div className="flex flex-col items-center gap-3 rounded-2xl bg-white px-6 py-14 text-center ring-1 ring-navy/8">
         <span className="bg-brand-gradient grid h-16 w-16 place-items-center rounded-full ring-1 ring-gold/30"><MapPinned className="text-navy h-8 w-8" strokeWidth={1.6} /></span>
         <p className="text-navy text-lg font-bold">কোনো ঠিকানা সেভ নেই</p>
-        <p className="max-w-sm text-sm text-gray-500">প্রোফাইলে ঠিকানা দিন অথবা একটি অর্ডার করুন — ঠিকানা এখানে জমা থাকবে।</p>
+        <p className="max-w-sm text-sm text-gray-600">প্রোফাইলে ঠিকানা দিন অথবা একটি অর্ডার করুন — ঠিকানা এখানে জমা থাকবে।</p>
         <ButtonLink href="/dashboard/profile" variant="navy"><Plus className="h-4 w-4" /> ঠিকানা যোগ করুন</ButtonLink>
       </div>
     );
@@ -69,7 +69,7 @@ export function AddressesView() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className={cn("relative flex flex-col rounded-3xl bg-white p-5 ring-1 transition", isDefault ? "ring-2 ring-gold" : "ring-navy/8 hover:ring-navy/20")}
+                className={cn("relative flex flex-col rounded-2xl bg-white p-5 ring-1 transition", isDefault ? "ring-2 ring-gold" : "ring-navy/8 hover:ring-navy/20")}
               >
                 <div className="flex items-start gap-3">
                   <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl", isDefault ? "bg-gold-light text-navy" : "bg-sky/50 text-navy")}>
@@ -80,13 +80,13 @@ export function AddressesView() {
                     <p className="mt-0.5 text-sm text-gray-600">{a.address}</p>
                   </div>
                   {isDefault && (
-                    <span className="bg-gold-light text-navy inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold">
+                    <span className="bg-gold-light text-navy inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold">
                       <Star className="h-3 w-3 fill-current" />
                       ডিফল্ট
                     </span>
                   )}
                 </div>
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-navy/6 pt-3 text-xs text-gray-500">
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-navy/6 pt-3 text-xs text-gray-600">
                   <span>{a.timesUsed > 0 ? `${formatNumber(a.timesUsed)} বার ব্যবহার · শেষ ${formatDate(a.lastUsed)}` : "প্রোফাইল থেকে"}</span>
                   {isDefault ? (
                     <span className="flex items-center gap-1 font-semibold text-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" /> চেকআউটে বসবে</span>
@@ -101,7 +101,7 @@ export function AddressesView() {
           })}
         </AnimatePresence>
       </div>
-      <p className="text-sm text-gray-500">ডিফল্ট ঠিকানাটি চেকআউটে আপনা-আপনি বসে যায়। নতুন ঠিকানা দিতে <Link href="/dashboard/profile" className="text-navy font-semibold underline-offset-2 hover:underline">প্রোফাইল</Link> এডিট করুন।</p>
+      <p className="text-sm text-gray-600">ডিফল্ট ঠিকানাটি চেকআউটে আপনা-আপনি বসে যায়। নতুন ঠিকানা দিতে <Link href="/dashboard/profile" className="text-navy font-semibold underline-offset-2 hover:underline">প্রোফাইল</Link> এডিট করুন।</p>
     </div>
   );
 }

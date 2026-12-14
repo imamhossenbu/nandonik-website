@@ -50,7 +50,7 @@ export function CartDrawer() {
             <div className="flex items-center justify-between border-b border-navy/10 px-5 py-4">
               <h2 className="text-navy flex items-baseline gap-2 text-lg font-semibold">
                 আপনার কার্ট
-                {items.length > 0 && <span className="text-sm font-medium text-gray-500">({formatNumber(cartCount(items))}টি পণ্য)</span>}
+                {items.length > 0 && <span className="text-sm font-medium text-gray-600">({formatNumber(cartCount(items))}টি পণ্য)</span>}
               </h2>
               <button type="button" aria-label="বন্ধ করুন" onClick={close} className="grid h-10 w-10 place-items-center rounded-full text-navy hover:bg-sky/60">
                 <X className="h-5 w-5" />
@@ -71,20 +71,20 @@ export function CartDrawer() {
                   </span>
                 </motion.div>
                 <h3 className="text-navy text-xl font-bold">আপনার কার্ট খালি</h3>
-                <p className="mt-1.5 max-w-xs text-sm text-gray-500">পছন্দের পণ্য বেছে কার্টে যোগ করুন — ডেলিভারির সময় টাকা দিন।</p>
+                <p className="mt-1.5 max-w-xs text-sm text-gray-600">পছন্দের পণ্য বেছে কার্টে যোগ করুন — ডেলিভারির সময় টাকা দিন।</p>
                 <Link href="/shop" onClick={close} className={buttonClasses({ variant: "cta", className: "mt-6 w-full max-w-xs" })}>
                   শপিং শুরু করুন <ArrowRight className="h-4 w-4" />
                 </Link>
 
                 <div className="mt-10 w-full">
-                  <p className="mb-3 text-xs font-semibold tracking-wide text-gray-400 uppercase">ক্যাটাগরি দেখুন</p>
+                  <p className="mb-3 text-xs font-semibold tracking-wide text-gray-500 uppercase">ক্যাটাগরি দেখুন</p>
                   <div className="grid grid-cols-4 gap-2">
                     {CATEGORIES.map((c) => (
                       <Link
                         key={c.id}
                         href={`/category/${c.slug}`}
                         onClick={close}
-                        className="group rounded-2xl bg-cream/70 p-2 ring-1 ring-navy/5 transition hover:ring-gold/40"
+                        className="group rounded-xl bg-cream/70 p-2 ring-1 ring-navy/5 transition hover:ring-gold/40"
                       >
                         <span className="relative mb-2 block aspect-square overflow-hidden rounded-xl">
                           <Image src={c.image} alt="" fill sizes="120px" className="object-cover transition duration-500 group-hover:scale-110" />
@@ -107,13 +107,13 @@ export function CartDrawer() {
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className="text-navy truncate font-medium">{item.name}</p>
-                            {item.variantLabel && <p className="text-xs text-gray-500">{item.variantLabel}</p>}
+                            {item.variantLabel && <p className="text-xs text-gray-600">{item.variantLabel}</p>}
                           </div>
                           <button
                             type="button"
                             aria-label={`${item.name} সরান`}
                             onClick={() => removeItem(item.productId, item.variantId)}
-                            className="text-gray-400 hover:text-rose-500"
+                            className="text-gray-500 hover:text-rose-500"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -140,7 +140,7 @@ export function CartDrawer() {
                     <span>সাবটোটাল</span>
                     <span data-testid="cart-subtotal" className="text-lg font-bold">{formatPrice(cartSubtotal(items))}</span>
                   </div>
-                  <p className="text-xs text-gray-500">ডেলিভারি চার্জ চেকআউটে যোগ হবে।</p>
+                  <p className="text-xs text-gray-600">ডেলিভারি চার্জ চেকআউটে যোগ হবে।</p>
                   <div className="grid grid-cols-2 gap-3">
                     <Link href="/cart" onClick={close} className={buttonClasses({ variant: "outline" })}>কার্ট দেখুন</Link>
                     <Link href="/checkout" onClick={close} className={buttonClasses({ variant: "cta" })}>চেকআউট</Link>

@@ -77,7 +77,7 @@ export function SearchBar({ className, autoFocus, defaultValue = "" }: { classNa
       }}
       className={cn("relative w-full", className)}
     >
-      <Search className={cn("pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 transition-colors", open ? "text-gold" : "text-gray-400")} />
+      <Search className={cn("pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 transition-colors", open ? "text-gold" : "text-gray-500")} />
       <input
         ref={inputRef}
         name="q"
@@ -113,7 +113,7 @@ export function SearchBar({ className, autoFocus, defaultValue = "" }: { classNa
               setValue("");
               inputRef.current?.focus();
             }}
-            className="hover:text-navy absolute top-1/2 right-12 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-gray-400 hover:bg-navy/5"
+            className="hover:text-navy absolute top-1/2 right-12 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-gray-500 hover:bg-navy/5"
           >
             <X className="h-4 w-4" />
           </motion.button>
@@ -131,11 +131,11 @@ export function SearchBar({ className, autoFocus, defaultValue = "" }: { classNa
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: "top" }}
-            className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl bg-white text-left shadow-pop ring-1 ring-navy/10"
+            className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl bg-white text-left shadow-pop ring-1 ring-navy/10"
           >
             {!query ? (
               <div className="p-4">
-                <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-gray-500"><TrendingUp className="h-3.5 w-3.5" /> জনপ্রিয় খোঁজ</p>
+                <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-gray-600"><TrendingUp className="h-3.5 w-3.5" /> জনপ্রিয় খোঁজ</p>
                 <div className="flex flex-wrap gap-2">
                   {POPULAR_SEARCHES.map((s) => (
                     <button key={s} type="button" onClick={() => setValue(s)} className="text-navy rounded-full bg-cream px-3 py-1.5 text-sm ring-1 ring-gold/20 transition hover:bg-gold-light">
@@ -148,7 +148,7 @@ export function SearchBar({ className, autoFocus, defaultValue = "" }: { classNa
               <>
                 {result && result.categories.length > 0 && (
                   <div className="flex flex-wrap items-center gap-2 border-b border-navy/8 px-4 py-3">
-                    <span className="text-xs text-gray-500">ক্যাটাগরি:</span>
+                    <span className="text-xs text-gray-600">ক্যাটাগরি:</span>
                     {result.categories.map((c) => (
                       <Link key={c.id} href={`/category/${c.slug}`} onClick={() => setOpen(false)} className="text-navy bg-sky/50 hover:bg-sky rounded-full px-3 py-1 text-sm font-medium transition">
                         {c.name}
@@ -177,11 +177,11 @@ export function SearchBar({ className, autoFocus, defaultValue = "" }: { classNa
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-navy truncate text-sm font-semibold">{p.name}</p>
-                          <p className="text-xs text-gray-500">{catName.get(p.categoryId)}</p>
+                          <p className="text-xs text-gray-600">{catName.get(p.categoryId)}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-navy text-sm font-bold">{formatPrice(price)}</p>
-                          {compareAtPrice && <p className="text-xs text-gray-400 line-through">{formatPrice(compareAtPrice)}</p>}
+                          {compareAtPrice && <p className="text-xs text-gray-500 line-through">{formatPrice(compareAtPrice)}</p>}
                         </div>
                       </motion.li>
                     );
@@ -191,7 +191,7 @@ export function SearchBar({ className, autoFocus, defaultValue = "" }: { classNa
                   <div className="flex flex-col items-center gap-1.5 px-4 pt-2 pb-6 text-center">
                     <SearchX className="h-7 w-7 text-gray-300" />
                     <p className="text-navy text-sm font-semibold">“{query}” — কিছু পাওয়া যায়নি</p>
-                    <p className="text-xs text-gray-500">অন্য বানানে লিখে দেখুন, যেমন: atar, modhu, chata</p>
+                    <p className="text-xs text-gray-600">অন্য বানানে লিখে দেখুন, যেমন: atar, modhu, chata</p>
                   </div>
                 ) : (
                   <Link

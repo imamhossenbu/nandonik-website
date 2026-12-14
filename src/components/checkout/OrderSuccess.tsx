@@ -22,7 +22,7 @@ export function OrderSuccess() {
     setOrder(last);
   }, [router]);
 
-  if (!order) return <Skeleton height={420} borderRadius="1.5rem" />;
+  if (!order) return <Skeleton height={420} borderRadius="1rem" />;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 text-center">
@@ -40,7 +40,7 @@ export function OrderSuccess() {
           অর্ডার নম্বর: <strong className="text-navy font-latin">{order.orderNumber}</strong> · মোট {formatPrice(order.total)}
         </p>
       </div>
-      <p className="flex items-center justify-center gap-2 rounded-2xl bg-cream px-4 py-3 text-gray-700 ring-1 ring-gold/25">
+      <p className="flex items-center justify-center gap-2 rounded-xl bg-cream px-4 py-3 text-gray-700 ring-1 ring-gold/25">
         <PhoneCall className="text-navy h-5 w-5 shrink-0" />
         আমাদের প্রতিনিধি শীঘ্রই ফোন করে অর্ডার নিশ্চিত করবেন।
       </p>
@@ -53,7 +53,7 @@ export function OrderSuccess() {
         </ButtonLink>
         <ButtonLink href="/shop" variant="cta" size="lg">আরও কেনাকাটা করুন</ButtonLink>
       </div>
-      <p className="text-sm text-gray-500">অর্ডার নম্বরটি সংরক্ষণ করুন — যেকোনো ডিভাইস থেকে ট্র্যাক করতে লাগবে।</p>
+      <p className="text-sm text-gray-600">অর্ডার নম্বরটি সংরক্ষণ করুন — যেকোনো ডিভাইস থেকে ট্র্যাক করতে লাগবে।</p>
     </div>
   );
 }

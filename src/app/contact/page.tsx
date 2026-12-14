@@ -67,7 +67,7 @@ export default function ContactPage() {
                 {cards.map(({ icon: Icon, label, value, href }) => {
                   const body = (
                     <>
-                      <span className="bg-brand-gradient text-navy mb-3 grid h-11 w-11 place-items-center rounded-2xl ring-1 ring-gold/30">
+                      <span className="bg-brand-gradient text-navy mb-3 grid h-11 w-11 place-items-center rounded-xl ring-1 ring-gold/30">
                         <Icon className="h-5 w-5" />
                       </span>
                       <span className="text-navy block font-semibold">
@@ -79,7 +79,7 @@ export default function ContactPage() {
                     </>
                   );
                   const cls =
-                    "block rounded-3xl bg-white p-5 ring-1 ring-navy/8 transition";
+                    "block rounded-2xl bg-white p-5 ring-1 ring-navy/8 transition";
                   return href ? (
                     <a
                       key={label}
@@ -98,7 +98,7 @@ export default function ContactPage() {
                   );
                 })}
               </div>
-              <div className="bg-navy flex items-center gap-4 rounded-3xl p-6 text-white">
+              <div className="bg-navy flex items-center gap-4 rounded-2xl p-6 text-white">
                 <Clock className="text-gold h-8 w-8 shrink-0" />
                 <div>
                   <p className="font-semibold">সাপোর্টের সময়</p>

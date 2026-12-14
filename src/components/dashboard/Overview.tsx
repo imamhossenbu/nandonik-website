@@ -18,7 +18,7 @@ import { useOrdersStore } from "@/store/orders";
 import { useProfileStore } from "@/store/profile";
 import { useWishlistStore } from "@/store/wishlist";
 
-const card = "rounded-3xl bg-white p-5 ring-1 ring-navy/8 sm:p-6";
+const card = "rounded-2xl bg-white p-5 ring-1 ring-navy/8 sm:p-6";
 
 function StatCard({ icon: Icon, label, value, testId, tone, delay }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string; testId: string; tone: string; delay: number }) {
   return (
@@ -26,12 +26,12 @@ function StatCard({ icon: Icon, label, value, testId, tone, delay }: { icon: Rea
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 0.4 }}
-      className="rounded-2xl bg-white p-4 ring-1 ring-navy/8 transition hover:-translate-y-0.5 hover:shadow-soft sm:p-5"
+      className="rounded-xl bg-white p-4 ring-1 ring-navy/8 transition hover:-translate-y-0.5 hover:shadow-soft sm:p-5"
     >
       <span className={cn("grid h-10 w-10 place-items-center rounded-xl", tone)}>
         <Icon className="h-5 w-5" />
       </span>
-      <p className="mt-3 text-xs text-gray-500 sm:text-sm">{label}</p>
+      <p className="mt-3 text-xs text-gray-600 sm:text-sm">{label}</p>
       <p data-testid={testId} className="text-navy truncate text-xl font-extrabold sm:text-2xl">{value}</p>
     </motion.div>
   );
@@ -58,7 +58,7 @@ function SpendingChart({ data }: { data: { key: string; label: string; total: nu
       <div className="flex h-40 items-end gap-2 sm:gap-3">
         {data.map((d, i) => (
           <div key={d.key} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-            <span className={cn("text-[10px] font-semibold transition-opacity", d.total ? "text-navy" : "text-transparent")}>{d.total ? formatPrice(d.total) : "-"}</span>
+            <span className={cn("text-xs font-semibold transition-opacity", d.total ? "text-navy" : "text-transparent")}>{d.total ? formatPrice(d.total) : "-"}</span>
             <motion.div
               initial={reduce ? false : { height: 0 }}
               animate={{ height: `${Math.max((d.total / max) * 100, d.total ? 6 : 2)}%` }}
@@ -70,7 +70,7 @@ function SpendingChart({ data }: { data: { key: string; label: string; total: nu
       </div>
       <div className="mt-2 flex gap-2 border-t border-navy/8 pt-2 sm:gap-3">
         {data.map((d) => (
-          <span key={d.key} className="flex-1 text-center text-[11px] text-gray-500">{d.label}</span>
+          <span key={d.key} className="flex-1 text-center text-xs text-gray-600">{d.label}</span>
         ))}
       </div>
     </div>
@@ -93,9 +93,9 @@ export function Overview() {
   if (!hydrated) {
     return (
       <div className="space-y-5">
-        <Skeleton height={150} borderRadius="1.5rem" />
+        <Skeleton height={150} borderRadius="1rem" />
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} height={120} borderRadius="1rem" />)}</div>
-        <Skeleton height={260} borderRadius="1.5rem" />
+        <Skeleton height={260} borderRadius="1rem" />
       </div>
     );
   }
@@ -109,9 +109,9 @@ export function Overview() {
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-3xl bg-surface p-6 ring-1 ring-gold/20 sm:p-8"
+        className="relative overflow-hidden rounded-2xl bg-surface p-6 ring-1 ring-gold/20 sm:p-8"
       >
-        <p className="relative flex items-center gap-1.5 text-sm text-gray-500">
+        <p className="relative flex items-center gap-1.5 text-sm text-gray-600">
           <CalendarDays className="h-4 w-4" /> {formatDate(new Date().toISOString())}
         </p>
         <h1 className="text-navy relative mt-1 text-2xl font-bold sm:text-3xl">স্বাগতম{profile ? `, ${profile.name}` : ""}!</h1>
@@ -135,7 +135,7 @@ export function Overview() {
         <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className={cn(card, "flex flex-col items-center gap-3 py-12 text-center")}>
           <span className="bg-brand-gradient grid h-16 w-16 place-items-center rounded-full ring-1 ring-gold/30"><PackageOpen className="text-navy h-8 w-8" strokeWidth={1.6} /></span>
           <p className="text-navy text-lg font-bold">এখনো কোনো অর্ডার নেই</p>
-          <p className="max-w-sm text-sm text-gray-500">প্রথম অর্ডারটি করুন — এরপর এখানেই দেখবেন অর্ডার কোথায় আছে, কত খরচ হলো আর কী কী কিনলেন।</p>
+          <p className="max-w-sm text-sm text-gray-600">প্রথম অর্ডারটি করুন — এরপর এখানেই দেখবেন অর্ডার কোথায় আছে, কত খরচ হলো আর কী কী কিনলেন।</p>
           <ButtonLink href="/shop" variant="cta"><ShoppingBag className="h-4 w-4" /> শপিং শুরু করুন</ButtonLink>
         </motion.section>
       ) : (
@@ -148,8 +148,8 @@ export function Overview() {
                   <CardTitle title="চলমান অর্ডার" href="/dashboard/orders" linkLabel="বিস্তারিত" />
                   <div className="mb-5 flex flex-wrap items-center gap-2 text-sm">
                     <span className="text-navy font-latin font-bold">{active.orderNumber}</span>
-                    <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1", STATUS_BADGE[active.status].cls)}>{STATUS_BADGE[active.status].label}</span>
-                    <span className="text-gray-500">· {formatDate(active.createdAt)} · {formatPrice(active.total)}</span>
+                    <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1", STATUS_BADGE[active.status].cls)}>{STATUS_BADGE[active.status].label}</span>
+                    <span className="text-gray-600">· {formatDate(active.createdAt)} · {formatPrice(active.total)}</span>
                   </div>
                   <OrderTimeline status={active.status} history={active.statusHistory ?? []} />
                 </>
@@ -157,7 +157,7 @@ export function Overview() {
                 <div className="flex h-full flex-col items-center justify-center gap-2 py-6 text-center">
                   <CircleCheckBig className="h-10 w-10 text-emerald-500" />
                   <p className="text-navy font-bold">কোনো চলমান অর্ডার নেই</p>
-                  <p className="text-sm text-gray-500">আপনার সব অর্ডার সম্পন্ন হয়েছে।</p>
+                  <p className="text-sm text-gray-600">আপনার সব অর্ডার সম্পন্ন হয়েছে।</p>
                 </div>
               )}
             </motion.section>
@@ -182,11 +182,11 @@ export function Overview() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="text-navy font-latin block text-sm font-bold">{o.orderNumber}</span>
-                        <span className="block truncate text-xs text-gray-500">{formatDate(o.createdAt)} · {o.items.map((i) => i.name).join(", ")}</span>
+                        <span className="block truncate text-xs text-gray-600">{formatDate(o.createdAt)} · {o.items.map((i) => i.name).join(", ")}</span>
                       </span>
                       <span className="text-right">
                         <span className="text-navy block text-sm font-bold">{formatPrice(o.total)}</span>
-                        <span className={cn("mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1", STATUS_BADGE[o.status].cls)}>{STATUS_BADGE[o.status].label}</span>
+                        <span className={cn("mt-0.5 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ring-1", STATUS_BADGE[o.status].cls)}>{STATUS_BADGE[o.status].label}</span>
                       </span>
                     </Link>
                   </li>
@@ -199,14 +199,14 @@ export function Overview() {
               <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className={card}>
                 <CardTitle title="যা বেশি কেনেন" />
                 {cats.length === 0 ? (
-                  <p className="text-sm text-gray-500">এখনো কোনো কেনাকাটা সম্পন্ন হয়নি।</p>
+                  <p className="text-sm text-gray-600">এখনো কোনো কেনাকাটা সম্পন্ন হয়নি।</p>
                 ) : (
                   <ul className="space-y-3">
                     {cats.map((c, i) => (
                       <li key={c.slug}>
                         <div className="mb-1 flex justify-between text-sm">
                           <Link href={`/category/${c.slug}`} className="text-navy hover:text-gold font-medium">{c.name}</Link>
-                          <span className="text-gray-500">{formatNumber(c.qty)}টি</span>
+                          <span className="text-gray-600">{formatNumber(c.qty)}টি</span>
                         </div>
                         <div className="h-2 overflow-hidden rounded-full bg-navy/6">
                           <motion.div
@@ -244,7 +244,7 @@ export function Overview() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {wished.slice(0, 4).map((p) => (
               <Link key={p.id} href={`/product/${p.slug}`} className="group">
-                <span className="relative block aspect-square overflow-hidden rounded-2xl bg-sky/40">
+                <span className="relative block aspect-square overflow-hidden rounded-xl bg-sky/40">
                   <Image src={p.images[0]} alt="" fill sizes="(min-width:640px) 160px, 45vw" className="object-cover transition duration-500 group-hover:scale-105" />
                 </span>
                 <span className="text-navy mt-2 line-clamp-1 block text-sm font-medium">{p.name}</span>

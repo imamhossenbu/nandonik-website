@@ -36,7 +36,7 @@ async function Detail({ params }: { params: PageProps<"/product/[slug]">["params
 
   return (
     <>
-      <nav aria-label="ব্রেডক্রাম্ব" className="mb-5 flex flex-wrap items-center gap-1.5 text-sm text-gray-500">
+      <nav aria-label="ব্রেডক্রাম্ব" className="mb-5 flex flex-wrap items-center gap-1.5 text-sm text-gray-600">
         <Link href="/" className="hover:text-navy">হোম</Link>
         <span>/</span>
         {category && (
@@ -61,7 +61,7 @@ async function Detail({ params }: { params: PageProps<"/product/[slug]">["params
 function DetailSkeleton() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
-      <Skeleton className="block aspect-square" borderRadius="1.5rem" />
+      <Skeleton className="block aspect-square" borderRadius="1rem" />
       <div className="space-y-4">
         <Skeleton width="30%" />
         <Skeleton height={36} />

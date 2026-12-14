@@ -80,8 +80,8 @@ export function SortSelect({ basePath, current }: { basePath: string; current: P
           open ? "border-navy ring-4 ring-gold/20" : "border-navy/15 hover:border-navy/40",
         )}
       >
-        <ArrowDownUp className="h-4 w-4 text-gray-400" />
-        <span className="hidden text-gray-500 sm:inline">সাজান:</span>
+        <ArrowDownUp className="h-4 w-4 text-gray-500" />
+        <span className="hidden text-gray-600 sm:inline">সাজান:</span>
         {OPTIONS[selected].label}
         <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
       </button>
@@ -100,7 +100,7 @@ export function SortSelect({ basePath, current }: { basePath: string; current: P
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-2xl bg-white p-1.5 shadow-pop ring-1 ring-navy/10 focus:outline-none"
+            className="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-xl bg-white p-1.5 shadow-pop ring-1 ring-navy/10 focus:outline-none"
           >
             {OPTIONS.map((o, i) => {
               const isSel = i === selected;

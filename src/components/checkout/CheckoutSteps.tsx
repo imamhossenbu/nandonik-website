@@ -19,7 +19,7 @@ export function CheckoutSteps({ current }: { current: number }) {
             <span
               className={cn(
                 "flex items-center gap-2 rounded-full py-1.5 pr-3.5 pl-1.5 text-sm font-semibold transition-colors",
-                active ? "bg-navy text-white shadow-sm" : done ? "bg-emerald-50 text-emerald-700" : "bg-white text-gray-400 ring-1 ring-navy/10",
+                active ? "bg-navy text-white shadow-sm" : done ? "bg-emerald-50 text-emerald-700" : "bg-white text-gray-500 ring-1 ring-navy/10",
               )}
             >
               <span className={cn("grid h-7 w-7 place-items-center rounded-full", active ? "bg-gold text-white" : done ? "bg-emerald-600 text-white" : "bg-gray-100")}>

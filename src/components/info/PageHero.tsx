@@ -7,7 +7,7 @@ export function PageHero({ eyebrow, title, intro }: { eyebrow: string; title: st
   return (
     <section className="bg-surface">
       <Container className="relative py-10 sm:py-14">
-        <nav aria-label="ব্রেডক্রাম্ব" className="animate-rise mb-5 flex items-center gap-1 text-sm text-gray-500">
+        <nav aria-label="ব্রেডক্রাম্ব" className="animate-rise mb-5 flex items-center gap-1 text-sm text-gray-600">
           <Link href="/" className="hover:text-navy">হোম</Link>
           <ChevronRight className="h-3.5 w-3.5" />
           <span className="text-navy">{title}</span>

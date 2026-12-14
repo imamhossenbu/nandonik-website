@@ -37,7 +37,7 @@ export function MobileFilterSheet({ resultCount, ...props }: Props) {
         className="text-navy inline-flex h-10 items-center gap-2 rounded-full border border-navy/15 bg-white px-4 text-sm font-medium lg:hidden"
       >
         <SlidersHorizontal className="h-4 w-4" /> ফিল্টার
-        {n > 0 && <span className="bg-navy grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold text-white">{formatNumber(n)}</span>}
+        {n > 0 && <span className="bg-navy grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs font-bold text-white">{formatNumber(n)}</span>}
       </button>
       <AnimatePresence>
         {open && (

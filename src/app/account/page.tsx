@@ -20,7 +20,7 @@ export default function AccountPage() {
       <Container className="py-10 sm:py-16">
         <h1 className="sr-only">আমার অ্যাকাউন্ট</h1>
         <div className="mx-auto grid max-w-5xl items-stretch gap-6 lg:grid-cols-[1fr_1.1fr]">
-          <aside className="bg-navy relative hidden overflow-hidden rounded-3xl p-10 text-white lg:flex lg:flex-col">
+          <aside className="bg-navy relative hidden overflow-hidden rounded-2xl p-10 text-white lg:flex lg:flex-col">
             <div className="relative flex items-center gap-3">
               <LogoMark className="text-gold h-12 w-auto" />
               <Wordmark className="h-9 w-auto text-white" />
@@ -31,28 +31,28 @@ export default function AccountPage() {
             <ul className="relative mt-8 space-y-5">
               {BENEFITS.map(({ icon: Icon, title, text }) => (
                 <li key={title} className="flex gap-4">
-                  <span className="text-gold grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/15">
+                  <span className="text-gold grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15">
                     <Icon className="h-5 w-5" />
                   </span>
                   <span>
                     <span className="block font-semibold">{title}</span>
-                    <span className="text-sm text-white/70">{text}</span>
+                    <span className="text-sm text-white/80">{text}</span>
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="relative mt-auto pt-10 text-sm text-white/60">সারা দেশে ক্যাশ অন ডেলিভারি · 7 দিনে সহজ রিটার্ন</p>
+            <p className="relative mt-auto pt-10 text-sm text-white/80">সারা দেশে ক্যাশ অন ডেলিভারি · 7 দিনে সহজ রিটার্ন</p>
           </aside>
           <AuthForms />
         </div>
         <Link
           href="/dashboard"
-          className="group mx-auto mt-6 flex max-w-5xl items-center gap-4 rounded-3xl bg-white p-5 ring-1 ring-navy/8 transition hover:-translate-y-0.5 hover:shadow-soft"
+          className="group mx-auto mt-6 flex max-w-5xl items-center gap-4 rounded-2xl bg-white p-5 ring-1 ring-navy/8 transition hover:-translate-y-0.5 hover:shadow-soft"
         >
-          <span className="bg-gold-light text-navy grid h-12 w-12 shrink-0 place-items-center rounded-2xl"><PackageSearch className="h-6 w-6" /></span>
+          <span className="bg-gold-light text-navy grid h-12 w-12 shrink-0 place-items-center rounded-xl"><PackageSearch className="h-6 w-6" /></span>
           <span className="flex-1">
             <span className="text-navy block font-bold">আমার ড্যাশবোর্ড</span>
-            <span className="text-sm text-gray-500">লগইন ছাড়াই অর্ডার, খরচ, ঠিকানা আর উইশলিস্ট — সব এক জায়গায় দেখুন</span>
+            <span className="text-sm text-gray-600">লগইন ছাড়াই অর্ডার, খরচ, ঠিকানা আর উইশলিস্ট — সব এক জায়গায় দেখুন</span>
           </span>
           <ArrowRight className="text-gold h-5 w-5 transition-transform group-hover:translate-x-1" />
         </Link>

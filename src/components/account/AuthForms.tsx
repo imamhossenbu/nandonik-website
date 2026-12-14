@@ -40,7 +40,7 @@ function PasswordInput({ id, invalid, ...props }: { id: string; invalid: boolean
         type="button"
         aria-label={show ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"}
         onClick={() => setShow((s) => !s)}
-        className="hover:text-navy absolute top-1/2 right-3 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-gray-400"
+        className="hover:text-navy absolute top-1/2 right-3 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-gray-500"
       >
         {show ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
       </button>
@@ -119,9 +119,9 @@ export function AuthForms() {
   const isRegister = tab === "register";
 
   return (
-    <div className="rounded-3xl bg-white p-6 shadow-soft ring-1 ring-navy/8 sm:p-9">
+    <div className="rounded-2xl bg-white p-6 shadow-soft ring-1 ring-navy/8 sm:p-9">
       <h2 className="text-navy text-2xl font-bold">{isRegister ? "নতুন অ্যাকাউন্ট খুলুন" : "আবার স্বাগতম!"}</h2>
-      <p className="mt-1 mb-6 text-sm text-gray-500">
+      <p className="mt-1 mb-6 text-sm text-gray-600">
         {isRegister ? "মাত্র এক মিনিটে অ্যাকাউন্ট খুলে সুবিধাগুলো নিন" : "আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন"}
       </p>
 
@@ -147,13 +147,13 @@ export function AuthForms() {
         </motion.div>
       </AnimatePresence>
 
-      <div className="my-6 flex items-center gap-3 text-xs text-gray-400">
+      <div className="my-6 flex items-center gap-3 text-xs text-gray-500">
         <span className="h-px flex-1 bg-navy/10" /> অথবা <span className="h-px flex-1 bg-navy/10" />
       </div>
       <Link href="/shop" className="border-navy/15 text-navy hover:border-navy/40 block rounded-full border py-3 text-center text-sm font-semibold transition">
         অ্যাকাউন্ট ছাড়াই অর্ডার করুন
       </Link>
-      <p className="mt-4 text-center text-xs text-gray-500">অর্ডার করতে অ্যাকাউন্ট লাগে না — শুধু নাম, ফোন আর ঠিকানা দিলেই হবে।</p>
+      <p className="mt-4 text-center text-xs text-gray-600">অর্ডার করতে অ্যাকাউন্ট লাগে না — শুধু নাম, ফোন আর ঠিকানা দিলেই হবে।</p>
     </div>
   );
 }

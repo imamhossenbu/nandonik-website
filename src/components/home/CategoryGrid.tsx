@@ -12,7 +12,7 @@ export async function CategoryGrid() {
         <Link
           key={c.id}
           href={`/category/${c.slug}`}
-          className="group bg-surface relative overflow-hidden rounded-3xl"
+          className="group bg-surface relative overflow-hidden rounded-2xl"
         >
           <div className="relative aspect-square sm:aspect-[4/3]">
             <Image src={c.image} alt={c.name} fill sizes="(min-width: 640px) 25vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -34,7 +34,7 @@ export function CategoryGridSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-6" aria-hidden>
       {Array.from({ length: 4 }, (_, i) => (
-        <Skeleton key={i} className="block aspect-square sm:aspect-[4/3]" borderRadius="1.25rem" />
+        <Skeleton key={i} className="block aspect-square sm:aspect-[4/3]" borderRadius="0.75rem" />
       ))}
     </div>
   );

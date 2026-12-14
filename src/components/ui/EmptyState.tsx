@@ -16,7 +16,7 @@ export function EmptyState({ icon: Icon, title, description, actionHref, actionL
         <Icon className="text-navy h-9 w-9" strokeWidth={1.6} />
       </div>
       <h3 className="text-navy text-lg font-semibold">{title}</h3>
-      {description && <p className="max-w-sm text-sm text-gray-500">{description}</p>}
+      {description && <p className="max-w-sm text-sm text-gray-600">{description}</p>}
       {actionHref && actionLabel && (
         <ButtonLink href={actionHref} variant="cta" className="mt-2">
           {actionLabel}

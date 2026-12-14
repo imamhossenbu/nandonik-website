@@ -144,11 +144,11 @@ export function Combobox({ id, value, onChange, options, placeholder = "বা�
         }}
         className={cn(fieldCls, Icon ? "pl-11" : "pl-4", "flex cursor-pointer items-center justify-between gap-3 pr-3 text-left disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-70", open && "border-gold ring-4 ring-gold/20")}
       >
-        {Icon && <Icon className={cn("pointer-events-none absolute top-1/2 left-4 h-[18px] w-[18px] -translate-y-1/2 transition-colors", open ? "text-gold" : "text-gray-400")} />}
-        <span className={cn("truncate", !selected && "text-gray-400")}>{selected ? selected.label : placeholder}</span>
+        {Icon && <Icon className={cn("pointer-events-none absolute top-1/2 left-4 h-[18px] w-[18px] -translate-y-1/2 transition-colors", open ? "text-gold" : "text-gray-500")} />}
+        <span className={cn("truncate", !selected && "text-gray-500")}>{selected ? selected.label : placeholder}</span>
         <span className="flex items-center gap-2">
           {selected?.hint && <span className="rounded-full bg-gold-light/70 px-2 py-0.5 text-xs font-semibold text-navy">{selected.hint}</span>}
-          <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: reduce ? 0 : 0.25 }} className="text-gray-400">
+          <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: reduce ? 0 : 0.25 }} className="text-gray-500">
             <ChevronDown className="h-4.5 w-4.5" />
           </motion.span>
         </span>
@@ -162,12 +162,12 @@ export function Combobox({ id, value, onChange, options, placeholder = "বা�
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: "top" }}
-            className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl bg-white shadow-pop ring-1 ring-navy/10"
+            className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-xl bg-white shadow-pop ring-1 ring-navy/10"
           >
             {searchable && (
               <div className="border-b border-navy/8 p-2">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-500" />
                   <input
                     ref={searchRef}
                     value={query}
@@ -195,7 +195,7 @@ export function Combobox({ id, value, onChange, options, placeholder = "বা�
               onKeyDown={searchable ? undefined : onKeyDown}
               className="max-h-64 overflow-y-auto overscroll-contain p-1.5 focus:outline-none [scrollbar-width:thin]"
             >
-              {filtered.length === 0 && <li className="px-3 py-6 text-center text-sm text-gray-500">কিছু পাওয়া যায়নি</li>}
+              {filtered.length === 0 && <li className="px-3 py-6 text-center text-sm text-gray-600">কিছু পাওয়া যায়নি</li>}
               {filtered.map((o, i) => {
                 const isSel = o.value === value;
                 const isActive = i === active;
@@ -218,7 +218,7 @@ export function Combobox({ id, value, onChange, options, placeholder = "বা�
                       <Check className={cn("h-4 w-4 text-gold transition-opacity", isSel ? "opacity-100" : "opacity-0")} />
                       {o.label}
                     </span>
-                    {o.hint && <span className={cn("text-xs", isActive || isSel ? "text-navy" : "text-gray-400")}>{o.hint}</span>}
+                    {o.hint && <span className={cn("text-xs", isActive || isSel ? "text-navy" : "text-gray-500")}>{o.hint}</span>}
                   </li>
                 );
               })}

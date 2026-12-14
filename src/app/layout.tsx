@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_Bengali } from "next/font/google";
+import { Anek_Bangla, Inter } from "next/font/google";
 import "react-loading-skeleton/dist/skeleton.css";
 import { Suspense } from "react";
 import { CartDrawer } from "@/components/layout/CartDrawer";
@@ -10,10 +10,9 @@ import { Providers } from "@/components/layout/Providers";
 import { TopStrip } from "@/components/layout/TopStrip";
 import "./globals.css";
 
-const notoBengali = Noto_Sans_Bengali({
-  variable: "--font-noto-bengali",
+const anekBangla = Anek_Bangla({
+  variable: "--font-anek-bangla",
   subsets: ["bengali"],
-  weight: ["400", "500", "600", "700"],
 });
 
 const inter = Inter({
@@ -28,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="bn" className={`${notoBengali.variable} ${inter.variable} h-full antialiased`}>
+    <html lang="bn" className={`${anekBangla.variable} ${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-white">
         <Providers>
           <TopStrip />

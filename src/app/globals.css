@@ -5,30 +5,36 @@
      the logo's navy for brand moments. Flat: shadows only on floating layers. */
   --shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.06);
   --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.12);
-  --color-ink: #1d1d1f;
-  --color-muted: #6e6e73;
+  --color-ink: #16243a;
+  --color-muted: #55555a;
   --color-surface: #f5f5f7;
   --color-hairline: #d2d2d7;
-  --color-cta: #0071e3;
-  --color-cta-hover: #0077ed;
-  /* "navy" utilities now render Apple near-black; the logo keeps its own brand navy. */
-  --color-navy: #1d1d1f;
-  --color-navy-dark: #000000;
+  /* Actions use the logo navy: calm, readable, on-brand. */
+  --color-cta: #1e3a5f;
+  --color-cta-hover: #2b4f7e;
+  /* Deep ink-navy: reads as near-black for text, as calm navy on dark surfaces. */
+  --color-navy: #16243a;
+  --color-navy-dark: #0e1828;
   --color-brand: #1e3a5f;
-  --color-gold: #a8823a;
+  --color-gold: #b08a45;
   --color-gold-light: #f5f5f7;
   --color-sky: #f5f5f7;
   --color-cream: #f5f5f7;
-  --font-bangla: var(--font-noto-bengali);
+  --font-bangla: var(--font-anek-bangla);
   --font-latin: var(--font-inter);
-  --font-sans: var(--font-inter), var(--font-noto-bengali), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-anek-bangla), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+html {
+  /* 17px base: Bangla glyphs read small at 16px. */
+  font-size: 106.25%;
 }
 
 body {
   background: #ffffff;
   color: var(--color-ink);
   font-family: var(--font-sans);
-  letter-spacing: -0.005em;
+  line-height: 1.6;
 }
 
 /* Kept as class names so existing markup keeps working; both are flat now. */

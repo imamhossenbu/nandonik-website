@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils/cn";
 import { cartCount, useCartStore } from "@/store/cart";
 import { useUiStore } from "@/store/ui";
 
-const tab = "relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors";
+const tab = "relative flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors";
 
 function Dot({ on }: { on: boolean }) {
   return on ? <motion.span layoutId="tab-dot" className="bg-navy absolute top-1 h-1 w-1 rounded-full" transition={{ type: "spring", stiffness: 500, damping: 35 }} /> : null;
@@ -50,7 +50,7 @@ function Nav({ pathname }: { pathname: string | null }) {
           <span className="relative">
             <ShoppingBag className="h-6 w-6" strokeWidth={1.6} />
             {hydrated && count > 0 && (
-              <span className="bg-cta absolute -top-1.5 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-semibold text-white">
+              <span className="bg-cta absolute -top-1.5 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-xs font-semibold text-white">
                 {formatNumber(count)}
               </span>
             )}

@@ -34,7 +34,7 @@ export function ProductGallery({ images, active, onChange, alt, discount }: Prop
               aria-pressed={src === active}
               onClick={() => onChange(src)}
               className={cn(
-                "relative aspect-square w-18 shrink-0 overflow-hidden rounded-2xl bg-cream ring-2 transition lg:w-full",
+                "relative aspect-square w-18 shrink-0 overflow-hidden rounded-xl bg-cream ring-2 transition lg:w-full",
                 src === active ? "ring-navy" : "ring-transparent opacity-60 hover:opacity-100",
               )}
             >
@@ -46,7 +46,7 @@ export function ProductGallery({ images, active, onChange, alt, discount }: Prop
 
       <div
         ref={frame}
-        className="group relative aspect-square flex-1 overflow-hidden rounded-3xl bg-gradient-to-b from-sky/50 to-cream ring-1 ring-navy/6"
+        className="group relative aspect-square flex-1 overflow-hidden rounded-2xl bg-gradient-to-b from-sky/50 to-cream ring-1 ring-navy/6"
         onMouseMove={(e) => {
           if (window.matchMedia("(hover: none)").matches) return;
           const r = frame.current!.getBoundingClientRect();

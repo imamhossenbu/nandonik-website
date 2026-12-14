@@ -55,7 +55,7 @@ function WallCard({
 }) {
   const img = productImage.get(r.productSlug);
   return (
-    <Tag className="rounded-2xl bg-white p-4 text-left text-navy shadow-soft">
+    <Tag className="rounded-xl bg-white p-4 text-left text-navy shadow-soft">
       <div className="flex items-center justify-between gap-2">
         <span
           className="flex gap-0.5"
@@ -97,7 +97,7 @@ function WallCard({
         )}
         <div className="min-w-0 leading-tight">
           <p className="truncate text-xs font-semibold">{r.name}</p>
-          <p className="truncate text-[11px] text-gray-500">
+          <p className="truncate text-xs text-gray-600">
             {r.district} · {r.productName}
           </p>
         </div>
@@ -155,7 +155,7 @@ export function CustomerReviews({ reviews }: { reviews: Review[] }) {
   const colB = reviews.filter((_, i) => i % 2 === 1);
 
   return (
-    <section className="bg-navy relative overflow-hidden rounded-[2rem] px-5 py-10 text-white sm:px-10 sm:py-14 lg:py-0">
+    <section className="bg-navy relative overflow-hidden rounded-2xl px-5 py-10 text-white sm:px-10 sm:py-14 lg:py-0">
 
       <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
         {/* Spotlight */}
@@ -172,7 +172,7 @@ export function CustomerReviews({ reviews }: { reviews: Review[] }) {
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
             গ্রাহকদের মতামত
           </h2>
-          <p className="mt-2 text-white/70">যাঁরা কিনেছেন, তাঁদের নিজের কথায়</p>
+          <p className="mt-2 text-white/80">যাঁরা কিনেছেন, তাঁদের নিজের কথায়</p>
           {hasSamples && (
             <p className="mt-1 text-xs text-white/40">
               নমুনা রিভিউ — আসল গ্রাহকদের রিভিউ যোগ হলে এখানে দেখানো হবে।
@@ -186,7 +186,7 @@ export function CustomerReviews({ reviews }: { reviews: Review[] }) {
             }}
             data-testid="review-spotlight"
             aria-live="polite"
-            className="relative mt-7 rounded-3xl bg-white/[0.06] p-6 ring-1 ring-white/10 backdrop-blur sm:p-8"
+            className="relative mt-7 rounded-2xl bg-white/[0.06] p-6 ring-1 ring-white/10 backdrop-blur sm:p-8"
           >
             <Quote
               aria-hidden
@@ -218,11 +218,11 @@ export function CustomerReviews({ reviews }: { reviews: Review[] }) {
                   />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{r.name}</p>
-                    <p className="text-sm text-white/60">{r.district}</p>
+                    <p className="text-sm text-white/80">{r.district}</p>
                   </div>
                   <Link
                     href={`/product/${r.productSlug}`}
-                    className="group flex items-center gap-2 rounded-2xl bg-white/10 p-1.5 pr-3 ring-1 ring-white/10 transition hover:bg-white/15"
+                    className="group flex items-center gap-2 rounded-xl bg-white/10 p-1.5 pr-3 ring-1 ring-white/10 transition hover:bg-white/15"
                   >
                     {img && (
                       <span className="relative h-9 w-9 overflow-hidden rounded-xl bg-white">

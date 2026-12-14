@@ -18,7 +18,7 @@ function CountBadge({ n }: { n: number }) {
       key={n}
       initial={{ scale: 0.4 }}
       animate={{ scale: 1 }}
-      className="bg-cta-gradient text-white absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold"
+      className="bg-cta-gradient text-white absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs font-bold"
     >
       {formatNumber(n)}
     </motion.span>

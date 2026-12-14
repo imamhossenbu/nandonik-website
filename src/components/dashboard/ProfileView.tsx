@@ -87,14 +87,14 @@ export function ProfileView() {
   const [formKey, setFormKey] = useState(0);
   return (
     <div className="space-y-5">
-      <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-3xl bg-white p-5 ring-1 ring-navy/8 sm:p-7">
+      <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl bg-white p-5 ring-1 ring-navy/8 sm:p-7">
         {hydrated ? <ProfileForm key={formKey} onCleared={() => setFormKey((k) => k + 1)} /> : <Skeleton count={4} height={48} className="mb-3" borderRadius="0.75rem" />}
       </motion.section>
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.15 }}
-        className="flex gap-2.5 rounded-2xl bg-sky/40 p-4 text-sm text-gray-600 ring-1 ring-sky"
+        className="flex gap-2.5 rounded-xl bg-sky/40 p-4 text-sm text-gray-600 ring-1 ring-sky"
       >
         <Info className="text-navy mt-0.5 h-4 w-4 shrink-0" />
         এই তথ্য শুধু আপনার এই ডিভাইসে থাকে। চেকআউটে নাম, নম্বর আর ঠিকানা আপনা-আপনি বসে যাবে — প্রতিবার লিখতে হবে না।

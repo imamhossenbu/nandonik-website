@@ -31,12 +31,12 @@ function Section({ step, title, icon: Icon, children, delay = 0 }: { step: numbe
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-3xl bg-white p-5 ring-1 ring-navy/8 shadow-soft sm:p-7"
+      className="rounded-2xl bg-white p-5 ring-1 ring-navy/8 shadow-soft sm:p-7"
     >
       <header className="mb-5 flex items-center gap-3">
-        <span className="bg-navy relative grid h-10 w-10 place-items-center rounded-2xl text-white">
+        <span className="bg-navy relative grid h-10 w-10 place-items-center rounded-xl text-white">
           <Icon className="h-5 w-5" />
-          <span className="bg-gold absolute -top-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold text-white ring-2 ring-white">{step}</span>
+          <span className="bg-gold absolute -top-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full text-xs font-bold text-white ring-2 ring-white">{step}</span>
         </span>
         <h2 className="text-navy text-lg font-bold">{title}</h2>
       </header>
@@ -131,7 +131,7 @@ export function CheckoutForm() {
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                 className="overflow-hidden"
               >
-                <motion.div key={zone} initial={{ opacity: 0.2, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }} className="flex items-center gap-3 rounded-2xl bg-sky/50 px-4 py-3 ring-1 ring-sky">
+                <motion.div key={zone} initial={{ opacity: 0.2, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }} className="flex items-center gap-3 rounded-xl bg-sky/50 px-4 py-3 ring-1 ring-sky">
                   <span className="text-navy grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white">
                     <Truck className="h-4.5 w-4.5" />
                   </span>
@@ -153,7 +153,7 @@ export function CheckoutForm() {
         </Section>
 
         <Section step={3} title="পেমেন্ট পদ্ধতি" icon={Banknote} delay={0.16}>
-          <div className="border-gold relative flex items-center gap-4 rounded-2xl border-2 bg-cream/60 p-4">
+          <div className="border-gold relative flex items-center gap-4 rounded-xl border-2 bg-cream/60 p-4">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-navy ring-1 ring-gold/30">
               <Banknote className="h-5 w-5" />
             </span>
@@ -186,7 +186,7 @@ export function CheckoutForm() {
             </>
           )}
         </Button>
-        <p className="flex items-center justify-center gap-1.5 text-center text-xs text-gray-500">
+        <p className="flex items-center justify-center gap-1.5 text-center text-xs text-gray-600">
           <ShieldCheck className="h-4 w-4 text-emerald-600" />
           অর্ডারের পর আমাদের প্রতিনিধি ফোন করে নিশ্চিত করবেন
         </p>

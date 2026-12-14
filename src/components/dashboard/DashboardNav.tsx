@@ -49,7 +49,7 @@ export function DashboardNavView({ pathname }: { pathname: string | null }) {
                 <Icon className={cn("relative h-[18px] w-[18px]", active ? "text-gold" : "")} />
                 <span className="relative whitespace-nowrap">{item.label}</span>
                 {hydrated && n > 0 && (
-                  <span className={cn("relative ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold", active ? "bg-white/15 text-gold-light" : "bg-cream text-navy")}>
+                  <span className={cn("relative ml-auto rounded-full px-2 py-0.5 text-xs font-bold", active ? "bg-white/15 text-gold-light" : "bg-cream text-navy")}>
                     {formatNumber(n)}
                   </span>
                 )}

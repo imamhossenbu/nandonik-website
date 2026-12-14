@@ -10,7 +10,7 @@ export function OrderDetails({ order }: { order: Order }) {
     <div className="space-y-6">
       <OrderTimeline status={order.status} history={order.statusHistory ?? []} />
       <div className="grid gap-4 md:grid-cols-[1fr_280px]">
-        <div className="rounded-2xl bg-white p-4 ring-1 ring-navy/8">
+        <div className="rounded-xl bg-white p-4 ring-1 ring-navy/8">
           <p className="text-navy mb-3 text-sm font-bold">পণ্যসমূহ</p>
           <ul className="space-y-3">
             {order.items.map((i) => (
@@ -20,7 +20,7 @@ export function OrderDetails({ order }: { order: Order }) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-navy truncate text-sm font-semibold">{i.name}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-600">
                     {i.variantLabel && `${i.variantLabel} · `}
                     {formatNumber(i.qty)} × {formatPrice(i.price)}
                   </p>
@@ -35,7 +35,7 @@ export function OrderDetails({ order }: { order: Order }) {
             <div className="text-navy flex justify-between pt-1 text-base font-bold"><dt>মোট</dt><dd>{formatPrice(order.total)}</dd></div>
           </dl>
         </div>
-        <div className="space-y-3 rounded-2xl bg-cream/70 p-4 text-sm ring-1 ring-gold/20">
+        <div className="space-y-3 rounded-xl bg-cream/70 p-4 text-sm ring-1 ring-gold/20">
           <p className="text-navy font-bold">ডেলিভারি তথ্য</p>
           <p className="flex gap-2 text-gray-700"><User className="text-gold mt-0.5 h-4 w-4 shrink-0" />{order.customerName}</p>
           <p className="flex gap-2 text-gray-700"><Phone className="text-gold mt-0.5 h-4 w-4 shrink-0" />{order.phone}</p>

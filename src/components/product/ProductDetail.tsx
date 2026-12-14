@@ -55,7 +55,7 @@ export function ProductDetail({ product, category }: { product: Product; categor
             }}
           />
 
-          <div data-testid="delivery-info" className="divide-y divide-navy/6 rounded-2xl ring-1 ring-navy/8">
+          <div data-testid="delivery-info" className="divide-y divide-navy/6 rounded-xl ring-1 ring-navy/8">
             <div className="flex items-center gap-3 p-4">
               <span className="bg-sky/70 text-navy grid h-10 w-10 shrink-0 place-items-center rounded-full">
                 <Truck className="h-5 w-5" />
@@ -72,7 +72,7 @@ export function ProductDetail({ product, category }: { product: Product; categor
                 <div key={title} className="flex flex-col items-center gap-1 text-center">
                   <Icon className="text-gold h-5 w-5" />
                   <span className="text-navy text-xs font-semibold sm:text-sm">{title}</span>
-                  <span className="text-[11px] text-gray-500">{text}</span>
+                  <span className="text-xs text-gray-600">{text}</span>
                 </div>
               ))}
             </div>

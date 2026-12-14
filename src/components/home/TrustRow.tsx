@@ -9,7 +9,7 @@ const POINTS = [
 
 export function TrustRow() {
   return (
-    <div className="bg-surface grid grid-cols-2 gap-x-4 gap-y-6 rounded-3xl px-5 py-6 sm:px-8 lg:grid-cols-4">
+    <div className="bg-surface grid grid-cols-2 gap-x-4 gap-y-6 rounded-2xl px-5 py-6 sm:px-8 lg:grid-cols-4">
       {POINTS.map(({ icon: Icon, title, text }) => (
         <div key={title} className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
           <Icon className="text-ink h-7 w-7 shrink-0" strokeWidth={1.5} />

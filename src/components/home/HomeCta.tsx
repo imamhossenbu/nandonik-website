@@ -10,7 +10,7 @@ const PERKS = [
 /** Closing call-to-action band at the bottom of the home page. */
 export function HomeCta() {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-surface px-6 py-12 ring-1 ring-gold/20 sm:px-12 sm:py-16">
+    <section className="relative overflow-hidden rounded-2xl bg-surface px-6 py-12 ring-1 ring-gold/20 sm:px-12 sm:py-16">
       <div className="relative mx-auto max-w-3xl text-center">
         <span className="bg-navy text-gold-light font-latin inline-flex rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide ring-2 ring-gold/50">ORDER TODAY</span>
         <h2 className="text-navy mt-4 text-3xl leading-tight font-bold sm:text-5xl">পছন্দের পণ্যটি আজই অর্ডার করুন</h2>

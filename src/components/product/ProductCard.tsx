@@ -53,7 +53,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
     <motion.article
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
-      className="group relative flex flex-col overflow-hidden rounded-3xl bg-surface transition-shadow duration-300 hover:shadow-soft"
+      className="group relative flex flex-col overflow-hidden rounded-2xl bg-surface transition-shadow duration-300 hover:shadow-soft"
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-surface">
         <Link href={href} tabIndex={-1} className="absolute inset-0">
@@ -85,7 +85,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           {off > 0 && !soldOut && (
             <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#bf4800]">-{formatNumber(off)}%</span>
           )}
-          {product.isNew && <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#bf4800]">নতুন</span>}
+          {product.isNew && <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#bf4800]">নতুন</span>}
         </div>
         <WishlistButton productId={product.id} className="absolute top-3 right-3 z-10" />
 
@@ -117,7 +117,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
               ))}
             </div>
           ) : product.variantType === "size" ? (
-            <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-muted">{formatNumber(product.variants.length)}টি সাইজ</span>
+            <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-xs font-medium text-muted">{formatNumber(product.variants.length)}টি সাইজ</span>
           ) : null}
         </div>
 
@@ -131,12 +131,12 @@ export function ProductCard({ product, priority = false }: { product: Product; p
 
         <div className="mt-3 flex items-baseline gap-2 pt-1">
           <span className="text-navy text-lg leading-none font-bold">
-            {hasVariants && product.variants.length > 1 ? <span className="mr-1 text-[11px] font-medium text-gray-500">শুরু</span> : null}
+            {hasVariants && product.variants.length > 1 ? <span className="mr-1 text-xs font-medium text-gray-600">শুরু</span> : null}
             {formatPrice(price)}
           </span>
-          {savings > 0 && <span className="text-[13px] leading-none text-gray-400 line-through">{formatPrice(compareAtPrice!)}</span>}
+          {savings > 0 && <span className="text-[13px] leading-none text-gray-500 line-through">{formatPrice(compareAtPrice!)}</span>}
         </div>
-        <div className="mt-2 flex h-4 items-center justify-between gap-2 text-[11px] sm:text-xs">
+        <div className="mt-2 flex h-4 items-center justify-between gap-2 text-xs sm:text-xs">
           {savings > 0 ? <span className="font-semibold text-emerald-600">{formatPrice(savings)} সাশ্রয়</span> : <span />}
           {!soldOut && stock <= LOW_STOCK && (
             <span className="flex items-center gap-0.5 font-medium whitespace-nowrap text-amber-600">

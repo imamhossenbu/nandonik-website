@@ -13,7 +13,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[272px_1fr] lg:gap-8">
           <aside className="min-w-0 space-y-4 lg:sticky lg:top-28 lg:self-start">
             <ProfileCard />
-            <div className="lg:rounded-2xl lg:bg-white lg:p-2 lg:ring-1 lg:ring-navy/8">
+            <div className="lg:rounded-xl lg:bg-white lg:p-2 lg:ring-1 lg:ring-navy/8">
               <Suspense fallback={<DashboardNavView pathname={null} />}>
                 <DashboardNav />
               </Suspense>

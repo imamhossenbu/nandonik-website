@@ -91,7 +91,7 @@ export default function AboutPage() {
               {CATEGORIES.map((c, i) => (
                 <div
                   key={c.id}
-                  className={`relative aspect-[4/5] overflow-hidden rounded-3xl ring-1 ring-navy/8 ${i % 2 ? "mt-8" : ""}`}
+                  className={`relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-navy/8 ${i % 2 ? "mt-8" : ""}`}
                 >
                   <Image
                     src={c.image}
@@ -108,7 +108,7 @@ export default function AboutPage() {
             </div>
           </section>
 
-          <section className="bg-navy relative overflow-hidden rounded-3xl px-6 py-10 sm:px-12">
+          <section className="bg-navy relative overflow-hidden rounded-2xl px-6 py-10 sm:px-12">
             <dl className="relative grid grid-cols-2 gap-8 text-center lg:grid-cols-4">
               {STATS.map((s) => (
                 <div key={s.label}>
@@ -133,9 +133,9 @@ export default function AboutPage() {
               {VALUES.map(({ icon: Icon, title, text }) => (
                 <div
                   key={title}
-                  className="rounded-3xl bg-white p-6 ring-1 ring-navy/8 transition hover:-translate-y-1 hover:shadow-soft"
+                  className="rounded-2xl bg-white p-6 ring-1 ring-navy/8 transition hover:-translate-y-1 hover:shadow-soft"
                 >
-                  <span className="bg-brand-gradient text-navy mb-4 grid h-12 w-12 place-items-center rounded-2xl ring-1 ring-gold/30">
+                  <span className="bg-brand-gradient text-navy mb-4 grid h-12 w-12 place-items-center rounded-xl ring-1 ring-gold/30">
                     <Icon className="h-6 w-6" />
                   </span>
                   <h3 className="text-navy mb-2 text-lg font-semibold">
@@ -163,9 +163,9 @@ export default function AboutPage() {
                 <Link
                   key={c.id}
                   href={`/category/${c.slug}`}
-                  className="group flex items-center gap-5 rounded-3xl bg-white p-4 ring-1 ring-navy/8 transition hover:ring-gold/40"
+                  className="group flex items-center gap-5 rounded-2xl bg-white p-4 ring-1 ring-navy/8 transition hover:ring-gold/40"
                 >
-                  <span className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl">
+                  <span className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
                     <Image
                       src={c.image}
                       alt=""
@@ -188,7 +188,7 @@ export default function AboutPage() {
             </div>
           </section>
 
-          <section className="bg-brand-gradient flex flex-col items-center gap-5 rounded-3xl px-6 py-12 text-center ring-1 ring-gold/20">
+          <section className="bg-brand-gradient flex flex-col items-center gap-5 rounded-2xl px-6 py-12 text-center ring-1 ring-gold/20">
             <div className="flex gap-3 text-navy">
               <PackageCheck className="h-7 w-7" />
               <RotateCcw className="h-7 w-7" />

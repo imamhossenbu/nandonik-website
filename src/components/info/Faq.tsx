@@ -15,7 +15,7 @@ export function Faq({ items, title = "সাধারণ প্রশ্ন" }: 
   return (
     <section>
       <h2 className="text-navy mb-5 text-2xl font-bold">{title}</h2>
-      <div className="divide-y divide-navy/8 overflow-hidden rounded-2xl bg-white ring-1 ring-navy/8">
+      <div className="divide-y divide-navy/8 overflow-hidden rounded-xl bg-white ring-1 ring-navy/8">
         {items.map(({ q, a }, i) => {
           const isOpen = open === i;
           const panelId = `${uid}-p${i}`;

@@ -43,12 +43,12 @@ export function ShopView({ title, subtitle, products, categories, facets, basePa
       <PageHeader title={title} subtitle={subtitle} />
       <Container className="mt-6 grid gap-8 lg:grid-cols-[264px_1fr]">
         <aside className="hidden lg:block">
-          <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl bg-white p-5 ring-1 ring-navy/8">
+          <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-xl bg-white p-5 ring-1 ring-navy/8">
             <ShopFilters key={key} basePath={basePath} categories={categories} facets={facets} current={current} lockCategory={lockCategory} />
           </div>
         </aside>
         <section className="min-w-0">
-          <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-navy/8">
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 ring-1 ring-navy/8">
             <p className="text-sm text-gray-600">
               <span className="text-navy font-bold">{formatNumber(products.length)}</span>টি পণ্য পাওয়া গেছে
             </p>

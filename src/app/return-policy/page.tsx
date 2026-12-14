@@ -127,9 +127,9 @@ export default function ReturnPolicyPage() {
             {HIGHLIGHTS.map(({ icon: Icon, title, text }) => (
               <div
                 key={title}
-                className="flex gap-4 rounded-3xl bg-white p-6 ring-1 ring-navy/8"
+                className="flex gap-4 rounded-2xl bg-white p-6 ring-1 ring-navy/8"
               >
-                <span className="bg-navy text-gold grid h-12 w-12 shrink-0 place-items-center rounded-2xl">
+                <span className="bg-navy text-gold grid h-12 w-12 shrink-0 place-items-center rounded-xl">
                   <Icon className="h-6 w-6" />
                 </span>
                 <div>
@@ -151,7 +151,7 @@ export default function ReturnPolicyPage() {
               {STEPS.map(({ icon: Icon, title, text }, i) => (
                 <li
                   key={title}
-                  className="relative rounded-3xl bg-white p-6 ring-1 ring-navy/8"
+                  className="relative rounded-2xl bg-white p-6 ring-1 ring-navy/8"
                 >
                   <span className="bg-cta-gradient text-white absolute -top-3 right-5 grid h-8 w-8 place-items-center rounded-full text-sm font-bold shadow">
                     {i + 1}
@@ -167,7 +167,7 @@ export default function ReturnPolicyPage() {
           </section>
 
           <section className="grid gap-5 lg:grid-cols-2">
-            <div className="rounded-3xl bg-emerald-50/70 p-6 ring-1 ring-emerald-200 sm:p-8">
+            <div className="rounded-2xl bg-emerald-50/70 p-6 ring-1 ring-emerald-200 sm:p-8">
               <h2 className="mb-4 text-xl font-bold text-emerald-800">
                 রিটার্ন করা যাবে
               </h2>
@@ -180,7 +180,7 @@ export default function ReturnPolicyPage() {
                 ))}
               </ul>
             </div>
-            <div className="rounded-3xl bg-rose-50/70 p-6 ring-1 ring-rose-200 sm:p-8">
+            <div className="rounded-2xl bg-rose-50/70 p-6 ring-1 ring-rose-200 sm:p-8">
               <h2 className="mb-4 text-xl font-bold text-rose-800">
                 রিটার্ন করা যাবে না
               </h2>
@@ -203,7 +203,7 @@ export default function ReturnPolicyPage() {
               {CATEGORY_NOTES.map((c) => (
                 <div
                   key={c.name}
-                  className="flex gap-4 rounded-2xl bg-cream/70 p-5 ring-1 ring-gold/20"
+                  className="flex gap-4 rounded-xl bg-cream/70 p-5 ring-1 ring-gold/20"
                 >
                   <PackageOpen className="text-gold h-6 w-6 shrink-0" />
                   <div>
@@ -215,7 +215,7 @@ export default function ReturnPolicyPage() {
             </div>
           </section>
 
-          <section className="bg-navy grid gap-6 rounded-3xl p-6 text-white sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
+          <section className="bg-navy grid gap-6 rounded-2xl p-6 text-white sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>
               <h2 className="text-2xl font-bold">রিফান্ড</h2>
               <p className="mt-2 max-w-2xl text-white/80">

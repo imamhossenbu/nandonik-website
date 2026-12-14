@@ -14,7 +14,7 @@ export function PriceTag({ price, compareAtPrice, size = "sm", className }: Prop
     <div className={cn("flex items-baseline gap-2", className)}>
       <span className={cn("text-navy font-bold", size === "lg" ? "text-3xl" : "text-lg")}>{formatPrice(price)}</span>
       {showCompare && (
-        <span className={cn("text-gray-400 line-through", size === "lg" ? "text-lg" : "text-sm")}>{formatPrice(compareAtPrice)}</span>
+        <span className={cn("text-gray-500 line-through", size === "lg" ? "text-lg" : "text-sm")}>{formatPrice(compareAtPrice)}</span>
       )}
     </div>
   );

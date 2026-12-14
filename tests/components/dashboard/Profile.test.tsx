@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
@@ -30,10 +30,10 @@ describe("Profile details", () => {
     fireEvent.change(screen.getByLabelText(/ইমেইল/), { target: { value: "rahim@example.com" } });
     fireEvent.click(screen.getByRole("radio", { name: "পুরুষ" }));
     fireEvent.click(screen.getByLabelText(/জন্মতারিখ/));
-    while (!screen.queryByRole("button", { name: "1995" })) fireEvent.click(screen.getByRole("button", { name: "আগের বছরগুলো" }));
-    fireEvent.click(screen.getByRole("button", { name: "1995" }));
-    fireEvent.click(screen.getByRole("button", { name: "এপ্রিল" }));
-    fireEvent.click(screen.getByRole("button", { name: "20 এপ্রিল 1995" }));
+    fireEvent.click(within(screen.getByRole("listbox", { name: "বছর" })).getByRole("option", { name: "1995" }));
+    fireEvent.click(within(screen.getByRole("listbox", { name: "মাস" })).getByRole("option", { name: "এপ্রিল" }));
+    fireEvent.click(within(screen.getByRole("listbox", { name: "দিন" })).getByRole("option", { name: "20" }));
+    fireEvent.click(screen.getByRole("button", { name: "ঠিক আছে" }));
     fireEvent.click(screen.getByRole("button", { name: /^সেভ করুন/ }));
     await waitFor(() =>
       expect(useProfileStore.getState().profile).toMatchObject({ name: "রহিম উদ্দিন", phone: "01712345678", email: "rahim@example.com", gender: "male", birthDate: "1995-04-20" }),

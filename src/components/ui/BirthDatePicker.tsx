@@ -1,21 +1,39 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { inputClass } from "@/components/ui/FormField";
 import { cn } from "@/lib/utils/cn";
 
 export const BN_MONTHS = [
-  "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
-  "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর",
+  "জানুয়ারি",
+  "ফেব্রুয়ারি",
+  "মার্চ",
+  "এপ্রিল",
+  "মে",
+  "জুন",
+  "জুলাই",
+  "আগস্ট",
+  "সেপ্টেম্বর",
+  "অক্টোবর",
+  "নভেম্বর",
+  "ডিসেম্বর",
 ];
-/** Week starts on Saturday, as on Bangladeshi calendars. */
-const WEEKDAYS = ["শনি", "রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র"];
-const PAGE = 12;
+const ROW = 40; // px per wheel row
+const VISIBLE = 5; // rows shown; the middle one is the pick
+const YEARS_BACK = 100;
 
-type Step = "year" | "month" | "day";
-interface Ymd { y: number; m: number; d: number }
+interface Ymd {
+  y: number;
+  m: number;
+  d: number;
+}
+interface Item {
+  value: number;
+  text: string;
+  disabled?: boolean;
+}
 
 function parse(value: string): Ymd | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -24,7 +42,161 @@ function parse(value: string): Ymd | null {
 const pad = (n: number) => String(n).padStart(2, "0");
 const toValue = ({ y, m, d }: Ymd) => `${y}-${pad(m + 1)}-${pad(d)}`;
 const label = ({ y, m, d }: Ymd) => `${d} ${BN_MONTHS[m]} ${y}`;
-const cmp = (a: Ymd, b: Ymd) => (a.y - b.y) * 400 + (a.m - b.m) * 32 + (a.d - b.d);
+const daysIn = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
+const after = (a: Ymd, b: Ymd) => (a.y - b.y || a.m - b.m || a.d - b.d) > 0;
+
+/** Keeps the day inside the month and the date not after today. */
+function fit(next: Ymd, today: Ymd): Ymd {
+  const v = { ...next, d: Math.min(next.d, daysIn(next.y, next.m)) };
+  return after(v, today) ? today : v;
+}
+
+/**
+ * One iOS-style drum: scroll-snap list, rows tilt and fade away from the centre.
+ * With `loop`, the list is drawn several times over so it turns endlessly (Dec sits above Jan);
+ * after each turn it quietly jumps back to the middle copy.
+ */
+function Wheel({
+  name,
+  items,
+  value,
+  onChange,
+  loop = false,
+}: {
+  name: string;
+  items: Item[];
+  value: number;
+  onChange: (v: number) => void;
+  loop?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [top, setTop] = useState(0);
+  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastLen = useRef(0);
+  const n = items.length;
+  const copies = loop ? 9 : 1;
+  const mid = Math.floor(copies / 2);
+  const rows = loop ? Array.from({ length: n * copies }, (_, r) => items[r % n]) : items;
+  const idx = Math.max(0, items.findIndex((i) => i.value === value));
+
+  const jump = (el: HTMLDivElement, row: number, smooth: boolean) => {
+    const t = row * ROW;
+    if (typeof el.scrollTo === "function") el.scrollTo({ top: t, behavior: smooth ? "smooth" : "auto" });
+    else el.scrollTop = t;
+    setTop(t);
+  };
+
+  // Bring the chosen row to the centre when the value changes from outside the scroll.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (lastLen.current !== n) {
+      // First paint, or the day list grew/shrank: place it without animation.
+      lastLen.current = n;
+      jump(el, mid * n + idx, false);
+      return;
+    }
+    let row = idx;
+    if (loop) {
+      // Nearest copy of the value, so the wheel turns the short way round.
+      const cur = Math.round(el.scrollTop / ROW);
+      const base = Math.floor(cur / n) * n + idx;
+      row = [base - n, base, base + n]
+        .filter((r) => r >= 0 && r < rows.length)
+        .reduce((a, b) => (Math.abs(b - cur) < Math.abs(a - cur) ? b : a));
+    }
+    if (Math.abs(el.scrollTop - row * ROW) >= 2) jump(el, row, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idx, n]);
+
+  useEffect(
+    () => () => {
+      if (settle.current) clearTimeout(settle.current);
+    },
+    [],
+  );
+
+  const onScroll = () => {
+    const el = ref.current;
+    if (!el) return;
+    setTop(el.scrollTop);
+    if (settle.current) clearTimeout(settle.current);
+    settle.current = setTimeout(() => {
+      const r = Math.min(rows.length - 1, Math.max(0, Math.round(el.scrollTop / ROW)));
+      if (rows[r].disabled) {
+        // Like iOS: roll back to the nearest allowed row above.
+        for (let k = r - 1; k >= 0; k--) {
+          if (!rows[k].disabled) {
+            onChange(rows[k].value);
+            jump(el, k, true);
+            return;
+          }
+        }
+        return;
+      }
+      if (rows[r].value !== value) onChange(rows[r].value);
+      if (loop && Math.floor(r / n) !== mid) jump(el, mid * n + (r % n), false);
+    }, 90);
+  };
+
+  const step = (dir: 1 | -1) => {
+    for (let k = 1; k < n; k++) {
+      const j = idx + dir * k;
+      if (!loop && (j < 0 || j >= n)) return;
+      const it = items[((j % n) + n) % n];
+      if (!it.disabled) return onChange(it.value);
+    }
+  };
+
+  return (
+    <div
+      ref={ref}
+      role="listbox"
+      aria-label={name}
+      tabIndex={0}
+      onScroll={onScroll}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          step(1);
+        }
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          step(-1);
+        }
+      }}
+      className="no-scrollbar focus-visible:ring-gold/40 relative z-[1] h-full snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-xl outline-none [perspective:600px] focus-visible:ring-2"
+      style={{ paddingBlock: ROW * Math.floor(VISIBLE / 2) }}
+    >
+      {rows.map((it, r) => {
+        const offset = (r * ROW - top) / ROW; // rows away from centre
+        const real = !loop || Math.floor(r / n) === mid;
+        const on = it.value === value;
+        return (
+          <div
+            key={r}
+            role={real ? "option" : undefined}
+            aria-hidden={real ? undefined : true}
+            aria-selected={real ? on : undefined}
+            aria-disabled={real && it.disabled ? true : undefined}
+            onClick={() => !it.disabled && onChange(it.value)}
+            className={cn(
+              "flex snap-center items-center justify-center text-[17px] whitespace-nowrap select-none",
+              it.disabled ? "cursor-default text-gray-300" : on ? "text-navy cursor-pointer font-semibold" : "cursor-pointer text-gray-500",
+            )}
+            style={{
+              height: ROW,
+              transform: `rotateX(${Math.max(-70, Math.min(70, -offset * 22))}deg)`,
+              opacity: Math.max(0.25, 1 - Math.abs(offset) * 0.28),
+            }}
+          >
+            {it.text}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 interface Props {
   id: string;
@@ -36,168 +208,170 @@ export function BirthDatePicker({ id, value, onChange }: Props) {
   const selected = parse(value);
   const [open, setOpen] = useState(false);
   const [today, setToday] = useState<Ymd>({ y: 0, m: 0, d: 0 });
-  const [step, setStep] = useState<Step>("year");
-  const [view, setView] = useState({ y: 0, m: 0, pageStart: 0 });
+  const [draft, setDraft] = useState<Ymd>({ y: 0, m: 0, d: 1 });
+  const [sheet, setSheet] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
 
   const openPicker = () => {
     const now = new Date();
     const t = { y: now.getFullYear(), m: now.getMonth(), d: now.getDate() };
-    const base = selected ?? { y: t.y - 25, m: 0, d: 1 };
     setToday(t);
-    setView({ y: base.y, m: base.m, pageStart: Math.floor(base.y / PAGE) * PAGE });
-    setStep(selected ? "day" : "year");
+    setDraft(selected ?? { y: t.y - 25, m: 0, d: 1 });
+    // Phones get an iOS-style bottom sheet; wider screens a popover under the field.
+    setSheet(
+      typeof window.matchMedia === "function" &&
+        !window.matchMedia("(min-width: 640px)").matches,
+    );
     setOpen(true);
   };
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    const onDown = (e: MouseEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (!root.current?.contains(t) && !panel.current?.contains(t))
+        setOpen(false);
+    };
+    if (!sheet)
+      panel.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onDown);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onDown);
     };
-  }, [open]);
+  }, [open, sheet]);
 
-  const pick = (d: number) => {
-    onChange(toValue({ y: view.y, m: view.m, d }));
-    setOpen(false);
-  };
+  const set = (patch: Partial<Ymd>) =>
+    setDraft((d) => fit({ ...d, ...patch }, today));
 
-  const daysInMonth = new Date(view.y, view.m + 1, 0).getDate();
-  const lead = (new Date(view.y, view.m, 1).getDay() + 1) % 7;
-  const atLatestMonth = view.y > today.y || (view.y === today.y && view.m >= today.m);
+  const days: Item[] = Array.from(
+    { length: daysIn(draft.y, draft.m) },
+    (_, i) => ({
+      value: i + 1,
+      text: String(i + 1),
+      disabled: after({ ...draft, d: i + 1 }, today),
+    }),
+  );
+  const months: Item[] = BN_MONTHS.map((text, m) => ({
+    value: m,
+    text,
+    disabled: draft.y === today.y && m > today.m,
+  }));
+  const years: Item[] = Array.from({ length: YEARS_BACK + 1 }, (_, i) => {
+    const y = today.y - YEARS_BACK + i;
+    return { value: y, text: String(y) };
+  });
 
-  const navBtn = "text-navy grid h-8 w-8 place-items-center rounded-lg transition hover:bg-surface disabled:opacity-30 disabled:hover:bg-transparent";
-  const cell = "rounded-xl py-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:text-gray-300";
-
-  let header: React.ReactNode;
-  let body: React.ReactNode;
-  if (step === "year") {
-    const years = Array.from({ length: PAGE }, (_, i) => view.pageStart + i);
-    header = (
-      <>
-        <button type="button" aria-label="আগের বছরগুলো" className={navBtn} onClick={() => setView((v) => ({ ...v, pageStart: v.pageStart - PAGE }))}>
-          <ChevronLeft className="h-4 w-4" />
+  const backdropEl = (
+    <motion.div
+      aria-hidden
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      onClick={() => setOpen(false)}
+      className="fixed inset-0 z-[55] bg-black/30"
+    />
+  );
+  const dialogEl = (
+    <motion.div
+      ref={panel}
+      role="dialog"
+      aria-label="জন্মতারিখ বেছে নিন"
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: "spring", stiffness: 420, damping: 36 }}
+      className={cn(
+        "bg-white",
+        sheet
+          ? "pb-safe fixed inset-x-0 bottom-0 z-[60] rounded-t-3xl shadow-2xl"
+          : "shadow-soft absolute left-0 z-30 mt-2 w-full max-w-[360px] rounded-2xl ring-1 ring-black/5",
+      )}
+    >
+      {sheet && (
+        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-gray-200" />
+      )}
+      <div className="border-hairline flex items-center justify-between border-b px-4 py-3">
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="text-muted hover:text-navy rounded-lg px-2 py-1 text-[15px] transition"
+        >
+          বাতিল
         </button>
-        <span className="text-navy text-sm font-semibold">{years[0]} – {years[PAGE - 1]}</span>
-        <button type="button" aria-label="পরের বছরগুলো" disabled={view.pageStart + PAGE > today.y} className={navBtn} onClick={() => setView((v) => ({ ...v, pageStart: v.pageStart + PAGE }))}>
-          <ChevronRight className="h-4 w-4" />
+        <div className="text-center">
+          <p className="text-navy text-[15px] font-semibold">জন্মতারিখ</p>
+          <p className="text-gold text-xs font-medium" aria-live="polite">
+            {label(draft)}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            onChange(toValue(draft));
+            setOpen(false);
+          }}
+          className="text-navy hover:bg-surface rounded-lg px-2 py-1 text-[15px] font-semibold transition"
+        >
+          ঠিক আছে
         </button>
-      </>
-    );
-    body = (
-      <div className="grid grid-cols-3 gap-1.5">
-        {years.map((y) => (
+      </div>
+
+      <div className="relative mx-3 my-3" style={{ height: ROW * VISIBLE }}>
+        <div
+          aria-hidden
+          className="bg-surface pointer-events-none absolute inset-x-0 rounded-xl"
+          style={{ top: ROW * 2, height: ROW }}
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-16 bg-gradient-to-b from-white to-transparent"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-16 bg-gradient-to-t from-white to-transparent"
+        />
+        <div className="grid h-full grid-cols-[1fr_1.6fr_1.2fr] gap-1">
+          <Wheel
+            loop
+            name="দিন"
+            items={days}
+            value={draft.d}
+            onChange={(d) => set({ d })}
+          />
+          <Wheel
+            loop
+            name="মাস"
+            items={months}
+            value={draft.m}
+            onChange={(m) => set({ m })}
+          />
+          <Wheel
+            name="বছর"
+            items={years}
+            value={draft.y}
+            onChange={(y) => set({ y })}
+          />
+        </div>
+      </div>
+
+      {selected && (
+        <div className="border-hairline border-t px-4 py-2.5 text-center">
           <button
-            key={y}
             type="button"
-            disabled={y > today.y}
-            aria-pressed={selected?.y === y}
             onClick={() => {
-              setView((v) => ({ ...v, y, m: y === today.y ? Math.min(v.m, today.m) : v.m }));
-              setStep("month");
+              onChange("");
+              setOpen(false);
             }}
-            className={cn(cell, selected?.y === y ? "bg-navy text-white" : "text-navy hover:bg-gold/15")}
+            className="rounded-lg px-3 py-1 text-sm font-medium text-rose-600 transition hover:bg-rose-50"
           >
-            {y}
+            মুছে দিন
           </button>
-        ))}
-      </div>
-    );
-  } else if (step === "month") {
-    header = (
-      <>
-        <button type="button" aria-label="আগের বছর" className={navBtn} onClick={() => setView((v) => ({ ...v, y: v.y - 1 }))}>
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <button type="button" className="text-navy hover:text-gold rounded-lg px-2 py-1 text-sm font-semibold transition" onClick={() => {
-          setView((v) => ({ ...v, pageStart: Math.floor(v.y / PAGE) * PAGE }));
-          setStep("year");
-        }}>
-          {view.y}
-        </button>
-        <button type="button" aria-label="পরের বছর" disabled={view.y >= today.y} className={navBtn} onClick={() => setView((v) => ({ ...v, y: v.y + 1 }))}>
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      </>
-    );
-    body = (
-      <div className="grid grid-cols-3 gap-1.5">
-        {BN_MONTHS.map((name, m) => {
-          const on = selected?.y === view.y && selected.m === m;
-          return (
-            <button
-              key={name}
-              type="button"
-              disabled={view.y === today.y && m > today.m}
-              aria-pressed={on}
-              onClick={() => {
-                setView((v) => ({ ...v, m }));
-                setStep("day");
-              }}
-              className={cn(cell, on ? "bg-navy text-white" : "text-navy hover:bg-gold/15")}
-            >
-              {name}
-            </button>
-          );
-        })}
-      </div>
-    );
-  } else {
-    header = (
-      <>
-        <button type="button" aria-label="আগের মাস" className={navBtn} onClick={() => setView((v) => (v.m === 0 ? { ...v, y: v.y - 1, m: 11 } : { ...v, m: v.m - 1 }))}>
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <button type="button" className="text-navy hover:text-gold rounded-lg px-2 py-1 text-sm font-semibold transition" onClick={() => setStep("month")}>
-          {BN_MONTHS[view.m]} {view.y}
-        </button>
-        <button type="button" aria-label="পরের মাস" disabled={atLatestMonth} className={navBtn} onClick={() => setView((v) => (v.m === 11 ? { ...v, y: v.y + 1, m: 0 } : { ...v, m: v.m + 1 }))}>
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      </>
-    );
-    body = (
-      <div className="grid grid-cols-7 gap-1 text-center">
-        {WEEKDAYS.map((w, i) => (
-          <span key={w} className={cn("pb-1 text-[11px] font-semibold", i === 6 ? "text-gold" : "text-gray-500")}>{w}</span>
-        ))}
-        {Array.from({ length: lead }, (_, i) => <span key={`b${i}`} />)}
-        {Array.from({ length: daysInMonth }, (_, i) => {
-          const day = { y: view.y, m: view.m, d: i + 1 };
-          const on = !!selected && cmp(selected, day) === 0;
-          const isToday = cmp(today, day) === 0;
-          return (
-            <button
-              key={i}
-              type="button"
-              aria-label={label(day)}
-              aria-pressed={on}
-              disabled={cmp(day, today) > 0}
-              onClick={() => pick(day.d)}
-              className={cn(
-                "aspect-square rounded-full text-sm transition disabled:cursor-not-allowed disabled:text-gray-300",
-                on ? "bg-navy font-semibold text-white" : "text-navy hover:bg-gold/15",
-                isToday && !on && "ring-gold ring-1",
-              )}
-            >
-              {day.d}
-            </button>
-          );
-        })}
-      </div>
-    );
-  }
-
-  const steps: { key: Step; text: string }[] = [
-    { key: "year", text: "বছর" },
-    { key: "month", text: "মাস" },
-    { key: "day", text: "দিন" },
-  ];
+        </div>
+      )}
+    </motion.div>
+  );
 
   return (
     <div ref={root} className="relative">
@@ -210,57 +384,24 @@ export function BirthDatePicker({ id, value, onChange }: Props) {
         onClick={() => (open ? setOpen(false) : openPicker())}
         className={inputClass(true, "text-left")}
       >
-        <span id={`${id}-value`} className={selected ? undefined : "text-gray-400"}>{selected ? label(selected) : "তারিখ বেছে নিন"}</span>
+        <span
+          id={`${id}-value`}
+          className={selected ? undefined : "text-gray-400"}
+        >
+          {selected ? label(selected) : "তারিখ বেছে নিন"}
+        </span>
       </button>
 
-      {open && (
-        <motion.div
-          role="dialog"
-          aria-label="জন্মতারিখ বেছে নিন"
-          initial={{ opacity: 0, y: -6, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.16 }}
-          className="shadow-soft absolute left-0 z-30 mt-2 w-full min-w-[280px] max-w-[340px] origin-top-left rounded-2xl bg-white p-3 ring-1 ring-black/5"
-        >
-          <ol className="bg-surface mb-3 flex rounded-xl p-1 text-xs font-medium" aria-label="ধাপ">
-            {steps.map((s, i) => {
-              const active = s.key === step;
-              const done = steps.findIndex((x) => x.key === step) > i;
-              return (
-                <li key={s.key} className="flex-1">
-                  <button
-                    type="button"
-                    disabled={!done}
-                    aria-current={active ? "step" : undefined}
-                    onClick={() => {
-                      if (s.key === "year") setView((v) => ({ ...v, pageStart: Math.floor(v.y / PAGE) * PAGE }));
-                      setStep(s.key);
-                    }}
-                    className={cn(
-                      "w-full rounded-lg py-1.5 transition",
-                      active ? "text-navy bg-white shadow-sm" : done ? "text-navy/70 hover:text-navy" : "text-gray-400",
-                    )}
-                  >
-                    {i + 1}. {s.text}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          <div className="mb-2 flex items-center justify-between">{header}</div>
-          {body}
-          <div className="border-hairline mt-3 flex items-center justify-between border-t pt-2.5">
-            {selected ? (
-              <button type="button" onClick={() => { onChange(""); setOpen(false); }} className="rounded-lg px-2 py-1 text-sm font-medium text-rose-600 transition hover:bg-rose-50">
-                মুছে দিন
-              </button>
-            ) : <span />}
-            <button type="button" aria-label="বন্ধ করুন" onClick={() => setOpen(false)} className={navBtn}>
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </motion.div>
-      )}
+      {open && !sheet && dialogEl}
+      {open &&
+        sheet &&
+        createPortal(
+          <>
+            {backdropEl}
+            {dialogEl}
+          </>,
+          document.body,
+        )}
     </div>
   );
 }

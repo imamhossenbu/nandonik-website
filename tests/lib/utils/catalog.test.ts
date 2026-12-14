@@ -72,3 +72,23 @@ describe("filterAndSortProducts", () => {
     expect(filterAndSortProducts(all, categories, { category: "nope" })).toEqual([]);
   });
 });
+
+import { parseProductQuery, toSearchString } from "@/lib/utils/catalog";
+
+describe("parseProductQuery", () => {
+  it("reads valid params", () => {
+    expect(parseProductQuery({ category: "attar", min: "100", max: "900", sort: "price_asc", q: " ছাতা " })).toEqual({
+      category: "attar", minPrice: 100, maxPrice: 900, sort: "price_asc", q: "ছাতা",
+    });
+  });
+  it("ignores invalid values", () => {
+    expect(parseProductQuery({ min: "abc", max: "-5", sort: "random", q: "", category: ["a", "b"] })).toEqual({ category: "a" });
+  });
+});
+
+describe("toSearchString", () => {
+  it("serialises in a stable order and skips empty values", () => {
+    expect(toSearchString({ sort: "newest", category: "attar", minPrice: 0 })).toBe("?category=attar&min=0&sort=newest");
+    expect(toSearchString({})).toBe("");
+  });
+});

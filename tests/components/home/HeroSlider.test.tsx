@@ -7,7 +7,7 @@ afterEach(() => vi.useRealTimers());
 
 describe("hero slides data", () => {
   it("uses the owner's four banners, one per category", () => {
-    expect(HERO_SLIDES.map((s) => s.image)).toEqual(["/hero/banner-attar-v3.webp", "/hero/banner-honey-v3.webp", "/hero/banner-umbrella-v3.webp", "/hero/banner-fan-v3.webp"]);
+    expect(HERO_SLIDES.map((s) => s.image)).toEqual(["/hero/banner-attar-v4.webp", "/hero/banner-honey-v4.webp", "/hero/banner-umbrella-v4.webp", "/hero/banner-fan-v4.webp"]);
     expect(HERO_SLIDES.map((s) => s.href)).toEqual(["/category/attar", "/category/honey", "/category/umbrella", "/category/mini-fan"]);
   });
 

@@ -1,3 +1,4 @@
+import { PRODUCTS } from "@/data/products";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -57,5 +58,14 @@ describe("product api", () => {
   it("category and hero images exist", async () => {
     for (const c of await getCategories()) expect(publicFile(c.image), c.image).toBe(true);
     for (const s of HERO_SLIDES) expect(publicFile(s.image), s.image).toBe(true);
+  });
+
+  it("every colour variant has its own existing photo", () => {
+    for (const p of PRODUCTS.filter((x) => x.variantType === "color")) {
+      for (const v of p.variants) {
+        expect(v.image, `${p.id}/${v.label}`).toBeTruthy();
+        expect(publicFile(v.image!), v.image).toBe(true);
+      }
+    }
   });
 });

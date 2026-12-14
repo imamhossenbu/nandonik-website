@@ -10,7 +10,9 @@ import type { Category, Product } from "@/types";
 export function ProductDetail({ product, category }: { product: Product; category: Category | null }) {
   const variantImages = product.variants.flatMap((v) => (v.image ? [v.image] : []));
   const images = Array.from(new Set([...product.images, ...variantImages]));
-  const [active, setActive] = useState(images[0]);
+  // Same default as AddToCartActions: the first variant in stock.
+  const initialVariant = product.variants.find((v) => v.stock > 0) ?? product.variants[0];
+  const [active, setActive] = useState(initialVariant?.image ?? images[0]);
 
   return (
     <div className="grid gap-8 md:grid-cols-2 lg:gap-14">
@@ -26,8 +28,8 @@ export function ProductDetail({ product, category }: { product: Product; categor
         <AddToCartActions
           product={product}
           onVariantChange={(id) => {
-            const img = product.variants.find((v) => v.id === id)?.image;
-            if (img) setActive(img);
+            // A variant without its own photo shows the main product photo, never the previous variant's.
+            setActive(product.variants.find((v) => v.id === id)?.image ?? images[0]);
           }}
         />
         <ul className="grid gap-3 rounded-2xl bg-cream/70 p-4 text-sm text-gray-700 ring-1 ring-gold/20 sm:grid-cols-3">

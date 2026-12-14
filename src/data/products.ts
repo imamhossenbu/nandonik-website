@@ -120,7 +120,7 @@ export const PRODUCTS: Product[] = [
     variants: [
       { id: "p-umbrella-auto-black", productId: "p-umbrella-auto", label: "কালো", colorHex: "#1f2937", price: 750, compareAtPrice: 1100, stock: 20, image: "/products/umbrella-auto-black.jpg" },
       { id: "p-umbrella-auto-teal", productId: "p-umbrella-auto", label: "টিল", colorHex: "#2f5d62", price: 750, compareAtPrice: 1100, stock: 8, image: "/products/umbrella-auto-teal.jpg" },
-      { id: "p-umbrella-auto-navy", productId: "p-umbrella-auto", label: "নেভি", colorHex: "#1e3a5f", price: 750, compareAtPrice: 1100, stock: 0 },
+      { id: "p-umbrella-auto-navy", productId: "p-umbrella-auto", label: "নেভি", colorHex: "#1e3a5f", price: 750, compareAtPrice: 1100, stock: 0, image: "/products/umbrella-auto-navy.jpg" },
     ],
     stock: 0,
     isFeatured: true,
@@ -185,8 +185,8 @@ export const PRODUCTS: Product[] = [
     variantType: "color",
     variants: [
       { id: "p-fan-handheld-pink", productId: "p-fan-handheld", label: "গোলাপি", colorHex: "#f4a6b8", price: 650, compareAtPrice: 1000, stock: 18, image: "/products/fan-handheld-pink.jpg" },
-      { id: "p-fan-handheld-mint", productId: "p-fan-handheld", label: "মিন্ট", colorHex: "#9fd8c8", price: 650, compareAtPrice: 1000, stock: 4 },
-      { id: "p-fan-handheld-white", productId: "p-fan-handheld", label: "সাদা", colorHex: "#f3f4f6", price: 650, compareAtPrice: 1000, stock: 10 },
+      { id: "p-fan-handheld-mint", productId: "p-fan-handheld", label: "মিন্ট", colorHex: "#9fd8c8", price: 650, compareAtPrice: 1000, stock: 4, image: "/products/fan-handheld-mint.jpg" },
+      { id: "p-fan-handheld-white", productId: "p-fan-handheld", label: "সাদা", colorHex: "#f3f4f6", price: 650, compareAtPrice: 1000, stock: 10, image: "/products/fan-handheld-white.jpg" },
     ],
     stock: 0,
     isFeatured: true,
@@ -219,8 +219,8 @@ export const PRODUCTS: Product[] = [
     basePrice: 720,
     variantType: "color",
     variants: [
-      { id: "p-fan-box-orange", productId: "p-fan-box", label: "কমলা", colorHex: "#f08a5d", price: 720, stock: 11 },
-      { id: "p-fan-box-mint", productId: "p-fan-box", label: "মিন্ট", colorHex: "#7fd1c7", price: 720, stock: 7 },
+      { id: "p-fan-box-orange", productId: "p-fan-box", label: "কমলা", colorHex: "#f08a5d", price: 720, stock: 11, image: "/products/fan-box-orange.jpg" },
+      { id: "p-fan-box-mint", productId: "p-fan-box", label: "মিন্ট", colorHex: "#7fd1c7", price: 720, stock: 7, image: "/products/fan-box-mint.jpg" },
     ],
     stock: 0,
     isFeatured: false,

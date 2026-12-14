@@ -81,11 +81,17 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/15 to-transparent opacity-0 transition-opacity duration-300 lg:group-hover:opacity-100" />
         </Link>
 
-        <div className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1.5">
+        <div data-card-badges className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1.5">
           {off > 0 && !soldOut && (
             <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#bf4800]">-{formatNumber(off)}%</span>
           )}
           {product.isNew && <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#bf4800]">নতুন</span>}
+          {!soldOut && stock <= LOW_STOCK && (
+            <span className="flex items-center gap-0.5 rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold whitespace-nowrap text-amber-700">
+              <Flame className="h-3.5 w-3.5" aria-hidden />
+              মাত্র {formatNumber(stock)}টি বাকি
+            </span>
+          )}
         </div>
         <WishlistButton productId={product.id} className="absolute top-3 right-3 z-10" />
 
@@ -106,7 +112,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         )}
       </div>
 
-      {/* Fixed rows so every card in a grid row lines up: meta · name (2 lines) · price · savings/stock. */}
+      {/* Fixed rows so every card in a grid row lines up: meta · name (2 lines) · price · savings. */}
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         <div className="flex h-5 items-center justify-between gap-2">
           {category && <p className="text-muted truncate text-xs">{category}</p>}
@@ -136,14 +142,8 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           </span>
           {savings > 0 && <span className="text-[13px] leading-none text-gray-500 line-through">{formatPrice(compareAtPrice!)}</span>}
         </div>
-        <div className="mt-2 flex h-4 items-center justify-between gap-2 text-xs sm:text-xs">
-          {savings > 0 ? <span className="font-semibold text-emerald-600">{formatPrice(savings)} সাশ্রয়</span> : <span />}
-          {!soldOut && stock <= LOW_STOCK && (
-            <span className="flex items-center gap-0.5 font-medium whitespace-nowrap text-amber-600">
-              <Flame className="h-3.5 w-3.5" />
-              মাত্র {formatNumber(stock)}টি বাকি
-            </span>
-          )}
+        <div className="mt-2 flex h-4 items-center text-xs">
+          {savings > 0 && <span className="truncate font-semibold text-emerald-600">{formatPrice(savings)} সাশ্রয়</span>}
         </div>
       </div>
     </motion.article>

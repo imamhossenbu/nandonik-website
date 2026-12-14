@@ -66,6 +66,13 @@ describe("ProductCard", () => {
     expect(screen.getByText("মাত্র 3টি বাকি")).toBeInTheDocument();
   });
 
+  it("shows low stock as an image badge, not squeezed next to the savings", () => {
+    render(<ProductCard product={{ ...base, stock: 3 }} />);
+    const badge = screen.getByText("মাত্র 3টি বাকি");
+    expect(badge.closest("[data-card-badges]")).not.toBeNull();
+    expect(screen.getByText("৳750 সাশ্রয়").parentElement).not.toContainElement(badge);
+  });
+
   it("shows colour swatches for colour variants and a size count for sizes", () => {
     const colours: Product = {
       ...base, variantType: "color",

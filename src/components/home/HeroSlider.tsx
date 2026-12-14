@@ -2,109 +2,141 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import type { Swiper as SwiperType } from "swiper";
-import { A11y, Autoplay, EffectFade } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/effect-fade";
-import type { HeroSlide } from "@/data/hero-slides";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { startingPrice, type HeroSlide } from "@/data/hero-slides";
 import { cn } from "@/lib/utils/cn";
-import { formatNumber } from "@/lib/utils/format";
+import { formatNumber, formatPrice } from "@/lib/utils/format";
+import { HeroMotion } from "./HeroMotion";
 
-/** Banner edge colours (sampled from the images) fill the sides on wide screens, so the banner reads as full-bleed. */
-const EDGE_LEFT = "#fcf8ec";
-const EDGE_RIGHT = "#daecf6";
-const band = { background: `linear-gradient(90deg, ${EDGE_LEFT} 50%, ${EDGE_RIGHT} 50%)` };
-/** 16:9 banner, capped at 660px tall (≈1173px wide) and centred; never cropped. */
-const box =
-  "relative mx-auto block aspect-[16/9] w-full max-w-[1173px] overflow-hidden min-[1174px]:[mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]";
+const DURATION = 6500;
+const ease = [0.22, 1, 0.36, 1] as const;
 
-function Banner({ slide, active, priority }: { slide: HeroSlide; active: boolean; priority: boolean }) {
-  const reduce = useReducedMotion();
+function Slide({ slide, animate, priority }: { slide: HeroSlide; animate: boolean; priority: boolean }) {
+  const reduce = useReducedMotion() || !animate;
+  const from = startingPrice(slide.categoryId);
+  const rise = (delay: number) =>
+    reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -10 }, transition: { duration: 0.6, delay, ease } };
+
   return (
-    <Link href={slide.href} className={box}>
-      <motion.div
-        className="absolute inset-0"
-        initial={false}
-        animate={active && !reduce ? { scale: 1.045 } : { scale: 1 }}
-        transition={active ? { duration: 6, ease: "linear" } : { duration: 0.6 }}
-      >
-        <Image
-          src={slide.image}
-          alt={slide.alt}
-          fill
-          priority={priority}
-          sizes="(min-width: 1174px) 1173px, 100vw"
-          className="object-cover"
-        />
-      </motion.div>
-    </Link>
+    <div className="grid items-center gap-8 py-8 sm:py-10 lg:min-h-[500px] lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:py-0">
+      {/* Copy */}
+      <div className="order-2 lg:order-1">
+        <motion.p {...rise(0.05)} className="text-sm font-semibold" style={{ color: slide.palette.accent }}>
+          {slide.eyebrow}
+        </motion.p>
+        <motion.h2 {...rise(0.12)} className="text-ink mt-2 text-[34px] leading-[1.15] font-semibold tracking-tight sm:text-5xl lg:text-[56px]">
+          {slide.title}
+        </motion.h2>
+        <motion.p {...rise(0.2)} className="text-muted mt-4 max-w-md text-lg sm:text-xl">
+          {slide.subtitle}
+        </motion.p>
+        <motion.div {...rise(0.28)} className="mt-7 flex flex-wrap items-center gap-4">
+          <Link href={slide.href} className="bg-cta hover:bg-cta-hover inline-flex h-12 items-center gap-2 rounded-xl px-6 text-base font-medium text-white transition-colors">
+            {slide.cta} <ArrowRight className="h-4 w-4" />
+          </Link>
+          {from > 0 && (
+            <span className="text-ink text-base">
+              <span className="text-muted">শুরু মাত্র </span>
+              <strong className="font-semibold">{formatPrice(from)}</strong>
+            </span>
+          )}
+        </motion.div>
+      </div>
+
+      {/* Product composition with line-art motion behind it */}
+      <div className="relative order-1 mx-auto aspect-[5/4] w-full max-w-[520px] lg:order-2">
+        <HeroMotion kind={slide.motion} color={slide.palette.accent} />
+        <motion.div
+          className="absolute top-[4%] right-[4%] h-[86%] w-[62%] overflow-hidden rounded-2xl bg-white"
+          {...(reduce ? {} : { initial: { opacity: 0, scale: 0.94 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 0.97 }, transition: { duration: 0.8, ease } })}
+        >
+          <motion.div
+            className="absolute inset-0"
+            initial={false}
+            animate={reduce ? undefined : { scale: [1, 1.06] }}
+            transition={{ duration: DURATION / 1000, ease: "linear" }}
+          >
+            <Image src={slide.images[0]} alt="" fill priority={priority} sizes="(min-width: 1024px) 330px, 60vw" className="object-cover" />
+          </motion.div>
+        </motion.div>
+        <motion.div
+          className="absolute bottom-[2%] left-[2%] h-[52%] w-[38%] overflow-hidden rounded-2xl border-4 bg-white"
+          style={{ borderColor: slide.palette.bg }}
+          {...(reduce ? {} : { initial: { opacity: 0, x: -24 }, animate: { opacity: 1, x: 0, y: [0, -8, 0] }, exit: { opacity: 0 }, transition: { opacity: { duration: 0.6, delay: 0.25 }, x: { duration: 0.7, delay: 0.25, ease }, y: { duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 } } })}
+        >
+          <Image src={slide.images[1]} alt="" fill sizes="(min-width: 1024px) 200px, 36vw" className="object-cover" />
+        </motion.div>
+      </div>
+    </div>
   );
 }
 
 export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
-  const swiperRef = useRef<SwiperType | null>(null);
-  const [active, setActive] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = slides.length;
+  const go = (i: number) => setIndex(((i % count) + count) % count);
+  const slide = slides[index];
+
+  useEffect(() => {
+    if (paused || count < 2) return;
+    const t = setTimeout(() => setIndex((i) => (i + 1) % count), DURATION);
+    return () => clearTimeout(t);
+  }, [index, paused, count]);
 
   return (
-    <section aria-roledescription="carousel" aria-label="অফার ব্যানার">
-      <div className="relative" style={band}>
-        <Swiper
-          modules={[Autoplay, EffectFade, A11y]}
-          effect="fade"
-          fadeEffect={{ crossFade: true }}
-          loop={slides.length > 1}
-          speed={800}
-          autoplay={{ delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}
-          onSwiper={(s) => {
-            swiperRef.current = s;
+    <section aria-roledescription="carousel" aria-label="অফার ব্যানার" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <motion.div className="relative overflow-hidden" initial={false} animate={{ backgroundColor: slide.palette.bg }} transition={{ duration: 0.8 }}>
+        <motion.div
+          className="mx-auto max-w-7xl px-4 sm:px-6"
+          drag={count > 1 ? "x" : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.15}
+          onDragEnd={(_, info) => {
+            if (info.offset.x < -60) go(index + 1);
+            else if (info.offset.x > 60) go(index - 1);
           }}
-          onSlideChange={(s) => setActive(s.realIndex)}
-          className="w-full"
         >
-          {slides.map((slide, i) => (
-            <SwiperSlide key={slide.id} style={band}>
-              <Banner slide={slide} active={active === i} priority={i === 0} />
-            </SwiperSlide>
-          ))}
-        </Swiper>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={slide.id} aria-roledescription="slide" aria-label={`${formatNumber(index + 1)} / ${formatNumber(count)}`}>
+              <Slide slide={slide} animate priority={index === 0} />
+            </motion.div>
+          </AnimatePresence>
+        </motion.div>
 
-        {slides.length > 1 && (
+        {count > 1 && (
           <>
-            <button
-              type="button"
-              aria-label="আগের অফার"
-              onClick={() => swiperRef.current?.slidePrev()}
-              className="text-navy absolute top-1/2 left-4 z-10 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/85 shadow backdrop-blur transition hover:scale-105 hover:bg-white md:grid"
-            >
+            <button type="button" aria-label="আগের অফার" onClick={() => go(index - 1)} className="text-ink absolute top-1/2 left-4 z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/80 backdrop-blur transition hover:bg-white xl:grid">
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <button
-              type="button"
-              aria-label="পরের অফার"
-              onClick={() => swiperRef.current?.slideNext()}
-              className="text-navy absolute top-1/2 right-4 z-10 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/85 shadow backdrop-blur transition hover:scale-105 hover:bg-white md:grid"
-            >
+            <button type="button" aria-label="পরের অফার" onClick={() => go(index + 1)} className="text-ink absolute top-1/2 right-4 z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/80 backdrop-blur transition hover:bg-white xl:grid">
               <ChevronRight className="h-5 w-5" />
             </button>
           </>
         )}
-      </div>
+      </motion.div>
 
-      {slides.length > 1 && (
+      {count > 1 && (
         <div className="flex justify-center gap-2 pt-4">
           {slides.map((s, i) => (
             <button
               key={s.id}
               type="button"
               aria-label={`স্লাইড ${formatNumber(i + 1)}`}
-              aria-current={active === i}
-              onClick={() => swiperRef.current?.slideToLoop(i)}
-              className={cn("h-2.5 rounded-full transition-all", active === i ? "bg-navy w-8" : "w-2.5 bg-navy/25 hover:bg-navy/40")}
-            />
+              aria-current={index === i}
+              onClick={() => go(i)}
+              className={cn("relative h-1.5 overflow-hidden rounded-full bg-black/15 transition-all", index === i ? "w-10" : "w-4 hover:bg-black/25", paused && "review-paused")}
+            >
+              {index === i && (
+                <span
+                  key={index}
+                  className="review-progress bg-ink absolute inset-0 rounded-full"
+                  style={{ animationDuration: `${DURATION}ms` }}
+                />
+              )}
+            </button>
           ))}
         </div>
       )}
@@ -112,14 +144,16 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   );
 }
 
-/** Static first banner, the prerendered fallback while Swiper loads (Swiper reads the clock during render). */
+/** Static first slide, the prerendered fallback. */
 export function HeroStatic({ slides }: { slides: HeroSlide[] }) {
   return (
     <section aria-label="অফার ব্যানার">
-      <div style={band}>
-        <Banner slide={slides[0]} active={false} priority />
+      <div style={{ backgroundColor: slides[0].palette.bg }}>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <Slide slide={slides[0]} animate={false} priority />
+        </div>
       </div>
-      <div className="h-[26px]" />
+      <div className="h-[22px]" />
     </section>
   );
 }

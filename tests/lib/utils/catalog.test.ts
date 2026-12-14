@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterAndSortProducts, getDisplayPrice, getTotalStock } from "@/lib/utils/catalog";
+import { filterAndSortProducts, getDisplayPrice, getFacets, getTotalStock, parseProductQuery, toSearchString } from "@/lib/utils/catalog";
 import type { Category, Product } from "@/types";
 
 const categories: Category[] = [
@@ -73,7 +73,6 @@ describe("filterAndSortProducts", () => {
   });
 });
 
-import { parseProductQuery, toSearchString } from "@/lib/utils/catalog";
 
 describe("parseProductQuery", () => {
   it("reads valid params", () => {
@@ -90,5 +89,61 @@ describe("toSearchString", () => {
   it("serialises in a stable order and skips empty values", () => {
     expect(toSearchString({ sort: "newest", category: "attar", minPrice: 0 })).toBe("?category=attar&min=0&sort=newest");
     expect(toSearchString({})).toBe("");
+  });
+});
+
+describe("extra filters", () => {
+  const soldOut = product({ id: "s1", name: "স্টক শেষ ছাতা", categoryId: "c2", basePrice: 600, stock: 0, createdAt: "2026-01-15T00:00:00Z" });
+  const fan = product({
+    id: "f1", name: "মিনি ফ্যান", categoryId: "c2", basePrice: 700, variantType: "color", createdAt: "2026-05-01T00:00:00Z",
+    variants: [
+      { id: "fv1", productId: "f1", label: "মিন্ট", colorHex: "#9fd8c8", price: 650, compareAtPrice: 1300, stock: 4 },
+      { id: "fv2", productId: "f1", label: "সাদা", colorHex: "#ffffff", price: 650, compareAtPrice: 1300, stock: 0 },
+    ],
+  });
+  const list = [...all, soldOut, fan];
+
+  it("keeps only products with stock", () => {
+    expect(filterAndSortProducts(list, categories, { inStock: true }).map((p) => p.id)).not.toContain("s1");
+  });
+  it("keeps only discounted products", () => {
+    expect(filterAndSortProducts(list, categories, { onSale: true }).map((p) => p.id).sort()).toEqual(["a1", "f1"]);
+  });
+  it("filters by variant option label (any of)", () => {
+    expect(filterAndSortProducts(list, categories, { options: ["6ml", "মিন্ট"] }).map((p) => p.id).sort()).toEqual(["a1", "f1"]);
+  });
+  it("sorts by biggest discount first", () => {
+    expect(filterAndSortProducts(list, categories, { sort: "discount" }).map((p) => p.id).slice(0, 2)).toEqual(["f1", "a1"]);
+  });
+  it("computes facets with counts and price bounds", () => {
+    const f = getFacets(list, categories);
+    expect(f.categories).toEqual([
+      { slug: "attar", name: "আতর", count: 1 },
+      { slug: "umbrella", name: "ছাতা", count: 4 },
+    ]);
+    expect(f.price).toEqual({ min: 300, max: 800 });
+    expect(f.inStock).toBe(4);
+    expect(f.onSale).toBe(2);
+    expect(f.sizes.map((o) => o.label)).toEqual(["3ml", "6ml"]);
+    expect(f.colors).toEqual([
+      { label: "মিন্ট", colorHex: "#9fd8c8", count: 1 },
+      { label: "সাদা", colorHex: "#ffffff", count: 1 },
+    ]);
+  });
+});
+
+describe("query params for extra filters", () => {
+  it("parses stock, sale, options and discount sort", () => {
+    expect(parseProductQuery({ stock: "1", sale: "1", opt: "6ml,মিন্ট", sort: "discount" })).toEqual({
+      inStock: true, onSale: true, options: ["6ml", "মিন্ট"], sort: "discount",
+    });
+  });
+  it("accepts Bangla digits in price params", () => {
+    expect(parseProductQuery({ min: "৫০০" })).toEqual({ minPrice: 500 });
+  });
+  it("serialises extra filters in a stable order", () => {
+    expect(toSearchString({ sort: "discount", options: ["6ml"], onSale: true, inStock: true, category: "attar" })).toBe(
+      "?category=attar&stock=1&sale=1&opt=6ml&sort=discount",
+    );
   });
 });

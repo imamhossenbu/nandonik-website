@@ -4,12 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }) }));
 
 import { MobileFilterSheet } from "@/components/shop/MobileFilterSheet";
+import { CATEGORIES } from "@/data/categories";
 
-const categories = [{ id: "c1", slug: "attar", name: "আতর", image: "/categories/attar.jpg" }];
+const facets = { categories: [], price: null, inStock: 0, onSale: 0, sizes: [], colors: [] };
 
 describe("MobileFilterSheet", () => {
   it("focuses inside, locks scroll, closes on Escape and returns focus to the trigger", async () => {
-    render(<MobileFilterSheet basePath="/shop" categories={categories as never} current={{}} />);
+    render(<MobileFilterSheet basePath="/shop" categories={CATEGORIES} facets={facets} current={{}} />);
     const trigger = screen.getByRole("button", { name: /ফিল্টার/ });
     trigger.focus();
     fireEvent.click(trigger);

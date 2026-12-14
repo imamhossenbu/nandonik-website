@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ShopView, ShopViewSkeleton } from "@/components/shop/ShopView";
 import { CATEGORIES } from "@/data/categories";
 import { getCategories, getCategoryBySlug } from "@/lib/api/categories";
-import { getProducts } from "@/lib/api/products";
+import { getProductFacets, getProducts } from "@/lib/api/products";
 import { parseProductQuery } from "@/lib/utils/catalog";
 
 export function generateStaticParams() {
@@ -23,12 +23,17 @@ async function Results({ params, searchParams }: PageProps<"/category/[slug]">) 
   if (!category) notFound();
   const { category: _ignored, ...current } = parseProductQuery(await searchParams);
   void _ignored;
-  const [products, categories] = await Promise.all([getProducts({ ...current, category: slug }), getCategories()]);
+  const [products, categories, facets] = await Promise.all([
+    getProducts({ ...current, category: slug }),
+    getCategories(),
+    getProductFacets({ category: slug }),
+  ]);
   return (
     <ShopView
       title={category.name}
       products={products}
       categories={categories}
+      facets={facets}
       basePath={`/category/${slug}`}
       current={current}
       lockCategory

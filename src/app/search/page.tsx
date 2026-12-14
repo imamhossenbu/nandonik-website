@@ -6,7 +6,7 @@ import { ShopView, ShopViewSkeleton } from "@/components/shop/ShopView";
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getCategories } from "@/lib/api/categories";
-import { getProducts } from "@/lib/api/products";
+import { getProductFacets, getProducts } from "@/lib/api/products";
 import { parseProductQuery } from "@/lib/utils/catalog";
 
 export const metadata: Metadata = { title: "খুঁজুন — Nandonik" };
@@ -21,12 +21,13 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
       </Container>
     );
   }
-  const [products, categories] = await Promise.all([getProducts(current), getCategories()]);
+  const [products, categories, facets] = await Promise.all([getProducts(current), getCategories(), getProductFacets({ q: current.q })]);
   return (
     <ShopView
       title={`“${current.q}” এর ফলাফল`}
       products={products}
       categories={categories}
+      facets={facets}
       basePath="/search"
       current={current}
     />

@@ -1,0 +1,51 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
+import { CATEGORIES } from "@/data/categories";
+import { cn } from "@/lib/utils/cn";
+
+const LINKS = [
+  { href: "/", label: "হোম" },
+  { href: "/shop", label: "শপ" },
+  ...CATEGORIES.map((c) => ({ href: `/category/${c.slug}`, label: c.name })),
+];
+
+function isActive(href: string, pathname: string | null) {
+  if (!pathname) return false;
+  if (href === "/") return pathname === "/";
+  if (href === "/shop") return pathname === "/shop" || pathname === "/search";
+  return pathname === href || pathname.startsWith(href + "/");
+}
+
+export function NavLinksView({ pathname }: { pathname: string | null }) {
+  return (
+    <nav aria-label="প্রধান মেনু" className="hidden items-center gap-1 text-[15px] font-medium lg:flex">
+      {LINKS.map((l) => {
+        const active = isActive(l.href, pathname);
+        return (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={active ? "page" : undefined}
+            className={cn("relative rounded-full px-3 py-2 transition-colors", active ? "text-navy font-semibold" : "text-gray-600 hover:text-navy")}
+          >
+            {l.label}
+            {active && (
+              <motion.span
+                layoutId="nav-underline"
+                className="bg-gold absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full"
+                transition={{ type: "spring", stiffness: 500, damping: 35 }}
+              />
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function NavLinks() {
+  return <NavLinksView pathname={usePathname()} />;
+}

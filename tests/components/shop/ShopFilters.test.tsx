@@ -4,41 +4,103 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: push, prefetch: vi.fn() }) }));
 
+import { ActiveFilters } from "@/components/shop/ActiveFilters";
 import { ShopFilters } from "@/components/shop/ShopFilters";
 import { SortSelect } from "@/components/shop/SortSelect";
 import { CATEGORIES } from "@/data/categories";
+import type { Facets } from "@/lib/utils/catalog";
+
+const facets: Facets = {
+  categories: [
+    { slug: "attar", name: "আতর", count: 6 },
+    { slug: "umbrella", name: "ছাতা", count: 4 },
+  ],
+  price: { min: 300, max: 1500 },
+  inStock: 12,
+  onSale: 7,
+  sizes: [{ label: "3ml", count: 3 }, { label: "6ml", count: 6 }],
+  colors: [{ label: "মিন্ট", colorHex: "#9fd8c8", count: 2 }],
+};
+
+const base = { basePath: "/shop", categories: CATEGORIES, facets };
 
 describe("shop filters", () => {
   beforeEach(() => push.mockReset());
 
-  it("sort keeps the existing category in the URL", () => {
+  it("sort keeps the existing category in the URL and offers discount sort", () => {
     render(<SortSelect basePath="/shop" current={{ category: "attar" }} />);
-    fireEvent.change(screen.getByLabelText("সাজান"), { target: { value: "price_asc" } });
-    expect(push).toHaveBeenCalledWith("/shop?category=attar&sort=price_asc", { scroll: false });
+    fireEvent.change(screen.getByLabelText("সাজান"), { target: { value: "discount" } });
+    expect(push).toHaveBeenCalledWith("/shop?category=attar&sort=discount", { scroll: false });
   });
 
-  it("choosing a category sets it and keeps sort", () => {
-    render(<ShopFilters basePath="/shop" categories={CATEGORIES} current={{ sort: "price_desc" }} />);
-    fireEvent.click(screen.getByRole("radio", { name: "ছাতা" }));
+  it("choosing a category sets it, keeps sort, and shows counts", () => {
+    render(<ShopFilters {...base} current={{ sort: "price_desc" }} />);
+    const umbrella = screen.getByRole("radio", { name: /ছাতা/ });
+    expect(umbrella).toHaveTextContent("4");
+    fireEvent.click(umbrella);
     expect(push).toHaveBeenCalledWith("/shop?category=umbrella&sort=price_desc", { scroll: false });
   });
 
-  it("applies a price range", () => {
-    render(<ShopFilters basePath="/shop" categories={CATEGORIES} current={{}} />);
-    fireEvent.change(screen.getByLabelText("সর্বনিম্ন দাম"), { target: { value: "300" } });
+  it("applies a typed price range, accepting Bangla digits", () => {
+    render(<ShopFilters {...base} current={{}} />);
+    fireEvent.change(screen.getByLabelText("সর্বনিম্ন দাম"), { target: { value: "৩০০" } });
     fireEvent.change(screen.getByLabelText("সর্বোচ্চ দাম"), { target: { value: "900" } });
     fireEvent.click(screen.getByRole("button", { name: "দাম প্রয়োগ করুন" }));
     expect(push).toHaveBeenCalledWith("/shop?min=300&max=900", { scroll: false });
   });
 
+  it("applies a price preset", () => {
+    render(<ShopFilters {...base} current={{}} />);
+    fireEvent.click(screen.getByRole("button", { name: /৳500 এর নিচে/ }));
+    expect(push).toHaveBeenCalledWith("/shop?max=500", { scroll: false });
+  });
+
+  it("toggles in-stock and on-sale", () => {
+    render(<ShopFilters {...base} current={{ onSale: true }} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: /স্টকে আছে/ }));
+    expect(push).toHaveBeenLastCalledWith("/shop?stock=1&sale=1", { scroll: false });
+    fireEvent.click(screen.getByRole("checkbox", { name: /ছাড়ে আছে/ }));
+    expect(push).toHaveBeenLastCalledWith("/shop", { scroll: false });
+  });
+
+  it("toggles a size option", () => {
+    render(<ShopFilters {...base} current={{ options: ["3ml"] }} />);
+    expect(screen.getByRole("checkbox", { name: /3ml/ })).toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox", { name: /6ml/ }));
+    expect(push).toHaveBeenCalledWith("/shop?opt=3ml%2C6ml", { scroll: false });
+  });
+
   it("reset goes back to the bare path but keeps the search query", () => {
-    render(<ShopFilters basePath="/search" categories={CATEGORIES} current={{ q: "আতর", sort: "price_asc", minPrice: 100 }} />);
-    fireEvent.click(screen.getByRole("button", { name: "রিসেট" }));
+    render(<ShopFilters {...base} basePath="/search" current={{ q: "আতর", sort: "price_asc", minPrice: 100, inStock: true }} />);
+    fireEvent.click(screen.getByRole("button", { name: "সব রিসেট" }));
     expect(push).toHaveBeenCalledWith(`/search?q=${encodeURIComponent("আতর")}`, { scroll: false });
   });
 
   it("hides the category list on a category page", () => {
-    render(<ShopFilters basePath="/category/attar" categories={CATEGORIES} current={{}} lockCategory />);
-    expect(screen.queryByRole("radio", { name: "ছাতা" })).not.toBeInTheDocument();
+    render(<ShopFilters {...base} basePath="/category/attar" current={{}} lockCategory />);
+    expect(screen.queryByRole("radio", { name: /ছাতা/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("active filter chips", () => {
+  beforeEach(() => push.mockReset());
+
+  it("lists each active filter and removes one", () => {
+    render(<ActiveFilters basePath="/shop" categories={CATEGORIES} current={{ category: "attar", minPrice: 500, maxPrice: 1000, inStock: true, options: ["6ml"] }} />);
+    expect(screen.getByRole("button", { name: /আতর সরান/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /৳500 – ৳1,000 সরান/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /স্টকে আছে সরান/ }));
+    expect(push).toHaveBeenCalledWith("/shop?category=attar&min=500&max=1000&opt=6ml", { scroll: false });
+  });
+
+  it("clear all keeps the search query", () => {
+    render(<ActiveFilters basePath="/search" categories={CATEGORIES} current={{ q: "ছাতা", onSale: true }} />);
+    fireEvent.click(screen.getByRole("button", { name: "সব মুছুন" }));
+    expect(push).toHaveBeenCalledWith(`/search?q=${encodeURIComponent("ছাতা")}`, { scroll: false });
+  });
+
+  it("renders nothing without filters", () => {
+    const { container } = render(<ActiveFilters basePath="/shop" categories={CATEGORIES} current={{ sort: "newest" }} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });

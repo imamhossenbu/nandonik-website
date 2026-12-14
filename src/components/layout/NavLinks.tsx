@@ -21,7 +21,7 @@ function isActive(href: string, pathname: string | null) {
 
 export function NavLinksView({ pathname }: { pathname: string | null }) {
   return (
-    <nav aria-label="প্রধান মেনু" className="hidden items-center gap-1 text-[15px] font-medium lg:flex">
+    <nav aria-label="প্রধান মেনু" className="hidden shrink-0 items-center gap-0.5 text-[15px] font-medium lg:flex xl:gap-1">
       {LINKS.map((l) => {
         const active = isActive(l.href, pathname);
         return (
@@ -29,7 +29,7 @@ export function NavLinksView({ pathname }: { pathname: string | null }) {
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={cn("relative rounded-full px-3 py-2 transition-colors", active ? "text-navy font-semibold" : "text-gray-600 hover:text-navy")}
+            className={cn("relative rounded-full px-2.5 py-2 whitespace-nowrap transition-colors xl:px-3", active ? "text-navy font-semibold" : "text-gray-600 hover:text-navy")}
           >
             {l.label}
             {active && (

@@ -20,12 +20,13 @@ export function ProductGallery({ images, active, onChange, alt, discount }: Prop
   const index = Math.max(0, images.indexOf(active));
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const frame = useRef<HTMLDivElement>(null);
+  const swipe = useRef<number | null>(null);
   const step = (d: number) => onChange(images[(index + d + images.length) % images.length]);
 
   return (
-    <div className="flex flex-col-reverse gap-3 lg:flex-row lg:gap-4">
+    <div className="flex flex-col gap-3 lg:flex-row-reverse lg:gap-4">
       {images.length > 1 && (
-        <div className="flex gap-2.5 overflow-x-auto pb-1 lg:w-20 lg:flex-col lg:overflow-visible lg:pb-0">
+        <div className="hidden w-20 flex-col gap-2.5 lg:flex">
           {images.map((src, i) => (
             <button
               key={src}
@@ -34,8 +35,8 @@ export function ProductGallery({ images, active, onChange, alt, discount }: Prop
               aria-pressed={src === active}
               onClick={() => onChange(src)}
               className={cn(
-                "relative aspect-square w-18 shrink-0 overflow-hidden rounded-xl bg-cream ring-2 transition lg:w-full",
-                src === active ? "ring-navy" : "ring-transparent opacity-60 hover:opacity-100",
+                "relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-lg bg-surface ring-2 transition",
+                src === active ? "ring-ink" : "ring-transparent opacity-55 hover:opacity-100",
               )}
             >
               <Image src={src} alt="" fill sizes="80px" className="object-cover" />
@@ -46,7 +47,17 @@ export function ProductGallery({ images, active, onChange, alt, discount }: Prop
 
       <div
         ref={frame}
-        className="group relative aspect-square flex-1 overflow-hidden rounded-2xl bg-gradient-to-b from-sky/50 to-cream ring-1 ring-navy/6"
+        className="group bg-surface relative aspect-[4/5] flex-1 touch-pan-y overflow-hidden sm:rounded-2xl"
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse") return;
+          swipe.current = e.clientX;
+        }}
+        onPointerUp={(e) => {
+          if (swipe.current === null || images.length < 2) return;
+          const dx = e.clientX - swipe.current;
+          swipe.current = null;
+          if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+        }}
         onMouseMove={(e) => {
           if (window.matchMedia("(hover: none)").matches) return;
           const r = frame.current!.getBoundingClientRect();
@@ -68,7 +79,7 @@ export function ProductGallery({ images, active, onChange, alt, discount }: Prop
               alt={alt}
               fill
               priority
-              sizes="(min-width: 1024px) 45vw, 100vw"
+              sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover transition-transform duration-200 ease-out"
               style={zoom ? { transform: "scale(1.9)", transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
             />
@@ -87,7 +98,7 @@ export function ProductGallery({ images, active, onChange, alt, discount }: Prop
               type="button"
               aria-label="আগের ছবি"
               onClick={() => step(-1)}
-              className="text-navy absolute top-1/2 left-3 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-sm transition hover:scale-105 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+              className="text-ink absolute top-1/2 left-3 hidden h-10 w-10 lg:grid -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-sm transition hover:scale-105 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -95,13 +106,25 @@ export function ProductGallery({ images, active, onChange, alt, discount }: Prop
               type="button"
               aria-label="পরের ছবি"
               onClick={() => step(1)}
-              className="text-navy absolute top-1/2 right-3 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-sm transition hover:scale-105 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+              className="text-ink absolute top-1/2 right-3 hidden h-10 w-10 lg:grid -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-sm transition hover:scale-105 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
-            <span className="pointer-events-none absolute right-4 bottom-4 rounded-full bg-navy-dark/70 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
+            <span className="pointer-events-none absolute right-4 bottom-4 hidden rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur lg:block">
               {formatNumber(index + 1)}/{formatNumber(images.length)}
             </span>
+            <div className="absolute inset-x-0 bottom-4 flex justify-center gap-1.5 lg:hidden">
+              {images.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  aria-label={`ছবি ${formatNumber(i + 1)}`}
+                  aria-current={src === active}
+                  onClick={() => onChange(src)}
+                  className={cn("h-1.5 rounded-full transition-all", src === active ? "w-6 bg-white" : "w-1.5 bg-white/60")}
+                />
+              ))}
+            </div>
           </>
         )}
       </div>

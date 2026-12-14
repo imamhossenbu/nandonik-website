@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import { BrandStory } from "@/components/home/BrandStory";
 import { CategoryGrid, CategoryGridSkeleton } from "@/components/home/CategoryGrid";
+import { CollectionSpotlight } from "@/components/home/CollectionSpotlight";
 import { CustomerReviews } from "@/components/home/CustomerReviews";
 import { HomeCta } from "@/components/home/HomeCta";
 import { HomeFaq } from "@/components/home/HomeFaq";
@@ -14,7 +16,13 @@ import { Reveal } from "@/components/ui/Reveal";
 import { STORE } from "@/config/store";
 import { HERO_SLIDES } from "@/data/hero-slides";
 import { REVIEWS } from "@/data/reviews";
-import { getFeaturedProducts, getNewProducts } from "@/lib/api/products";
+import { getCategories } from "@/lib/api/categories";
+import { getFeaturedProducts, getNewProducts, getProducts } from "@/lib/api/products";
+
+async function Spotlight() {
+  const [categories, products] = await Promise.all([getCategories(), getProducts()]);
+  return <CollectionSpotlight categories={categories} products={products} />;
+}
 
 export default function Home() {
   return (
@@ -52,11 +60,19 @@ export default function Home() {
         </Reveal>
       </Container>
 
-      <Container className="mt-12 sm:mt-16">
+      <Container className="mt-14 sm:mt-20">
+        <Reveal>
+          <Suspense fallback={<div className="bg-surface aspect-[4/3] animate-pulse rounded-2xl lg:aspect-[21/9]" />}>
+            <Spotlight />
+          </Suspense>
+        </Reveal>
+      </Container>
+
+      <Container className="mt-14 sm:mt-20">
         <Reveal>
           <SectionHeading title="নতুন পণ্য" subtitle="সদ্য যোগ হওয়া কালেকশন" href="/shop" />
           <Suspense fallback={<ProductGridSkeleton count={4} />}>
-            <ProductSection load={getNewProducts} />
+            <ProductSection load={getNewProducts} limit={4} />
           </Suspense>
         </Reveal>
       </Container>
@@ -65,7 +81,13 @@ export default function Home() {
         <CustomerReviews reviews={REVIEWS} />
       </Container>
 
-      <Container className="mt-14 sm:mt-20">
+      <Container className="mt-16 sm:mt-24">
+        <Reveal>
+          <BrandStory />
+        </Reveal>
+      </Container>
+
+      <Container className="mt-16 sm:mt-24">
         <Reveal>
           <HomeFaq />
         </Reveal>

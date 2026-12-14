@@ -56,16 +56,14 @@ export function AddToCartActions({ product, onVariantChange }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl bg-gradient-to-r from-cream to-sky/40 p-5 ring-1 ring-gold/15">
+      <div>
         <div className="flex flex-wrap items-center gap-3">
           <div data-testid="product-price">
             <PriceTag price={price} compareAtPrice={compareAt} size="lg" />
           </div>
-          {off && <span className="rounded-lg bg-rose-500 px-2.5 py-1 text-sm font-bold text-white">-{formatNumber(off)}%</span>}
+          {off && <span className="rounded-full bg-[#bf4800]/10 px-2.5 py-1 text-sm font-semibold text-[#bf4800]">-{formatNumber(off)}%</span>}
         </div>
-        {savings > 0 && (
-          <p className="mt-1.5 text-sm font-semibold text-emerald-600">আপনি {formatPrice(savings)} সাশ্রয় করছেন</p>
-        )}
+        {savings > 0 && <p className="mt-1.5 text-sm font-medium text-emerald-700">আপনি {formatPrice(savings)} সাশ্রয় করছেন</p>}
       </div>
 
       <VariantPicker
@@ -90,7 +88,7 @@ export function AddToCartActions({ product, onVariantChange }: Props) {
 
       {stock > 0 && (
         <div className="flex items-center gap-4">
-          <span className="text-navy text-sm font-semibold">পরিমাণ</span>
+          <span className="text-ink text-sm font-semibold">পরিমাণ</span>
           <QuantityStepper
             value={qty}
             min={1}
@@ -103,8 +101,8 @@ export function AddToCartActions({ product, onVariantChange }: Props) {
         </div>
       )}
 
-      <div className="pb-safe fixed inset-x-0 bottom-16 z-30 grid grid-cols-2 gap-3 border-t border-navy/10 bg-white/95 p-3 backdrop-blur md:static md:z-auto md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
-        <Button variant="navy" size="lg" className="px-3 text-sm whitespace-nowrap sm:px-7 sm:text-base" disabled={stock <= 0} onClick={add}>
+      <div className="pb-safe fixed inset-x-0 bottom-16 z-30 grid grid-cols-2 gap-3 border-t border-black/5 bg-white/90 p-3 backdrop-blur-xl md:static md:z-auto md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+        <Button variant="outline" size="lg" className="px-3 text-sm whitespace-nowrap sm:px-7 sm:text-base" disabled={stock <= 0} onClick={add}>
           <ShoppingBag className="h-5 w-5" />
           কার্টে যোগ করুন
         </Button>

@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import Skeleton from "react-loading-skeleton";
 import { SectionHeading } from "@/components/home/SectionHeading";
 import { ProductDetail } from "@/components/product/ProductDetail";
-import { ProductGrid, ProductGridSkeleton } from "@/components/product/ProductGrid";
+import { ProductRail } from "@/components/home/ProductRail";
+import { TrustRow } from "@/components/home/TrustRow";
+import { ProductGridSkeleton } from "@/components/product/ProductGrid";
 import { Container } from "@/components/ui/Container";
 import { CATEGORIES } from "@/data/categories";
 import { PRODUCTS } from "@/data/products";
@@ -25,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
 async function Related({ product }: { product: Product }) {
   const related = await getRelatedProducts(product);
   if (related.length === 0) return null;
-  return <ProductGrid products={related} />;
+  return <ProductRail products={related} label="আপনার পছন্দ হতে পারে" />;
 }
 
 async function Detail({ params }: { params: PageProps<"/product/[slug]">["params"] }) {
@@ -36,7 +38,7 @@ async function Detail({ params }: { params: PageProps<"/product/[slug]">["params
 
   return (
     <>
-      <nav aria-label="ব্রেডক্রাম্ব" className="mb-5 flex flex-wrap items-center gap-1.5 text-sm text-gray-600">
+      <nav aria-label="ব্রেডক্রাম্ব" className="text-muted mb-4 flex flex-wrap items-center gap-1.5 text-sm sm:mb-6">
         <Link href="/" className="hover:text-navy">হোম</Link>
         <span>/</span>
         {category && (
@@ -45,11 +47,14 @@ async function Detail({ params }: { params: PageProps<"/product/[slug]">["params
             <span>/</span>
           </>
         )}
-        <span className="text-navy line-clamp-1">{product.name}</span>
+        <span className="text-ink line-clamp-1">{product.name}</span>
       </nav>
       <ProductDetail product={product} category={category} />
-      <section className="mt-16">
-        <SectionHeading title="আরও দেখুন" subtitle="একই ক্যাটাগরির অন্যান্য পণ্য" />
+      <div className="mt-14 sm:mt-20">
+        <TrustRow />
+      </div>
+      <section className="mt-14 sm:mt-20">
+        <SectionHeading title="আপনার পছন্দ হতে পারে" subtitle={category ? `${category.name} কালেকশনের আরও কিছু পণ্য` : "একই ক্যাটাগরির অন্যান্য পণ্য"} href={category ? `/category/${category.slug}` : "/shop"} />
         <Suspense fallback={<ProductGridSkeleton count={4} />}>
           <Related product={product} />
         </Suspense>
@@ -60,8 +65,8 @@ async function Detail({ params }: { params: PageProps<"/product/[slug]">["params
 
 function DetailSkeleton() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
-      <Skeleton className="block aspect-square" borderRadius="1rem" />
+    <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+      <Skeleton className="block aspect-[4/5]" borderRadius="1rem" />
       <div className="space-y-4">
         <Skeleton width="30%" />
         <Skeleton height={36} />

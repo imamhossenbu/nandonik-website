@@ -7,14 +7,14 @@ import { STORE } from "@/config/store";
 import { formatPrice } from "@/lib/utils/format";
 import type { Category, Product } from "@/types";
 import { AddToCartActions } from "./AddToCartActions";
+import { parseDescription, ProductAccordion } from "./ProductAccordion";
 import { ProductGallery } from "./ProductGallery";
-import { ProductInfoTabs } from "./ProductInfoTabs";
 import { WishlistButton } from "./WishlistButton";
 
 const TRUST = [
-  { icon: BadgeCheck, title: "100% আসল পণ্য", text: "যাচাই করা মান" },
-  { icon: RotateCcw, title: "7 দিনে রিটার্ন", text: "সহজ রিটার্ন" },
-  { icon: Banknote, title: "ক্যাশ অন ডেলিভারি", text: "হাতে পেয়ে টাকা" },
+  { icon: BadgeCheck, text: "100% আসল পণ্য" },
+  { icon: RotateCcw, text: "7 দিনে সহজ রিটার্ন" },
+  { icon: Banknote, text: "হাতে পেয়ে টাকা" },
 ];
 
 export function ProductDetail({ product, category }: { product: Product; category: Category | null }) {
@@ -23,30 +23,34 @@ export function ProductDetail({ product, category }: { product: Product; categor
   // Same default as AddToCartActions: the first variant in stock.
   const initialVariant = product.variants.find((v) => v.stock > 0) ?? product.variants[0];
   const [active, setActive] = useState(initialVariant?.image ?? images[0]);
+  const tagline = parseDescription(product.description).paragraphs[0];
 
   return (
-    <>
-      <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
-        <div className="lg:sticky lg:top-24 lg:self-start">
-          <ProductGallery images={images} active={active} onChange={setActive} alt={product.name} />
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+      <div className="-mx-4 sm:mx-0 lg:sticky lg:top-24 lg:self-start">
+        <ProductGallery images={images} active={active} onChange={setActive} alt={product.name} />
+      </div>
+
+      <div className="min-w-0">
+        <div className="flex items-center gap-3">
+          {category && (
+            <Link href={`/category/${category.slug}`} className="text-cta text-sm font-medium hover:underline">
+              {category.name}
+            </Link>
+          )}
+          {product.isNew && <span className="rounded-full bg-[#bf4800]/10 px-2.5 py-0.5 text-xs font-semibold text-[#bf4800]">নতুন</span>}
         </div>
+        <div className="mt-2 flex items-start justify-between gap-4">
+          <h1 className="text-ink text-[28px] leading-tight font-semibold tracking-tight sm:text-[40px]">{product.name}</h1>
+          <WishlistButton productId={product.id} className="mt-1 h-11 w-11 shrink-0 bg-surface" />
+        </div>
+        {tagline && (
+          <p data-testid="product-tagline" className="text-muted mt-3 text-[17px] leading-relaxed">
+            {tagline}
+          </p>
+        )}
 
-        <div className="space-y-6">
-          <div>
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              {category && (
-                <Link href={`/category/${category.slug}`} className="bg-gold/12 text-gold hover:bg-gold/20 rounded-full px-3 py-1 text-xs font-semibold transition">
-                  {category.name}
-                </Link>
-              )}
-              {product.isNew && <span className="bg-navy rounded-full px-3 py-1 text-xs font-semibold text-white">নতুন</span>}
-            </div>
-            <div className="flex items-start justify-between gap-4">
-              <h1 className="text-navy text-2xl leading-snug font-bold sm:text-[2rem]">{product.name}</h1>
-              <WishlistButton productId={product.id} className="h-11 w-11 shrink-0" />
-            </div>
-          </div>
-
+        <div className="mt-6">
           <AddToCartActions
             product={product}
             onVariantChange={(id) => {
@@ -54,33 +58,31 @@ export function ProductDetail({ product, category }: { product: Product; categor
               setActive(product.variants.find((v) => v.id === id)?.image ?? images[0]);
             }}
           />
+        </div>
 
-          <div data-testid="delivery-info" className="divide-y divide-navy/6 rounded-xl ring-1 ring-navy/8">
-            <div className="flex items-center gap-3 p-4">
-              <span className="bg-sky/70 text-navy grid h-10 w-10 shrink-0 place-items-center rounded-full">
-                <Truck className="h-5 w-5" />
+        <div data-testid="delivery-info" className="bg-surface mt-6 rounded-xl p-4 sm:p-5">
+          <div className="flex items-start gap-3">
+            <Truck className="text-ink mt-0.5 h-5 w-5 shrink-0" />
+            <p className="text-sm">
+              <span className="text-ink font-semibold">হোম ডেলিভারি · </span>
+              <span className="text-muted">
+                ঢাকার ভেতরে {formatPrice(STORE.deliveryCharge.inside_dhaka)} (1–2 দিন) · ঢাকার বাইরে {formatPrice(STORE.deliveryCharge.outside_dhaka)} (2–4 দিন)
               </span>
-              <div className="text-sm">
-                <p className="text-navy font-semibold">হোম ডেলিভারি</p>
-                <p className="text-gray-600">
-                  ঢাকার ভেতরে {formatPrice(STORE.deliveryCharge.inside_dhaka)} (1–2 দিন) · ঢাকার বাইরে {formatPrice(STORE.deliveryCharge.outside_dhaka)} (2–4 দিন)
-                </p>
-              </div>
-            </div>
-            <div className="grid grid-cols-3 gap-2 p-4">
-              {TRUST.map(({ icon: Icon, title, text }) => (
-                <div key={title} className="flex flex-col items-center gap-1 text-center">
-                  <Icon className="text-gold h-5 w-5" />
-                  <span className="text-navy text-xs font-semibold sm:text-sm">{title}</span>
-                  <span className="text-xs text-gray-600">{text}</span>
-                </div>
-              ))}
-            </div>
+            </p>
           </div>
+          <ul className="border-hairline/70 mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t pt-4">
+            {TRUST.map(({ icon: Icon, text }) => (
+              <li key={text} className="text-ink flex items-center gap-1.5 text-sm font-medium">
+                <Icon className="h-4 w-4 text-emerald-600" /> {text}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-8">
+          <ProductAccordion description={product.description} />
         </div>
       </div>
-
-      <ProductInfoTabs description={product.description} />
-    </>
+    </div>
   );
 }

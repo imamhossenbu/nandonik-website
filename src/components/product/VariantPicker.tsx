@@ -18,7 +18,7 @@ export function VariantPicker({ product, selectedId, onSelect }: Props) {
 
   return (
     <div>
-      <p className="text-navy mb-2.5 text-sm font-semibold">
+      <p className="text-ink mb-2.5 text-sm font-semibold">
         {isColor ? "রং" : "সাইজ"}: <span className="font-normal text-gray-600">{selected?.label}</span>
       </p>
       <div role="radiogroup" aria-label={isColor ? "রং বাছাই করুন" : "সাইজ বাছাই করুন"} className="flex flex-wrap gap-2.5">
@@ -34,9 +34,9 @@ export function VariantPicker({ product, selectedId, onSelect }: Props) {
               disabled={out}
               onClick={() => onSelect(v.id)}
               className={cn(
-                "relative inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-sm font-medium transition",
-                checked ? "border-navy bg-navy text-white shadow-sm" : "border-navy/15 bg-white text-navy hover:border-navy/40",
-                out && "cursor-not-allowed border-dashed opacity-55 hover:border-navy/15",
+                "relative inline-flex min-h-12 items-center gap-2 rounded-xl border px-4 text-[15px] font-medium transition",
+                checked ? "border-ink bg-white text-ink ring-1 ring-ink" : "border-hairline bg-white text-ink hover:border-ink/50",
+                out && "cursor-not-allowed border-dashed opacity-55 hover:border-hairline",
               )}
             >
               {isColor && v.colorHex && (
@@ -45,7 +45,7 @@ export function VariantPicker({ product, selectedId, onSelect }: Props) {
                 </span>
               )}
               {v.label}
-              {!isColor && <span className={cn("text-xs", checked ? "text-gold-light" : "text-gray-600")}>{formatPrice(v.price)}</span>}
+              {!isColor && <span className="text-muted text-sm">{formatPrice(v.price)}</span>}
               {out && <span className="text-xs text-rose-500">স্টক শেষ</span>}
             </button>
           );

@@ -50,13 +50,30 @@ describe("ProductDetail layout", () => {
     expect(list).toHaveTextContent("3 স্পিড মোড");
   });
 
-  it("shows delivery charges and switches to the delivery tab", () => {
+  it("shows delivery charges and opens delivery & return details in an accordion", () => {
     render(<ProductDetail product={fan} category={null} />);
     expect(screen.getByTestId("delivery-info")).toHaveTextContent("ঢাকার ভেতরে");
     expect(screen.getByTestId("delivery-info")).toHaveTextContent("৳60");
-    fireEvent.click(screen.getByRole("tab", { name: "ডেলিভারি ও রিটার্ন" }));
-    expect(screen.getByRole("tab", { name: "ডেলিভারি ও রিটার্ন" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("7 দিনের মধ্যে");
+    const details = screen.getByRole("button", { name: "পণ্যের বিবরণ" });
+    expect(details).toHaveAttribute("aria-expanded", "true");
+    const delivery = screen.getByRole("button", { name: "ডেলিভারি ও রিটার্ন" });
+    expect(delivery).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(delivery);
+    expect(delivery).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("region", { name: "ডেলিভারি ও রিটার্ন" })).toHaveTextContent("7 দিনের মধ্যে");
+  });
+
+  it("puts a short tagline from the description under the name", () => {
+    render(<ProductDetail product={attar} category={{ id: "cat-attar", name: "আতর", slug: "attar", image: "/x.jpg" } as never} />);
+    expect(screen.getByRole("heading", { level: 1, name: attar.name })).toBeInTheDocument();
+    expect(screen.getByTestId("product-tagline")).toHaveTextContent("মিশক ও আম্বারের উষ্ণ, মিষ্টি মিশ্রণ।");
+    expect(screen.getByRole("link", { name: "আতর" })).toHaveAttribute("href", "/category/attar");
+  });
+
+  it("shows dots to move between photos on small screens", async () => {
+    render(<ProductDetail product={attar} category={null} />);
+    const dots = screen.getAllByRole("button", { name: /ছবি \d/ });
+    expect(dots.length).toBeGreaterThanOrEqual(2);
   });
 
   it("shows how much the shopper saves and the price on each size", () => {

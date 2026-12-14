@@ -3,16 +3,45 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ShoppingBag, Trash2, X } from "lucide-react";
+import { ArrowRight, Banknote, Flame, ShoppingBag, Trash2, Truck, X } from "lucide-react";
 import { useRef } from "react";
+import { STORE } from "@/config/store";
 import toast from "react-hot-toast";
 import { buttonClasses } from "@/components/ui/Button";
 import { CATEGORIES } from "@/data/categories";
+import { PRODUCTS } from "@/data/products";
+import { getDisplayPrice } from "@/lib/utils/catalog";
+import type { CartItem } from "@/types";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { useDialogFocus } from "@/lib/hooks/useDialogFocus";
 import { formatNumber, formatPrice } from "@/lib/utils/format";
 import { cartCount, cartSubtotal, useCartStore } from "@/store/cart";
 import { useUiStore } from "@/store/ui";
+
+const productById = new Map(PRODUCTS.map((p) => [p.id, p]));
+const categoryName = new Map(CATEGORIES.map((c) => [c.id, c.name]));
+
+/** Catalogue details the cart line itself doesn't store: category, option name and the old price. */
+function lineInfo(item: CartItem) {
+  const p = productById.get(item.productId);
+  const v = p?.variants.find((x) => x.id === item.variantId);
+  const compareAt = v ? v.compareAtPrice : p?.compareAtPrice;
+  return {
+    category: p ? categoryName.get(p.categoryId) : undefined,
+    option: item.variantLabel ? `${p?.variantType === "color" ? "রং" : "সাইজ"}: ${item.variantLabel}` : undefined,
+    compareAt: compareAt && compareAt > item.price ? compareAt : undefined,
+    saved: compareAt && compareAt > item.price ? (compareAt - item.price) * item.qty : 0,
+  };
+}
+
+/** One product from each category the cart doesn't have yet. */
+function suggestions(items: CartItem[]) {
+  const inCart = new Set(items.map((i) => productById.get(i.productId)?.categoryId));
+  return CATEGORIES.filter((c) => !inCart.has(c.id))
+    .map((c) => PRODUCTS.filter((p) => p.categoryId === c.id).sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured))[0])
+    .filter(Boolean)
+    .slice(0, 3);
+}
 
 export function CartDrawer() {
   const open = useUiStore((s) => s.cartOpen);
@@ -47,8 +76,8 @@ export function CartDrawer() {
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
           >
-            <div className="flex items-center justify-between border-b border-navy/10 px-5 py-4">
-              <h2 className="text-navy flex items-baseline gap-2 text-lg font-semibold">
+            <div className="flex items-center justify-between border-b border-black/5 px-5 py-4">
+              <h2 className="text-ink flex items-baseline gap-2 text-lg font-semibold">
                 আপনার কার্ট
                 {items.length > 0 && <span className="text-sm font-medium text-gray-600">({formatNumber(cartCount(items))}টি পণ্য)</span>}
               </h2>
@@ -97,28 +126,35 @@ export function CartDrawer() {
               </div>
             ) : (
               <>
-                <ul className="flex-1 divide-y divide-navy/5 overflow-y-auto px-5">
-                  {items.map((item) => (
-                    <li key={`${item.productId}-${item.variantId}`} className="flex gap-3 py-4">
-                      <Link href={`/product/${item.slug}`} onClick={close} className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-sky/40">
+                <div className="flex-1 overflow-y-auto">
+                <ul className="divide-y divide-black/5 px-5">
+                  {items.map((item) => {
+                    const info = lineInfo(item);
+                    return (
+                    <li key={`${item.productId}-${item.variantId}`} data-testid="cart-line" className="flex gap-3.5 py-4">
+                      <Link href={`/product/${item.slug}`} onClick={close} className="bg-surface relative h-24 w-20 shrink-0 overflow-hidden rounded-xl">
                         <Image src={item.image} alt={item.name} fill sizes="80px" className="object-cover" />
                       </Link>
                       <div className="flex min-w-0 flex-1 flex-col">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-navy truncate font-medium">{item.name}</p>
-                            {item.variantLabel && <p className="text-xs text-gray-600">{item.variantLabel}</p>}
+                            {info.category && <p className="text-muted text-xs">{info.category}</p>}
+                            <Link href={`/product/${item.slug}`} onClick={close} className="text-ink line-clamp-2 leading-snug font-semibold hover:underline">{item.name}</Link>
+                            <p className="text-muted mt-0.5 text-sm">
+                              {info.option && <>{info.option} · </>}
+                              {formatPrice(item.price)} × {formatNumber(item.qty)}
+                            </p>
                           </div>
                           <button
                             type="button"
                             aria-label={`${item.name} সরান`}
                             onClick={() => removeItem(item.productId, item.variantId)}
-                            className="text-gray-500 hover:text-rose-500"
+                            className="-mt-1 -mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-gray-500 hover:bg-rose-50 hover:text-rose-500"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
-                        <div className="mt-auto flex items-center justify-between pt-2">
+                        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
                           <QuantityStepper
                             size="sm"
                             value={item.qty}
@@ -129,18 +165,67 @@ export function CartDrawer() {
                               if (!r.ok) toast.error("স্টকে এর বেশি নেই");
                             }}
                           />
-                          <span className="text-navy font-semibold">{formatPrice(item.price * item.qty)}</span>
+                          <div className="text-right leading-tight">
+                            {info.compareAt && <p className="text-xs text-gray-500 line-through">{formatPrice(info.compareAt * item.qty)}</p>}
+                            <p className="text-ink font-semibold">{formatPrice(item.price * item.qty)}</p>
+                          </div>
                         </div>
+                        {(info.saved > 0 || item.stock <= 5) && (
+                          <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-medium">
+                            {info.saved > 0 && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">{formatPrice(info.saved)} সাশ্রয়</span>}
+                            {item.stock <= 5 && (
+                              <span className="flex items-center gap-0.5 rounded-full bg-amber-50 px-2 py-0.5 text-amber-700">
+                                <Flame className="h-3 w-3" /> মাত্র {formatNumber(item.stock)}টি বাকি
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
-                <div className="space-y-3 border-t border-navy/10 bg-cream/60 px-5 py-4">
-                  <div className="flex items-center justify-between text-navy">
+                {suggestions(items).length > 0 && (
+                  <div className="border-t border-black/5 px-5 py-5">
+                    <p className="text-ink mb-3 font-semibold">এর সাথে নিতে পারেন</p>
+                    <ul aria-label="এর সাথে নিতে পারেন" className="space-y-2.5">
+                      {suggestions(items).map((p) => (
+                        <li key={p.id}>
+                          <Link href={`/product/${p.slug}`} onClick={close} className="bg-surface group flex items-center gap-3 rounded-xl p-2 pr-3 transition hover:bg-gray-100">
+                            <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg">
+                              <Image src={p.images[0]} alt="" fill sizes="56px" className="object-cover" />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="text-muted block text-xs">{categoryName.get(p.categoryId)}</span>
+                              <span className="text-ink block truncate text-sm font-semibold">{p.name}</span>
+                            </span>
+                            <span className="text-ink text-sm font-semibold">{p.variants.length > 1 ? "শুরু " : ""}{formatPrice(getDisplayPrice(p).price)}</span>
+                            <ArrowRight className="text-muted h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                </div>
+                <div className="space-y-3 border-t border-black/5 bg-white px-5 py-4 shadow-[0_-8px_24px_-16px_rgba(0,0,0,0.25)]">
+                  {(() => {
+                    const saved = items.reduce((n, i) => n + lineInfo(i).saved, 0);
+                    return saved > 0 ? (
+                      <div className="flex items-center justify-between text-sm text-emerald-700">
+                        <span>মোট সাশ্রয়</span>
+                        <span data-testid="cart-savings" className="font-semibold">{formatPrice(saved)}</span>
+                      </div>
+                    ) : null;
+                  })()}
+                  <div className="text-ink flex items-center justify-between">
                     <span>সাবটোটাল</span>
                     <span data-testid="cart-subtotal" className="text-lg font-bold">{formatPrice(cartSubtotal(items))}</span>
                   </div>
-                  <p className="text-xs text-gray-600">ডেলিভারি চার্জ চেকআউটে যোগ হবে।</p>
+                  <div data-testid="cart-delivery-note" className="bg-surface text-muted space-y-1 rounded-lg px-3 py-2 text-xs">
+                    <p className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5" /> ডেলিভারি: ঢাকায় {formatPrice(STORE.deliveryCharge.inside_dhaka)} · বাইরে {formatPrice(STORE.deliveryCharge.outside_dhaka)} (চেকআউটে যোগ হবে)</p>
+                    <p className="flex items-center gap-1.5"><Banknote className="h-3.5 w-3.5" /> অগ্রিম লাগবে না — হাতে পেয়ে টাকা দিন</p>
+                  </div>
                   <div className="grid grid-cols-2 gap-3">
                     <Link href="/cart" onClick={close} className={buttonClasses({ variant: "outline" })}>কার্ট দেখুন</Link>
                     <Link href="/checkout" onClick={close} className={buttonClasses({ variant: "cta" })}>চেকআউট</Link>

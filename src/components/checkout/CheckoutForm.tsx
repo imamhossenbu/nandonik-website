@@ -125,7 +125,7 @@ export function CheckoutForm() {
 
         <Section step={2} title="ডেলিভারি ঠিকানা" icon={Truck} delay={0.08}>
           {saved.length > 0 && (
-            <div role="radiogroup" aria-label="সেভ করা ঠিকানা" className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+            <div role="radiogroup" aria-label="সেভ করা ঠিকানা" className="-mx-1 -my-1 flex snap-x gap-2.5 overflow-x-auto scroll-px-1 p-1 pb-2 [scrollbar-width:none]">
               {saved.map((a) => (
                 <button
                   key={a.id}
@@ -145,7 +145,7 @@ export function CheckoutForm() {
                   <span className="text-muted mt-1 line-clamp-2 block text-xs">{a.address}, {a.upazila ? `${a.upazila}, ` : ""}{a.district}</span>
                 </button>
               ))}
-              <Link href="/dashboard/addresses" className="text-cta grid w-36 shrink-0 place-items-center rounded-xl p-3.5 text-center text-sm font-medium ring-1 ring-dashed ring-hairline hover:bg-surface">
+              <Link href="/dashboard/addresses" className="text-cta grid w-36 shrink-0 place-items-center rounded-xl border border-dashed border-hairline p-3.5 text-center text-sm font-medium hover:bg-surface">
                 ঠিকানা ম্যানেজ করুন
               </Link>
             </div>

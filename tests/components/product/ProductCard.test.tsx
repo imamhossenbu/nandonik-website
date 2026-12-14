@@ -22,7 +22,7 @@ describe("ProductCard", () => {
     expect(screen.getByText("উইন্ডপ্রুফ বড় ছাতা")).toBeInTheDocument();
     expect(screen.getByText("৳750")).toBeInTheDocument();
     expect(screen.getByText("৳1,500")).toBeInTheDocument();
-    expect(screen.getByText("50% ছাড়")).toBeInTheDocument();
+    expect(screen.getByText("-50%")).toBeInTheDocument();
   });
 
   it("links to the product page", () => {
@@ -46,12 +46,51 @@ describe("ProductCard", () => {
     const withVariants: Product = { ...base, variantType: "size", variants: [{ id: "v", productId: "p1", label: "3ml", price: 300, stock: 2 }] };
     render(<ProductCard product={withVariants} />);
     expect(screen.queryByRole("button", { name: /কার্টে যোগ করুন/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /বিস্তারিত দেখুন/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /অপশন বাছুন/ })).toHaveAttribute("href", "/product/windproof");
   });
 
   it("toggles wishlist", () => {
     render(<ProductCard product={base} />);
     fireEvent.click(screen.getByRole("button", { name: /উইশলিস্ট/ }));
     expect(useWishlistStore.getState().ids).toEqual(["p1"]);
+  });
+
+  it("shows savings and the category name", () => {
+    render(<ProductCard product={{ ...base, categoryId: "cat-umbrella" }} />);
+    expect(screen.getByText("৳750 সাশ্রয়")).toBeInTheDocument();
+    expect(screen.getByText("ছাতা")).toBeInTheDocument();
+  });
+
+  it("warns when stock is low", () => {
+    render(<ProductCard product={{ ...base, stock: 3 }} />);
+    expect(screen.getByText("মাত্র 3টি বাকি")).toBeInTheDocument();
+  });
+
+  it("shows colour swatches for colour variants and a size count for sizes", () => {
+    const colours: Product = {
+      ...base, variantType: "color",
+      variants: [
+        { id: "a", productId: "p1", label: "কালো", colorHex: "#111111", price: 750, stock: 2 },
+        { id: "b", productId: "p1", label: "লাল", colorHex: "#ff0000", price: 750, stock: 2 },
+      ],
+    };
+    const { unmount } = render(<ProductCard product={colours} />);
+    expect(screen.getByLabelText("রং: কালো, লাল")).toBeInTheDocument();
+    unmount();
+    const sizes: Product = {
+      ...base, variantType: "size",
+      variants: [
+        { id: "a", productId: "p1", label: "3ml", price: 300, stock: 2 },
+        { id: "b", productId: "p1", label: "6ml", price: 550, stock: 2 },
+        { id: "c", productId: "p1", label: "12ml", price: 900, stock: 2 },
+      ],
+    };
+    render(<ProductCard product={sizes} />);
+    expect(screen.getByText("3টি সাইজ")).toBeInTheDocument();
+  });
+
+  it("shows the second photo on hover when there is one", () => {
+    render(<ProductCard product={{ ...base, images: ["/products/umbrella-windproof.jpg", "/products/umbrella-windproof-2.jpg"] }} />);
+    expect([...document.querySelectorAll("img")].some((i) => i.getAttribute("src")?.includes("umbrella-windproof-2"))).toBe(true);
   });
 });

@@ -22,9 +22,17 @@ describe("CartDrawer", () => {
     expect(screen.getByRole("link", { name: /চেকআউট/ })).toHaveAttribute("href", "/checkout");
   });
 
-  it("shows the empty state", () => {
+  it("shows the empty state with a shop link and category shortcuts", () => {
     render(<CartDrawer />);
     expect(screen.getByText("আপনার কার্ট খালি")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /শপিং শুরু করুন/ })).toHaveAttribute("href", "/shop");
+    expect(screen.getByRole("link", { name: /মিনি ফ্যান/ })).toHaveAttribute("href", "/category/mini-fan");
+  });
+
+  it("shows the item count in the header", () => {
+    useCartStore.getState().addItem(item, 3);
+    render(<CartDrawer />);
+    expect(screen.getByRole("heading", { name: /আপনার কার্ট/ })).toHaveTextContent("3টি পণ্য");
   });
 
   it("renders nothing when closed", () => {

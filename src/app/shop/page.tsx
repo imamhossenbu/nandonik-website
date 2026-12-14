@@ -5,7 +5,7 @@ import { getCategories } from "@/lib/api/categories";
 import { getProductFacets, getProducts } from "@/lib/api/products";
 import { parseProductQuery } from "@/lib/utils/catalog";
 
-export const metadata: Metadata = { title: "সব পণ্য — Nandonik" };
+export const metadata: Metadata = { title: "সব পণ্য — নান্দনিক" };
 
 async function Results({ searchParams }: { searchParams: PageProps<"/shop">["searchParams"] }) {
   const current = parseProductQuery(await searchParams);

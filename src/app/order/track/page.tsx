@@ -3,7 +3,7 @@ import { PageHero } from "@/components/info/PageHero";
 import { TrackOrder } from "@/components/orders/TrackOrder";
 import { Container } from "@/components/ui/Container";
 
-export const metadata: Metadata = { title: "অর্ডার ট্র্যাক করুন — Nandonik" };
+export const metadata: Metadata = { title: "অর্ডার ট্র্যাক করুন — নান্দনিক" };
 
 export default function TrackOrderPage() {
   return (

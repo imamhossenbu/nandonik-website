@@ -19,7 +19,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const product = PRODUCTS.find((p) => p.slug === slug);
-  return { title: product ? `${product.name} — Nandonik` : "Nandonik" };
+  return { title: product ? `${product.name} — নান্দনিক` : "নান্দনিক" };
 }
 
 async function Related({ product }: { product: Product }) {

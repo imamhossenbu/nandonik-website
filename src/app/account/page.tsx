@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Heart, PackageSearch, ShieldCheck, Zap } from "lucide-react";
 import { AuthForms } from "@/components/account/AuthForms";
-import { LogoMark } from "@/components/layout/LogoMark";
+import { LogoMark, Wordmark } from "@/components/layout/LogoMark";
 import { Container } from "@/components/ui/Container";
-import { STORE } from "@/config/store";
 
-export const metadata: Metadata = { title: "অ্যাকাউন্ট — Nandonik" };
+export const metadata: Metadata = { title: "অ্যাকাউন্ট — নান্দনিক" };
 
 const BENEFITS = [
   { icon: PackageSearch, title: "অর্ডার ট্র্যাক করুন", text: "আপনার সব অর্ডারের অবস্থা এক জায়গায়" },
@@ -25,8 +24,8 @@ export default function AccountPage() {
             <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full border border-gold/30" />
             <div aria-hidden className="pointer-events-none absolute -bottom-28 -left-16 h-72 w-72 rounded-full border border-gold/20" />
             <div className="relative flex items-center gap-3">
-              <LogoMark className="text-gold h-11 w-11" />
-              <span className="text-2xl font-bold">{STORE.name}</span>
+              <LogoMark className="text-gold h-12 w-auto" />
+              <Wordmark className="h-9 w-auto text-white" />
             </div>
             <h2 className="relative mt-10 text-3xl leading-snug font-bold">
               অ্যাকাউন্ট খুলে <span className="text-gold">কেনাকাটা</span> আরও সহজ করুন
@@ -49,13 +48,13 @@ export default function AccountPage() {
           <AuthForms />
         </div>
         <Link
-          href="/orders"
+          href="/dashboard"
           className="group mx-auto mt-6 flex max-w-5xl items-center gap-4 rounded-3xl bg-white p-5 ring-1 ring-navy/8 transition hover:-translate-y-0.5 hover:shadow-soft"
         >
           <span className="bg-gold-light text-navy grid h-12 w-12 shrink-0 place-items-center rounded-2xl"><PackageSearch className="h-6 w-6" /></span>
           <span className="flex-1">
-            <span className="text-navy block font-bold">আমার অর্ডার</span>
-            <span className="text-sm text-gray-500">লগইন ছাড়াই এই ডিভাইস থেকে করা সব অর্ডার আর তার অবস্থা দেখুন</span>
+            <span className="text-navy block font-bold">আমার ড্যাশবোর্ড</span>
+            <span className="text-sm text-gray-500">লগইন ছাড়াই অর্ডার, খরচ, ঠিকানা আর উইশলিস্ট — সব এক জায়গায় দেখুন</span>
           </span>
           <ArrowRight className="text-gold h-5 w-5 transition-transform group-hover:translate-x-1" />
         </Link>

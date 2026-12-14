@@ -3,10 +3,13 @@ import { describe, expect, it } from "vitest";
 import { Logo } from "@/components/layout/Logo";
 
 describe("Logo", () => {
-  it("shows the bag-and-star mark with the store name, linking home", () => {
-    render(<Logo />);
-    const link = screen.getByRole("link", { name: /Nandonik/ });
+  it("shows the owner's mark and Bangla wordmark, linking home", () => {
+    const { container } = render(<Logo />);
+    const link = screen.getByRole("link", { name: /নান্দনিক/ });
     expect(link).toHaveAttribute("href", "/");
-    expect(screen.getByRole("img", { name: "Nandonik লোগো" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "নান্দনিক লোগো" })).toHaveStyle({ maskImage: "url(/brand/mark.png)" });
+    expect(screen.getByRole("img", { name: "নান্দনিক" })).toHaveStyle({ maskImage: "url(/brand/wordmark-nandonik.png)" });
+    // the old typed Latin name is gone
+    expect(container).not.toHaveTextContent("Nandonik");
   });
 });

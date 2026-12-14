@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/category/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const name = CATEGORIES.find((c) => c.slug === slug)?.name;
-  return { title: name ? `${name} — Nandonik` : "Nandonik" };
+  return { title: name ? `${name} — নান্দনিক` : "নান্দনিক" };
 }
 
 async function Results({ params, searchParams }: PageProps<"/category/[slug]">) {

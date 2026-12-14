@@ -2,23 +2,22 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Banknote, Check, Home, Loader2, Lock, MapPin, MessageSquareText, Navigation, Phone, ShieldCheck, ShoppingBag, Truck, User } from "lucide-react";
+import { Banknote, Check, Home, Loader2, Lock, MessageSquareText, Phone, ShieldCheck, ShoppingBag, Truck, User } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/Button";
-import { Combobox, type ComboOption } from "@/components/ui/Combobox";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FormField, inputClass } from "@/components/ui/FormField";
-import { DISTRICTS, DISTRICT_EN } from "@/data/districts";
-import { UPAZILAS } from "@/data/upazilas";
 import { STORE } from "@/config/store";
 import { createOrder } from "@/lib/api/orders";
 import { getDeliveryCharge, getDeliveryZone } from "@/lib/utils/delivery";
 import { formatPrice } from "@/lib/utils/format";
 import { checkoutSchema, type CheckoutInput, type CheckoutValues } from "@/lib/validation/checkout";
 import { cartSubtotal, useCartStore } from "@/store/cart";
+import { useProfileStore } from "@/store/profile";
+import { LocationPicker } from "./LocationPicker";
 import { OrderSummary } from "./OrderSummary";
 
 const ZONE_TEXT = {
@@ -58,20 +57,15 @@ export function CheckoutForm() {
 
   const { register, handleSubmit, control, formState, setValue } = useForm<CheckoutInput, unknown, CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { customerName: "", phone: "", district: "", upazila: "", address: "", note: "" },
+    defaultValues: (() => {
+      // Pre-fill from the saved profile (read once: the gate renders this after the stores have loaded).
+      const p = useProfileStore.getState().profile;
+      return { customerName: p?.name ?? "", phone: p?.phone ?? "", district: p?.district ?? "", upazila: p?.upazila ?? "", address: p?.address ?? "", note: "" };
+    })(),
   });
   const district = useWatch({ control, name: "district" });
+  const upazila = useWatch({ control, name: "upazila" });
   const errors = formState.errors;
-
-  const upazilaOptions = useMemo<ComboOption[]>(
-    () => (UPAZILAS[district] ?? []).map(([bn, en, kind]) => ({ value: bn, label: bn, keywords: en, hint: kind === "city" ? "সিটি" : undefined })),
-    [district],
-  );
-
-  const districtOptions = useMemo<ComboOption[]>(
-    () => DISTRICTS.map((d) => ({ value: d, label: d, keywords: DISTRICT_EN[d], hint: formatPrice(getDeliveryCharge(d)) })),
-    [],
-  );
 
   if (items.length === 0) {
     return <EmptyState icon={ShoppingBag} title="আপনার কার্ট খালি" description="চেকআউট করতে আগে কার্টে পণ্য যোগ করুন।" actionHref="/shop" actionLabel="শপিং করুন" />;
@@ -82,6 +76,10 @@ export function CheckoutForm() {
     submitting.current = true;
     try {
       await createOrder({ ...values, note: values.note || undefined, items });
+      const profiles = useProfileStore.getState();
+      if (!profiles.profile) {
+        profiles.save({ name: values.customerName, phone: values.phone, district: values.district, upazila: values.upazila, address: values.address });
+      }
       setPlaced(items);
       clear();
       router.push("/order/success");
@@ -110,52 +108,18 @@ export function CheckoutForm() {
         </Section>
 
         <Section step={2} title="ডেলিভারি ঠিকানা" icon={Truck} delay={0.08}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="district" label="জেলা" error={errors.district?.message}>
-              <Controller
-                control={control}
-                name="district"
-                render={({ field }) => (
-                  <Combobox
-                    id="district"
-                    icon={MapPin}
-                    value={field.value}
-                    onChange={(v) => {
-                      if (v !== field.value) setValue("upazila", "");
-                      field.onChange(v);
-                    }}
-                    onBlur={field.onBlur}
-                    options={districtOptions}
-                    placeholder="জেলা বাছাই করুন"
-                    searchable
-                    searchPlaceholder="জেলা খুঁজুন… (বাংলা বা English)"
-                    invalid={!!errors.district}
-                  />
-                )}
-              />
-            </FormField>
-            <FormField id="upazila" label="উপজেলা / থানা" error={errors.upazila?.message}>
-              <Controller
-                control={control}
-                name="upazila"
-                render={({ field }) => (
-                  <Combobox
-                    id="upazila"
-                    icon={Navigation}
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    options={upazilaOptions}
-                    disabled={!district}
-                    placeholder={district ? "উপজেলা / থানা বাছাই করুন" : "আগে জেলা বাছাই করুন"}
-                    searchable
-                    searchPlaceholder="উপজেলা খুঁজুন… (বাংলা বা English)"
-                    invalid={!!errors.upazila}
-                  />
-                )}
-              />
-            </FormField>
-          </div>
+          <LocationPicker
+            district={district}
+            upazila={upazila}
+            showCharges
+            onDistrictChange={(v) => {
+              if (v !== district) setValue("upazila", "", { shouldValidate: formState.isSubmitted });
+              setValue("district", v, { shouldValidate: formState.isSubmitted });
+            }}
+            onUpazilaChange={(v) => setValue("upazila", v, { shouldValidate: formState.isSubmitted })}
+            districtError={errors.district?.message}
+            upazilaError={errors.upazila?.message}
+          />
           <AnimatePresence initial={false}>
             {zone && (
               <motion.div

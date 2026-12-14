@@ -8,7 +8,7 @@ import { Container } from "@/components/ui/Container";
 import { STORE } from "@/config/store";
 import { isValidBdPhone, normalizePhone } from "@/lib/utils/phone";
 
-export const metadata: Metadata = { title: "যোগাযোগ — Nandonik" };
+export const metadata: Metadata = { title: "যোগাযোগ — নান্দনিক" };
 
 const FAQ = [
   {

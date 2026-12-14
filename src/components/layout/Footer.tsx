@@ -31,9 +31,9 @@ export function Footer() {
             <li><Link className="hover:text-gold" href="/about">আমাদের সম্পর্কে</Link></li>
             <li><Link className="hover:text-gold" href="/return-policy">রিটার্ন পলিসি</Link></li>
             <li><Link className="hover:text-gold" href="/contact">যোগাযোগ</Link></li>
-            <li><Link className="hover:text-gold" href="/orders">আমার অর্ডার</Link></li>
+            <li><Link className="hover:text-gold" href="/dashboard/orders">আমার অর্ডার</Link></li>
             <li><Link className="hover:text-gold" href="/order/track">অর্ডার ট্র্যাক করুন</Link></li>
-            <li><Link className="hover:text-gold" href="/account">আমার অ্যাকাউন্ট</Link></li>
+            <li><Link className="hover:text-gold" href="/dashboard">আমার ড্যাশবোর্ড</Link></li>
           </ul>
         </div>
         <div>

@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { WishlistView } from "@/components/wishlist/WishlistView";
 import { getProducts } from "@/lib/api/products";
 
-export const metadata: Metadata = { title: "উইশলিস্ট — Nandonik" };
+export const metadata: Metadata = { title: "উইশলিস্ট — নান্দনিক" };
 
 async function Saved() {
   return <WishlistView products={await getProducts()} />;

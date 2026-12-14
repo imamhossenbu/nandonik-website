@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Heart, Search, ShoppingBag, X } from "lucide-react";
+import { Heart, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { useHydrated } from "@/lib/hooks/useHydrated";
@@ -43,6 +43,9 @@ export function HeaderActions() {
         <Link href="/wishlist" aria-label="উইশলিস্ট" className={`${iconBtn} hidden sm:grid`}>
           <Heart className="h-5 w-5" />
           {hydrated && <CountBadge n={wishCount} />}
+        </Link>
+        <Link href="/dashboard" aria-label="আমার ড্যাশবোর্ড" className={`${iconBtn} hidden md:grid`}>
+          <UserRound className="h-5 w-5" />
         </Link>
         <button type="button" aria-label="কার্ট খুলুন" className={iconBtn} onClick={openCart}>
           <ShoppingBag className="h-5 w-5" />

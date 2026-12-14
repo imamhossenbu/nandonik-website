@@ -48,7 +48,7 @@ export function OrderSuccess() {
         <OrderSummary items={order.items} subtotal={order.subtotal} deliveryCharge={order.deliveryCharge} zone={order.deliveryZone} />
       </div>
       <div className="flex flex-col justify-center gap-3 sm:flex-row">
-        <ButtonLink href="/orders" variant="navy" size="lg">
+        <ButtonLink href="/dashboard/orders" variant="navy" size="lg">
           <PackageSearch className="h-5 w-5" /> অর্ডার ট্র্যাক করুন
         </ButtonLink>
         <ButtonLink href="/shop" variant="cta" size="lg">আরও কেনাকাটা করুন</ButtonLink>

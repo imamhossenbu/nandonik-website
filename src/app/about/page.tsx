@@ -17,7 +17,7 @@ import { Container } from "@/components/ui/Container";
 import { STORE } from "@/config/store";
 import { CATEGORIES } from "@/data/categories";
 
-export const metadata: Metadata = { title: "আমাদের সম্পর্কে — Nandonik" };
+export const metadata: Metadata = { title: "আমাদের সম্পর্কে — নান্দনিক" };
 
 const STATS = [
   { value: "64", label: "জেলায় ডেলিভারি" },

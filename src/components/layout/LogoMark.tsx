@@ -1,16 +1,27 @@
-/** Nandonik mark: shopping bag with an interlaced star (vector redraw of the owner's logo). */
-export function LogoMark({ className, title = "Nandonik লোগো" }: { className?: string; title?: string }) {
-  return (
-    <svg viewBox="0 0 100 112" className={className} role="img" aria-label={title} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-      {/* handle */}
-      <path d="M33 36 V30 C33 18 41 10 50 10 C59 10 67 18 67 30 V36" strokeWidth="9" />
-      {/* bag */}
-      <rect x="9" y="36" width="82" height="68" rx="7" strokeWidth="9" />
-      {/* top curls */}
-      <path d="M47 46 C42 40 32 41 30 48 C28 55 35 59 40 55" strokeWidth="6" />
-      <path d="M53 46 C58 40 68 41 70 48 C72 55 65 59 60 55" strokeWidth="6" />
-      {/* star outline — the open centre reads as the star */}
-      <path d="M50 43 L58.2 64.7 L81.4 65.8 L63.3 80.3 L69.4 102.7 L50 90 L30.6 102.7 L36.7 80.3 L18.6 65.8 L41.8 64.7 Z" strokeWidth="7" />
-    </svg>
-  );
+import { cn } from "@/lib/utils/cn";
+
+/** Paints a one-colour brand image in the current text colour, so the same file works on light and dark backgrounds. */
+function maskStyle(src: string): React.CSSProperties {
+  const url = `url(${src})`;
+  return {
+    maskImage: url,
+    WebkitMaskImage: url,
+    maskSize: "contain",
+    WebkitMaskSize: "contain",
+    maskRepeat: "no-repeat",
+    WebkitMaskRepeat: "no-repeat",
+    maskPosition: "left center",
+    WebkitMaskPosition: "left center",
+    backgroundColor: "currentColor",
+  };
+}
+
+/** The owner's bag-and-star mark (cut from their logo file). Size it with a height class; the width follows. */
+export function LogoMark({ className, title = "নান্দনিক লোগো" }: { className?: string; title?: string }) {
+  return <span role="img" aria-label={title} className={cn("inline-block aspect-[153/192] shrink-0", className)} style={maskStyle("/brand/mark.png")} />;
+}
+
+/** The owner's hand-lettered "নান্দনিক" wordmark (cut from their logo file). */
+export function Wordmark({ className }: { className?: string }) {
+  return <span role="img" aria-label="নান্দনিক" className={cn("inline-block aspect-[493/160] shrink-0", className)} style={maskStyle("/brand/wordmark-nandonik.png")} />;
 }

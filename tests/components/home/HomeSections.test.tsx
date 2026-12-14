@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { CustomerReviews } from "@/components/home/CustomerReviews";
 import { HomeCta } from "@/components/home/HomeCta";
@@ -6,7 +6,7 @@ import { HomeFaq } from "@/components/home/HomeFaq";
 import { REVIEWS } from "@/data/reviews";
 
 describe("home sections", () => {
-  it("reviews spotlight one review, can switch between them, and list all in the wall", () => {
+  it("reviews spotlight one review, can switch between them, and list all in the wall", async () => {
     render(<CustomerReviews reviews={REVIEWS} />);
     expect(screen.getByRole("heading", { name: "গ্রাহকদের মতামত" })).toBeInTheDocument();
     const spotlight = screen.getByTestId("review-spotlight");
@@ -14,9 +14,10 @@ describe("home sections", () => {
     expect(within(spotlight).getByRole("img", { name: `${REVIEWS[0].rating} এর মধ্যে 5 স্টার` })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: `রিভিউ 3: ${REVIEWS[2].name}` }));
-    expect(screen.getByTestId("review-spotlight")).toHaveTextContent(REVIEWS[2].text);
+    // The old review fades out before the next one fades in.
+    await waitFor(() => expect(screen.getByTestId("review-spotlight")).toHaveTextContent(REVIEWS[2].text));
     fireEvent.click(screen.getByRole("button", { name: "পরের রিভিউ" }));
-    expect(screen.getByTestId("review-spotlight")).toHaveTextContent(REVIEWS[3].text);
+    await waitFor(() => expect(screen.getByTestId("review-spotlight")).toHaveTextContent(REVIEWS[3].text));
 
     // The scrolling wall repeats its cards for a seamless loop; only one copy is exposed to assistive tech.
     expect(screen.getAllByRole("article")).toHaveLength(REVIEWS.length);

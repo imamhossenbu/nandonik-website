@@ -18,7 +18,7 @@ import { RevealStack } from "@/components/ui/RevealStack";
 import { Container } from "@/components/ui/Container";
 import { STORE } from "@/config/store";
 
-export const metadata: Metadata = { title: "রিটার্ন পলিসি — Nandonik" };
+export const metadata: Metadata = { title: "রিটার্ন পলিসি — নান্দনিক" };
 
 const HIGHLIGHTS = [
   {

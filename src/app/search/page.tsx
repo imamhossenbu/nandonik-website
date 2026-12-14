@@ -9,7 +9,7 @@ import { getCategories } from "@/lib/api/categories";
 import { getProductFacets, getProducts } from "@/lib/api/products";
 import { parseProductQuery } from "@/lib/utils/catalog";
 
-export const metadata: Metadata = { title: "খুঁজুন — Nandonik" };
+export const metadata: Metadata = { title: "খুঁজুন — নান্দনিক" };
 
 async function Results({ searchParams }: { searchParams: PageProps<"/search">["searchParams"] }) {
   const current = parseProductQuery(await searchParams);

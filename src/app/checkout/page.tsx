@@ -3,7 +3,7 @@ import { CheckoutGate } from "@/components/checkout/CheckoutGate";
 import { CheckoutSteps } from "@/components/checkout/CheckoutSteps";
 import { Container } from "@/components/ui/Container";
 
-export const metadata: Metadata = { title: "চেকআউট — Nandonik" };
+export const metadata: Metadata = { title: "চেকআউট — নান্দনিক" };
 
 export default function CheckoutPage() {
   return (

@@ -34,7 +34,7 @@ function Nav({ pathname }: { pathname: string | null }) {
           </span>
           কার্ট
         </button>
-        <Link href="/account" className={cn(linkCls, tone(active("/account")))}><User className="h-5 w-5" />অ্যাকাউন্ট</Link>
+        <Link href="/dashboard" className={cn(linkCls, tone(active("/dashboard") || active("/account")))}><User className="h-5 w-5" />অ্যাকাউন্ট</Link>
       </div>
     </nav>
   );

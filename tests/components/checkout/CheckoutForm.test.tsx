@@ -7,6 +7,7 @@ vi.mock("@/lib/utils/delay", () => ({ delay: () => new Promise((r) => setTimeout
 
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { useCartStore } from "@/store/cart";
+import { useProfileStore } from "@/store/profile";
 
 const line = { productId: "p1", variantId: "v1", slug: "p1", name: "মিশক আম্বার আতর", variantLabel: "6ml", image: "/products/attar-rose.jpg", price: 650, stock: 5 };
 
@@ -53,6 +54,7 @@ describe("CheckoutForm", () => {
 
   beforeEach(() => {
     useCartStore.setState({ items: [] });
+    useProfileStore.setState({ profile: null });
     push.mockReset();
     sessionStorage.clear();
   });
@@ -107,5 +109,25 @@ describe("CheckoutForm", () => {
     expect(screen.queryByText("আপনার কার্ট খালি")).not.toBeInTheDocument();
     expect(screen.getByText("মিশক আম্বার আতর")).toBeInTheDocument();
     expect(screen.getByTestId("order-total")).toHaveTextContent("৳710");
+  });
+
+  it("fills the form from the saved profile", () => {
+    useProfileStore.setState({ profile: { name: "করিম মিয়া", phone: "01812345678", district: "খুলনা", upazila: "দাকোপ", address: "বাড়ি 9, বাজার রোড" } });
+    useCartStore.getState().addItem(line, 1);
+    render(<CheckoutForm />);
+    expect(screen.getByLabelText("আপনার নাম")).toHaveValue("করিম মিয়া");
+    expect(screen.getByLabelText("মোবাইল নম্বর")).toHaveValue("01812345678");
+    expect(screen.getByLabelText("জেলা")).toHaveTextContent("খুলনা");
+    expect(screen.getByLabelText("উপজেলা / থানা")).toHaveTextContent("দাকোপ");
+    expect(screen.getByTestId("delivery-charge")).toHaveTextContent("৳120");
+  });
+
+  it("remembers the details of the first order as the profile", async () => {
+    useCartStore.getState().addItem(line, 1);
+    render(<CheckoutForm />);
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: /অর্ডার কনফার্ম/ }));
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    expect(useProfileStore.getState().profile).toMatchObject({ name: "রহিম উদ্দিন", phone: "01712345678", district: "ঢাকা", upazila: "ধানমন্ডি" });
   });
 });

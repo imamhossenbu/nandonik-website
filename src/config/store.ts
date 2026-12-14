@@ -1,7 +1,7 @@
 import type { DeliveryZone } from "@/types";
 
 export const STORE = {
-  name: "Nandonik",
+  name: "নান্দনিক",
   tagline: "সব দরকারি পণ্য এক ঠিকানায়",
   phone: "01XXXXXXXXX",
   email: "info@example.com",

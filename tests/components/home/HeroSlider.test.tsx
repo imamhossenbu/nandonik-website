@@ -13,7 +13,7 @@ describe("hero slides data", () => {
     for (const s of HERO_SLIDES) {
       expect(s.palette.bg).toMatch(/^#[0-9a-f]{6}$/i);
       expect(s.palette.accent).toMatch(/^#[0-9a-f]{6}$/i);
-      expect(s.images.length).toBeGreaterThanOrEqual(2);
+      expect(s.images).toHaveLength(4);
       expect(s.word).toMatch(/^[A-Z ]+$/);
       for (const img of s.images) expect(img).toMatch(/^\/products\/.+\.jpg$/);
     }
@@ -53,10 +53,11 @@ describe("HeroSlider", () => {
     expect(slideAt(-0.2, 4)).toBe(0);
   });
 
-  it("pins the hero for as many screens as there are slides", () => {
+  it("pins the hero with a short scroll per slide", () => {
     const { container } = render(<HeroSlider slides={HERO_SLIDES} />);
     const track = container.querySelector("[data-hero-track]") as HTMLElement;
-    expect(track.style.height).toBe(`${HERO_SLIDES.length * 100}svh`);
+    // one screen to pin, plus a shorter stretch of scroll per slide
+    expect(track.style.height).toContain(`${100 + HERO_SLIDES.length * 70}svh`);
     expect(track.querySelector(".sticky")).not.toBeNull();
   });
 

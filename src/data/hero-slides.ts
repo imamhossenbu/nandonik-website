@@ -16,7 +16,7 @@ export interface HeroSlide {
   word: string;
   /** bg: the dark stage; soft: the glow behind the product; accent: highlights and particles. */
   palette: { bg: string; soft: string; accent: string };
-  /** Main photo first, then the smaller one that floats beside it. */
+  /** Four photos: the first also fills the blurred background; all four fly in as a collage. */
   images: string[];
   motion: HeroMotion;
 }
@@ -32,7 +32,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     cta: "আতর দেখুন",
     word: "ATTAR",
     palette: { bg: "#15110c", soft: "#6b4a1f", accent: "#d9b26f" },
-    images: ["/products/attar-oud-arabia.jpg", "/products/attar-rose.jpg"],
+    images: ["/products/attar-oud-arabia.jpg", "/products/attar-rose.jpg", "/products/attar-mishk-amber.jpg", "/products/attar-white-musk.jpg"],
     motion: "dust",
   },
   {
@@ -45,7 +45,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     cta: "মধু দেখুন",
     word: "HONEY",
     palette: { bg: "#1a1206", soft: "#8a5a12", accent: "#f0b443" },
-    images: ["/products/honey-litchi.jpg", "/products/honey-comb.jpg"],
+    images: ["/products/honey-litchi.jpg", "/products/honey-comb.jpg", "/products/honey-khalisha.jpg", "/products/honey-mustard.jpg"],
     motion: "honey",
   },
   {
@@ -58,7 +58,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     cta: "ছাতা দেখুন",
     word: "UMBRELLA",
     palette: { bg: "#0d1520", soft: "#2c4a6e", accent: "#9cc3e6" },
-    images: ["/products/umbrella-windproof.jpg", "/products/umbrella-rainbow.jpg"],
+    images: ["/products/umbrella-windproof.jpg", "/products/umbrella-rainbow.jpg", "/products/umbrella-auto-teal.jpg", "/products/umbrella-white.jpg"],
     motion: "rain",
   },
   {
@@ -71,7 +71,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     cta: "ফ্যান দেখুন",
     word: "MINI FAN",
     palette: { bg: "#0c1a16", soft: "#1f6b55", accent: "#8fe0c4" },
-    images: ["/products/fan-handheld-pink.jpg", "/products/fan-box-mint.jpg"],
+    images: ["/products/fan-handheld-pink.jpg", "/products/fan-box-mint.jpg", "/products/fan-desk-metal.jpg", "/products/fan-handheld-white.jpg"],
     motion: "wind",
   },
 ];

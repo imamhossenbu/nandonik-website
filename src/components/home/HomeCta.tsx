@@ -1,27 +1,20 @@
-import Image from "next/image";
-import Link from "next/link";
-import { PackageSearch } from "lucide-react";
+import { PackageSearch, ShoppingBag } from "lucide-react";
+import { ButtonLink } from "@/components/ui/Button";
 
-/** Closing promo at the bottom of the home page: the owner's all-products banner (its text and button are part of the image). */
+/** Closing call-to-action at the bottom of the home page. */
 export function HomeCta() {
   return (
-    <section>
-      <Link href="/shop" className="group bg-surface relative block overflow-hidden rounded-2xl">
-        <Image
-          src="/hero/promo-all-v1.webp"
-          alt="স্পেশাল অফার — নিত্যপ্রয়োজনীয় সব পণ্য একসাথে। দেশজুড়ে ক্যাশ অন ডেলিভারি ও সেরা মানের নিশ্চয়তা। এখনই অর্ডার করুন"
-          width={2400}
-          height={1350}
-          sizes="(min-width: 1280px) 1216px, 100vw"
-          className="h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-        />
-      </Link>
-      <p className="text-muted mt-4 text-center text-[15px]">
-        আগে অর্ডার করেছেন?{" "}
-        <Link href="/dashboard/track" className="text-cta inline-flex items-center gap-1 font-medium hover:underline">
-          <PackageSearch className="h-4 w-4" /> অর্ডার ট্র্যাক করুন
-        </Link>
-      </p>
+    <section className="bg-surface rounded-2xl px-6 py-12 text-center sm:px-12 sm:py-16">
+      <h2 className="text-ink mx-auto max-w-2xl text-[28px] leading-tight font-semibold tracking-tight sm:text-5xl">পছন্দের পণ্যটি আজই অর্ডার করুন</h2>
+      <p className="text-muted mx-auto mt-3 max-w-xl sm:text-lg">অগ্রিম টাকা ছাড়াই — পণ্য হাতে পেয়ে, দেখে তারপর পেমেন্ট।</p>
+      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <ButtonLink href="/shop" variant="cta" size="lg">
+          <ShoppingBag className="h-5 w-5" /> এখনই শপিং করুন
+        </ButtonLink>
+        <ButtonLink href="/dashboard/track" variant="outline" size="lg">
+          <PackageSearch className="h-5 w-5" /> অর্ডার ট্র্যাক করুন
+        </ButtonLink>
+      </div>
     </section>
   );
 }

@@ -6,6 +6,10 @@ import { createJSONStorage, persist } from "zustand/middleware";
 export interface Profile {
   name: string;
   phone: string;
+  email?: string;
+  gender?: "" | "male" | "female" | "other";
+  /** yyyy-mm-dd */
+  birthDate?: string;
   /** Older versions kept one address here; it is imported into the address book once. */
   district?: string;
   upazila?: string;
@@ -14,7 +18,10 @@ export interface Profile {
 
 interface ProfileState {
   profile: Profile | null;
+  /** Small square photo as a data URL (phase 2 uploads it to storage). */
+  avatar: string | null;
   save: (p: Profile) => void;
+  setAvatar: (a: string | null) => void;
   clear: () => void;
 }
 
@@ -23,9 +30,11 @@ export const useProfileStore = create<ProfileState>()(
   persist(
     (set) => ({
       profile: null,
+      avatar: null,
       save: (profile) => set({ profile }),
-      clear: () => set({ profile: null }),
+      setAvatar: (avatar) => set({ avatar }),
+      clear: () => set({ profile: null, avatar: null }),
     }),
-    { name: "nandonik-profile", storage: createJSONStorage(() => localStorage), partialize: (s) => ({ profile: s.profile }) },
+    { name: "nandonik-profile", storage: createJSONStorage(() => localStorage), partialize: (s) => ({ profile: s.profile, avatar: s.avatar }) },
   ),
 );

@@ -6,6 +6,7 @@ import { CustomerReviews } from "@/components/home/CustomerReviews";
 import { HomeCta } from "@/components/home/HomeCta";
 import { HomeFaq } from "@/components/home/HomeFaq";
 import { HowItWorks } from "@/components/home/HowItWorks";
+import { OfferSection } from "@/components/home/OfferSection";
 import { HeroSlider, HeroStatic } from "@/components/home/HeroSlider";
 import { ProductSection } from "@/components/home/ProductSection";
 import { SectionHeading } from "@/components/home/SectionHeading";
@@ -17,7 +18,11 @@ import { STORE } from "@/config/store";
 import { HERO_SLIDES } from "@/data/hero-slides";
 import { REVIEWS } from "@/data/reviews";
 import { getCategories } from "@/lib/api/categories";
-import { getFeaturedProducts, getNewProducts, getProducts } from "@/lib/api/products";
+import { getNewProducts, getProducts } from "@/lib/api/products";
+
+async function Offers() {
+  return <OfferSection products={await getProducts()} endsAt={STORE.offer.endsAt} />;
+}
 
 async function Spotlight() {
   const [categories, products] = await Promise.all([getCategories(), getProducts()]);
@@ -47,9 +52,8 @@ export default function Home() {
 
       <Container className="mt-12 sm:mt-16">
         <Reveal>
-          <SectionHeading title="বিশেষ ছাড়" subtitle="সীমিত সময়ের অফার — এখনই লুফে নিন" href="/shop?sort=price_asc" />
           <Suspense fallback={<ProductGridSkeleton count={4} />}>
-            <ProductSection load={getFeaturedProducts} rail="বিশেষ ছাড়" />
+            <Offers />
           </Suspense>
         </Reveal>
       </Container>

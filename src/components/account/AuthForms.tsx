@@ -31,7 +31,7 @@ type RegisterValues = z.infer<typeof registerSchema>;
 const inputCls = inputClass(true);
 const IconField = FormField;
 
-function PasswordInput({ id, invalid, ...props }: { id: string; invalid: boolean } & React.ComponentProps<"input">) {
+export function PasswordInput({ id, invalid, ...props }: { id: string; invalid: boolean } & React.ComponentProps<"input">) {
   const [show, setShow] = useState(false);
   return (
     <>

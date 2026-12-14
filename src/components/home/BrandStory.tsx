@@ -14,10 +14,10 @@ export function BrandStory() {
     <section className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
       <div className="relative mx-auto aspect-[5/4] w-full max-w-xl">
         <div className="absolute top-0 left-0 h-[82%] w-[68%] overflow-hidden rounded-2xl">
-          <Image src="/products/attar-rose.jpg" alt="নান্দনিকের আতর" fill sizes="(min-width: 1024px) 30vw, 70vw" className="object-cover" />
+          <Image src="/stock/story-parcel.webp" alt="ব্রাউন পেপারে যত্ন করে মোড়ানো পার্সেল" fill sizes="(min-width: 1024px) 30vw, 70vw" className="object-cover" />
         </div>
         <div className="absolute right-0 bottom-0 h-[62%] w-[52%] overflow-hidden rounded-2xl ring-8 ring-white">
-          <Image src="/products/honey-litchi.jpg" alt="নান্দনিকের মধু" fill sizes="(min-width: 1024px) 24vw, 55vw" className="object-cover" />
+          <Image src="/stock/story-parcel-2.webp" alt="সুতলি দিয়ে বাঁধা উপহারের প্যাকেট" fill sizes="(min-width: 1024px) 24vw, 55vw" className="object-cover" />
         </div>
       </div>
       <div>

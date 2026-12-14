@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "প্রোফাইল" };
 export default function DashboardProfilePage() {
   return (
     <>
-      <DashHeader title="প্রোফাইল" subtitle="আপনার নাম, নম্বর আর ঠিকানা — চেকআউট দ্রুত করতে।" />
+      <DashHeader title="প্রোফাইল" subtitle="প্রোফাইল ছবি, ব্যক্তিগত তথ্য আর পাসওয়ার্ড — সব এক জায়গায়।" />
       <ProfileView />
     </>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Headset, UserRound } from "lucide-react";
 import { STORE } from "@/config/store";
@@ -10,12 +11,20 @@ import { useProfileStore } from "@/store/profile";
 export function ProfileCard() {
   const hydrated = useHydrated();
   const profile = useProfileStore((s) => s.profile);
+  const avatarRaw = useProfileStore((s) => s.avatar);
   const p = hydrated ? profile : null;
+  const avatar = hydrated ? avatarRaw : null;
   return (
     <div className="bg-navy relative overflow-hidden rounded-xl p-4 text-white lg:p-5">
       <div className="relative flex items-center gap-3">
-        <span className="bg-gold text-navy-dark grid h-12 w-12 shrink-0 place-items-center rounded-full text-lg font-bold">
-          {p ? p.name.charAt(0) : <UserRound className="h-6 w-6" />}
+        <span className="bg-gold text-navy-dark relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full text-lg font-bold">
+          {avatar ? (
+            <Image src={avatar} alt="প্রোফাইল ছবি" fill unoptimized sizes="48px" className="object-cover" />
+          ) : p ? (
+            p.name.charAt(0)
+          ) : (
+            <UserRound className="h-6 w-6" />
+          )}
         </span>
         <div className="min-w-0">
           <p className="truncate font-semibold">{p ? p.name : "অতিথি ক্রেতা"}</p>

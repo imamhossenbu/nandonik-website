@@ -6,7 +6,15 @@ import { isUpazilaOf } from "./checkout";
 const name = z.string().trim().min(3, "নাম লিখুন");
 const phone = z.string().refine(isValidBdPhone, "সঠিক মোবাইল নম্বর দিন").transform(normalizePhone);
 
-export const profileSchema = z.object({ name, phone });
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export const profileSchema = z.object({
+  name,
+  phone,
+  email: z.string().trim().refine((v) => v === "" || EMAIL.test(v), "সঠিক ইমেইল দিন"),
+  gender: z.enum(["", "male", "female", "other"]),
+  birthDate: z.string(),
+});
 
 export type ProfileInput = z.input<typeof profileSchema>;
 export type ProfileValues = z.output<typeof profileSchema>;
@@ -29,3 +37,14 @@ export const addressSchema = z
 
 export type AddressFormInput = z.input<typeof addressSchema>;
 export type AddressFormValues = z.output<typeof addressSchema>;
+
+export const passwordSchema = z
+  .object({
+    current: z.string().min(1, "বর্তমান পাসওয়ার্ড দিন"),
+    next: z.string().min(8, "কমপক্ষে 8 অক্ষর দিন"),
+    confirm: z.string(),
+  })
+  // `when` keeps this check running even when other fields have errors, so all messages show at once.
+  .refine((v) => v.next === v.confirm, { path: ["confirm"], message: "দুটো পাসওয়ার্ড মেলেনি", when: () => true });
+
+export type PasswordValues = z.infer<typeof passwordSchema>;

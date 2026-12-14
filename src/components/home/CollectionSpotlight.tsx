@@ -18,6 +18,14 @@ const TAGLINES: Record<string, string> = {
   "mini-fan": "রিচার্জেবল, হাতে-পকেটে নেওয়ার মতো হালকা — গরমে সঙ্গী।",
 };
 
+/** Lifestyle photo per collection, different from the category tile so the page doesn't repeat itself. */
+const PHOTOS: Record<string, string> = {
+  attar: "/stock/spot-attar.webp",
+  honey: "/stock/spot-honey.webp",
+  umbrella: "/stock/spot-umbrella.webp",
+  "mini-fan": "/stock/spot-fan.webp",
+};
+
 /** Editorial collection switcher: big photo + story on one side, a few products on the other. */
 export function CollectionSpotlight({ categories, products }: { categories: Category[]; products: Product[] }) {
   const id = useId();
@@ -65,7 +73,7 @@ export function CollectionSpotlight({ categories, products }: { categories: Cate
             className="grid gap-4 lg:grid-cols-[1.1fr_1fr] lg:gap-6"
           >
             <Link href={`/category/${cat.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl lg:aspect-auto lg:min-h-[480px]">
-              <Image src={cat.image} alt={cat.name} fill sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105" />
+              <Image src={PHOTOS[cat.slug] ?? cat.image} alt={cat.name} fill sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
                 <p className="text-3xl font-semibold tracking-tight sm:text-5xl">{cat.name}</p>

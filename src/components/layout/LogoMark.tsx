@@ -1,8 +1,9 @@
+import { asset } from "@/lib/asset";
 import { cn } from "@/lib/utils/cn";
 
 /** Paints a one-colour brand image in the current text colour, so the same file works on light and dark backgrounds. */
 function maskStyle(src: string): React.CSSProperties {
-  const url = `url(${src})`;
+  const url = `url(${asset(src)})`;
   return {
     maskImage: url,
     WebkitMaskImage: url,

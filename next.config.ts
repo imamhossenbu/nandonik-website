@@ -1,9 +1,23 @@
 import type { NextConfig } from "next";
 
+/**
+ * `GITHUB_PAGES=1 next build` makes a static copy for GitHub Pages: plain files in `out/`,
+ * served from /nandonik-website/. Cache Components and Partial Prefetching need a server,
+ * so they are only on for the normal build.
+ */
+const pages = process.env.GITHUB_PAGES === "1";
+const basePath = pages ? "/nandonik-website" : "";
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  cacheComponents: !pages,
+  partialPrefetching: !pages,
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
+  ...(pages && {
+    output: "export",
+    basePath,
+    trailingSlash: true,
+    images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts" },
+  }),
   turbopack: {
     rules: {
       "*.css": {

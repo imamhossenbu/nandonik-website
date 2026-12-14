@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ShopView, ShopViewSkeleton } from "@/components/shop/ShopView";
+import { CatalogResults } from "@/components/shop/CatalogResults";
+import { ShopViewSkeleton } from "@/components/shop/ShopView";
 import { CATEGORIES } from "@/data/categories";
-import { getCategories, getCategoryBySlug } from "@/lib/api/categories";
-import { getProductFacets, getProducts } from "@/lib/api/products";
-import { parseProductQuery } from "@/lib/utils/catalog";
 
 export function generateStaticParams() {
   return CATEGORIES.map((c) => ({ slug: c.slug }));
@@ -17,34 +15,16 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   return { title: name ? `${name} — নান্দনিক` : "নান্দনিক" };
 }
 
-async function Results({ params, searchParams }: PageProps<"/category/[slug]">) {
+async function Listing({ params }: { params: PageProps<"/category/[slug]">["params"] }) {
   const { slug } = await params;
-  const category = await getCategoryBySlug(slug);
-  if (!category) notFound();
-  const { category: _ignored, ...current } = parseProductQuery(await searchParams);
-  void _ignored;
-  const [products, categories, facets] = await Promise.all([
-    getProducts({ ...current, category: slug }),
-    getCategories(),
-    getProductFacets({ category: slug }),
-  ]);
-  return (
-    <ShopView
-      title={category.name}
-      products={products}
-      categories={categories}
-      facets={facets}
-      basePath={`/category/${slug}`}
-      current={current}
-      lockCategory
-    />
-  );
+  if (!CATEGORIES.some((c) => c.slug === slug)) notFound();
+  return <CatalogResults kind="category" slug={slug} />;
 }
 
-export default function CategoryPage(props: PageProps<"/category/[slug]">) {
+export default function CategoryPage({ params }: PageProps<"/category/[slug]">) {
   return (
     <Suspense fallback={<ShopViewSkeleton />}>
-      <Results {...props} />
+      <Listing params={params} />
     </Suspense>
   );
 }

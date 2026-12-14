@@ -6,6 +6,11 @@ import type { Product } from "@/types";
 
 export async function getProducts(query: ProductQuery = {}): Promise<Product[]> {
   await delay(400);
+  return productsFor(query);
+}
+
+/** Synchronous version for pages that filter in the browser (static hosting). */
+export function productsFor(query: ProductQuery = {}): Product[] {
   return filterAndSortProducts(PRODUCTS, CATEGORIES, query);
 }
 
@@ -35,6 +40,11 @@ export async function getRelatedProducts(product: Product, limit = 4): Promise<P
  */
 export async function getProductFacets(scope: Pick<ProductQuery, "category" | "q"> = {}): Promise<Facets> {
   await delay(400);
+  return facetsFor(scope);
+}
+
+/** Synchronous version for pages that filter in the browser (static hosting). */
+export function facetsFor(scope: Pick<ProductQuery, "category" | "q"> = {}): Facets {
   const bySearch = filterAndSortProducts(PRODUCTS, CATEGORIES, { q: scope.q });
   const inScope = scope.category ? filterAndSortProducts(bySearch, CATEGORIES, { category: scope.category }) : bySearch;
   return { ...getFacets(inScope, CATEGORIES), categories: getFacets(bySearch, CATEGORIES).categories };

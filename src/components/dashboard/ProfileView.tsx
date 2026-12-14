@@ -6,10 +6,11 @@ import Link from "next/link";
 import { Calendar, Camera, Info, KeyRound, Lock, Mail, MapPin, Phone, Save, Trash2, User, UserRound } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import Skeleton from "react-loading-skeleton";
 import { PasswordInput } from "@/components/account/AuthForms";
+import { BirthDatePicker } from "@/components/ui/BirthDatePicker";
 import { Button } from "@/components/ui/Button";
 import { FormField, inputClass } from "@/components/ui/FormField";
 import { useHydrated } from "@/lib/hooks/useHydrated";
@@ -140,7 +141,7 @@ function DetailsForm({ onCleared }: { onCleared: () => void }) {
             <input id="email" type="email" autoComplete="email" placeholder="যেমন: rahim@gmail.com" aria-invalid={!!errors.email} className={inputClass(true)} {...register("email")} />
           </FormField>
           <FormField id="birthDate" label="জন্মতারিখ" optional icon={Calendar}>
-            <input id="birthDate" type="date" autoComplete="bday" className={inputClass(true)} {...register("birthDate")} />
+            <Controller control={control} name="birthDate" render={({ field }) => <BirthDatePicker id="birthDate" value={field.value ?? ""} onChange={field.onChange} />} />
           </FormField>
         </div>
         <div>

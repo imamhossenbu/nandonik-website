@@ -21,11 +21,11 @@ describe("product api", () => {
     expect((await getProductBySlug(first.slug))?.id).toBe(first.id);
   });
 
-  it("has 12-16 products with existing images and categories", async () => {
+  it("has 12-24 products with existing images and categories", async () => {
     const products = await getProducts();
     const categoryIds = new Set((await getCategories()).map((c) => c.id));
     expect(products.length).toBeGreaterThanOrEqual(12);
-    expect(products.length).toBeLessThanOrEqual(16);
+    expect(products.length).toBeLessThanOrEqual(24);
     for (const p of products) {
       expect(categoryIds.has(p.categoryId), p.slug).toBe(true);
       for (const img of [...p.images, ...p.variants.flatMap((v) => (v.image ? [v.image] : []))]) {
@@ -73,6 +73,12 @@ describe("product api", () => {
     const f = await getProductFacets({ category: "umbrella" });
     expect(f.sizes).toEqual([]);
     expect(f.colors.length).toBeGreaterThan(0);
-    expect(f.categories.map((c) => c.slug)).toEqual(["attar", "umbrella", "mini-fan"]);
+    expect(f.categories.map((c) => c.slug)).toEqual(["attar", "honey", "umbrella", "mini-fan"]);
+  });
+
+  it("has a honey category with products", async () => {
+    const honey = await getProducts({ category: "honey" });
+    expect(honey.length).toBeGreaterThanOrEqual(4);
+    expect(honey.every((p) => p.images.length > 0)).toBe(true);
   });
 });

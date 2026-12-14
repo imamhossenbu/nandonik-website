@@ -19,6 +19,14 @@ export const HERO_SLIDES: HeroSlide[] = [
     href: "/category/attar",
   },
   {
+    id: "honey",
+    image: "/hero/slide-honey.webp",
+    width: 2400,
+    height: 1350,
+    alt: "খাঁটি ও প্রাকৃতিক মধু — সুন্দরবনের প্রাকৃতিক ও বিশুদ্ধ মধুর সমাহার। এখনই কিনুন",
+    href: "/category/honey",
+  },
+  {
     id: "umbrella",
     image: "/hero/slide-umbrella.webp",
     width: 2400,

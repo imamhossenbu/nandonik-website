@@ -4,8 +4,8 @@ import { HeroSlider, HeroStatic } from "@/components/home/HeroSlider";
 import { HERO_SLIDES } from "@/data/hero-slides";
 
 describe("HeroSlider", () => {
-  it("uses the owner's three banner images", () => {
-    expect(HERO_SLIDES.map((s) => s.image)).toEqual(["/hero/slide-attar.webp", "/hero/slide-umbrella.webp", "/hero/slide-fan.webp"]);
+  it("uses the owner's banner images", () => {
+    expect(HERO_SLIDES.map((s) => s.image)).toEqual(["/hero/slide-attar.webp", "/hero/slide-honey.webp", "/hero/slide-umbrella.webp", "/hero/slide-fan.webp"]);
   });
 
   it("shows each banner as a link to its category with descriptive alt text", () => {
@@ -14,6 +14,7 @@ describe("HeroSlider", () => {
     expect(attar).toHaveAttribute("href", "/category/attar");
     expect(screen.getAllByRole("link", { name: /নির্ভরযোগ্য ছাতা/ })[0]).toHaveAttribute("href", "/category/umbrella");
     expect(screen.getAllByRole("link", { name: /শীতল বাতাস/ })[0]).toHaveAttribute("href", "/category/mini-fan");
+    expect(screen.getAllByRole("link", { name: /খাঁটি ও প্রাকৃতিক মধু/ })[0]).toHaveAttribute("href", "/category/honey");
     expect(screen.getAllByRole("img", { name: /খাঁটি ও দীর্ঘস্থায়ী আতর/ }).length).toBeGreaterThan(0);
   });
 

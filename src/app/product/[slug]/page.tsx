@@ -60,7 +60,7 @@ async function Detail({ params }: { params: PageProps<"/product/[slug]">["params
 
 function DetailSkeleton() {
   return (
-    <div className="grid gap-8 md:grid-cols-2 lg:gap-14">
+    <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
       <Skeleton className="block aspect-square" borderRadius="1.5rem" />
       <div className="space-y-4">
         <Skeleton width="30%" />

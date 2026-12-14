@@ -106,31 +106,40 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
-        {category && <p className="text-gold text-[11px] font-semibold tracking-wide uppercase">{category}</p>}
-        <Link href={href} className="text-navy line-clamp-2 min-h-[2.6em] text-[15px] leading-snug font-semibold transition-colors hover:text-gold">
+      {/* Fixed rows so every card in a grid row lines up: meta · name (2 lines) · price · savings/stock. */}
+      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+        <div className="flex h-5 items-center justify-between gap-2">
+          {category && <p className="text-gold truncate text-[11px] font-semibold tracking-wide">{category}</p>}
+          {product.variantType === "color" ? (
+            <div aria-label={`রং: ${product.variants.map((v) => v.label).join(", ")}`} className="flex shrink-0 items-center -space-x-1">
+              {product.variants.slice(0, 4).map((v) => (
+                <span key={v.id} className="h-3.5 w-3.5 rounded-full ring-2 ring-white" style={{ backgroundColor: v.colorHex }} />
+              ))}
+            </div>
+          ) : product.variantType === "size" ? (
+            <span className="shrink-0 rounded-full bg-navy/5 px-2 py-0.5 text-[11px] font-medium text-gray-600">{formatNumber(product.variants.length)}টি সাইজ</span>
+          ) : null}
+        </div>
+
+        <Link
+          href={href}
+          className="text-navy mt-1.5 line-clamp-2 h-[2.75rem] text-[15px] leading-[1.375rem] font-semibold transition-colors hover:text-gold"
+        >
           <span className="absolute inset-0 lg:hidden" aria-hidden />
           {product.name}
         </Link>
 
-        {product.variantType === "color" ? (
-          <div aria-label={`রং: ${product.variants.map((v) => v.label).join(", ")}`} className="flex items-center gap-1">
-            {product.variants.slice(0, 5).map((v) => (
-              <span key={v.id} className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style={{ backgroundColor: v.colorHex }} />
-            ))}
-          </div>
-        ) : product.variantType === "size" ? (
-          <p className="text-xs text-gray-500">{formatNumber(product.variants.length)}টি সাইজ</p>
-        ) : null}
-
-        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-1">
-          <span className="text-navy text-lg font-bold">{hasVariants && product.variants.length > 1 ? <span className="mr-0.5 text-xs font-medium text-gray-500">শুরু</span> : null}{formatPrice(price)}</span>
-          {savings > 0 && <span className="text-sm text-gray-400 line-through">{formatPrice(compareAtPrice!)}</span>}
+        <div className="mt-3 flex items-baseline gap-2 border-t border-dashed border-navy/10 pt-3">
+          <span className="text-navy text-lg leading-none font-bold">
+            {hasVariants && product.variants.length > 1 ? <span className="mr-1 text-[11px] font-medium text-gray-500">শুরু</span> : null}
+            {formatPrice(price)}
+          </span>
+          {savings > 0 && <span className="text-[13px] leading-none text-gray-400 line-through">{formatPrice(compareAtPrice!)}</span>}
         </div>
-        <div className="flex min-h-4 items-center justify-between gap-2 text-xs">
+        <div className="mt-2 flex h-4 items-center justify-between gap-2 text-[11px] sm:text-xs">
           {savings > 0 ? <span className="font-semibold text-emerald-600">{formatPrice(savings)} সাশ্রয়</span> : <span />}
           {!soldOut && stock <= LOW_STOCK && (
-            <span className="flex items-center gap-0.5 font-medium text-amber-600">
+            <span className="flex items-center gap-0.5 font-medium whitespace-nowrap text-amber-600">
               <Flame className="h-3.5 w-3.5" />
               মাত্র {formatNumber(stock)}টি বাকি
             </span>

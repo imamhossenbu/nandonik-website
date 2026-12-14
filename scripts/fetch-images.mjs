@@ -22,12 +22,18 @@ const PRODUCTS = {
   "fan-desk-metal": "6KZcjJoaqNI",
   "fan-box-duo": "6fxIrkjKJFg",
   "fan-clip-white": "wpT14nCjOBI",
+  "honey-khalisha": "JwTJ4t4aKPc",
+  "honey-mustard": "BRbCU_8uGEQ",
+  "honey-litchi": "KlG7j4F8tl4",
+  "honey-comb": "PRS2m3KI9D0",
+  "honey-comb-2": "ysoJX9zBbPM",
 };
 
 const CATEGORIES = {
   attar: "pUHIdIiv7i8",
   umbrella: "hAYlE-zG4QI",
   "mini-fan": "ZBa8Jp411kY",
+  honey: "JwTJ4t4aKPc",
 };
 
 async function fetchSquare(id, outFile) {

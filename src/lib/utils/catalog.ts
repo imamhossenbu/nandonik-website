@@ -110,7 +110,8 @@ export function getFacets(products: Product[], categories: Category[]): Facets {
       }
     }
   }
-  const sizeValue = (l: string) => parseFloat(l) || 0;
+  // "250g" < "500g" < "1kg"; "3ml" < "12ml"
+  const sizeValue = (l: string) => (parseFloat(l) || 0) * (/kg|l$/i.test(l.trim()) && !/ml$/i.test(l.trim()) ? 1000 : 1);
   const categoriesWith = (type: "size" | "color") =>
     categories.filter((c) => products.some((p) => p.categoryId === c.id && p.variantType === type && p.variants.length > 0)).map((c) => c.name);
   return {

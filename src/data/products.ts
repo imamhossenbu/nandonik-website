@@ -16,6 +16,9 @@ function sizes(productId: string, specs: SizeSpec[]): ProductVariant[] {
 const ATTAR_NOTE =
   "\n\n• অ্যালকোহলমুক্ত, ত্বকে সরাসরি ব্যবহারযোগ্য\n• দীর্ঘস্থায়ী সুগন্ধ (8–12 ঘণ্টা)\n• রোল-অন বোতল, সহজে বহনযোগ্য";
 
+const HONEY_NOTE =
+  "\n\n• কোনো চিনি বা প্রিজারভেটিভ মেশানো নেই\n• ল্যাব-টেস্টেড, খাঁটি ও প্রাকৃতিক\n• ফুড-গ্রেড কাচের বয়ামে প্যাক করা";
+
 export const PRODUCTS: Product[] = [
   {
     id: "p-attar-mishk-amber",
@@ -242,5 +245,66 @@ export const PRODUCTS: Product[] = [
     isFeatured: false,
     isNew: false,
     createdAt: "2026-10-30T10:00:00Z",
+  },
+  {
+    id: "p-honey-khalisha",
+    name: "সুন্দরবনের খলিশা ফুলের মধু",
+    slug: "sundarban-khalisha-honey",
+    categoryId: "cat-honey",
+    description: "সুন্দরবনের খলিশা ফুল থেকে সংগ্রহ করা হালকা সোনালি মধু। মৃদু মিষ্টি স্বাদ ও প্রাকৃতিক সুবাস।" + HONEY_NOTE,
+    images: ["/products/honey-khalisha.jpg", "/products/honey-comb-2.jpg"],
+    basePrice: 450,
+    variantType: "size",
+    variants: sizes("p-honey-khalisha", [["250g", 450, 550, 20], ["500g", 850, 1050, 14], ["1kg", 1600, 2000, 5]]),
+    stock: 0,
+    isFeatured: true,
+    isNew: true,
+    createdAt: "2026-12-10T10:00:00Z",
+  },
+  {
+    id: "p-honey-mustard",
+    name: "সরিষা ফুলের মধু",
+    slug: "mustard-flower-honey",
+    categoryId: "cat-honey",
+    description: "শীতের সরিষা ক্ষেত থেকে সংগ্রহ করা ঘন, ক্রিমি মধু। ঠান্ডায় জমে যাওয়া এর খাঁটিত্বের চিহ্ন।" + HONEY_NOTE,
+    images: ["/products/honey-mustard.jpg"],
+    basePrice: 650,
+    variantType: "size",
+    variants: sizes("p-honey-mustard", [["500g", 650, 800, 18], ["1kg", 1200, 1500, 9]]),
+    stock: 0,
+    isFeatured: false,
+    isNew: true,
+    createdAt: "2026-12-08T10:00:00Z",
+  },
+  {
+    id: "p-honey-litchi",
+    name: "লিচু ফুলের মধু",
+    slug: "litchi-flower-honey",
+    categoryId: "cat-honey",
+    description: "দিনাজপুরের লিচু বাগান থেকে সংগ্রহ করা। হালকা রং, ফুলেল সুবাস ও মোলায়েম স্বাদ।" + HONEY_NOTE,
+    images: ["/products/honey-litchi.jpg", "/products/honey-mustard.jpg"],
+    basePrice: 700,
+    variantType: "size",
+    variants: sizes("p-honey-litchi", [["500g", 700, 850, 12], ["1kg", 1300, 1600, 0]]),
+    stock: 0,
+    isFeatured: true,
+    isNew: false,
+    createdAt: "2026-11-25T10:00:00Z",
+  },
+  {
+    id: "p-honey-comb",
+    name: "প্রাকৃতিক চাকের মধু",
+    slug: "natural-honeycomb",
+    categoryId: "cat-honey",
+    description: "সরাসরি চাক থেকে কাটা মধু, মোম সহ। সবচেয়ে প্রাকৃতিক অবস্থায় মধুর আসল স্বাদ নিন।\n\n• প্রায় 400g চাক\n• এয়ারটাইট ফুড-গ্রেড বক্স\n• চাক চিবিয়ে খাওয়া যায়",
+    images: ["/products/honey-comb.jpg", "/products/honey-comb-2.jpg"],
+    basePrice: 950,
+    compareAtPrice: 1200,
+    variantType: null,
+    variants: [],
+    stock: 4,
+    isFeatured: false,
+    isNew: true,
+    createdAt: "2026-12-12T10:00:00Z",
   },
 ];

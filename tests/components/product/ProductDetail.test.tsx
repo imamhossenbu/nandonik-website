@@ -39,3 +39,36 @@ describe("ProductDetail gallery follows the chosen colour", () => {
     await waitFor(() => expect(mainImage(p).getAttribute("src")).toContain("fan-handheld-pink"));
   });
 });
+
+describe("ProductDetail layout", () => {
+  const attar = PRODUCTS.find((p) => p.id === "p-attar-mishk-amber")!;
+
+  it("lists description bullet points as a checklist", () => {
+    render(<ProductDetail product={fan} category={null} />);
+    const list = screen.getByRole("list", { name: "বৈশিষ্ট্য" });
+    expect(list.querySelectorAll("li")).toHaveLength(3);
+    expect(list).toHaveTextContent("3 স্পিড মোড");
+  });
+
+  it("shows delivery charges and switches to the delivery tab", () => {
+    render(<ProductDetail product={fan} category={null} />);
+    expect(screen.getByTestId("delivery-info")).toHaveTextContent("ঢাকার ভেতরে");
+    expect(screen.getByTestId("delivery-info")).toHaveTextContent("৳60");
+    fireEvent.click(screen.getByRole("tab", { name: "ডেলিভারি ও রিটার্ন" }));
+    expect(screen.getByRole("tab", { name: "ডেলিভারি ও রিটার্ন" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("7 দিনের মধ্যে");
+  });
+
+  it("shows how much the shopper saves and the price on each size", () => {
+    render(<ProductDetail product={attar} category={null} />);
+    expect(screen.getByText(/৳150 সাশ্রয়/)).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /6ml/ })).toHaveTextContent("৳650");
+  });
+
+  it("gallery arrows move between photos", async () => {
+    render(<ProductDetail product={attar} category={null} />);
+    expect(screen.getByText("1/2")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "পরের ছবি" }));
+    await waitFor(() => expect(screen.getByText("2/2")).toBeInTheDocument());
+  });
+});

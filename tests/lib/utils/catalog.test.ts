@@ -149,3 +149,17 @@ describe("query params for extra filters", () => {
     );
   });
 });
+
+describe("size facet order", () => {
+  it("orders sizes by real quantity across units", () => {
+    const honey = product({
+      id: "h1", name: "মধু", variantType: "size",
+      variants: [
+        { id: "a", productId: "h1", label: "1kg", price: 900, stock: 2 },
+        { id: "b", productId: "h1", label: "250g", price: 300, stock: 2 },
+        { id: "c", productId: "h1", label: "500g", price: 500, stock: 2 },
+      ],
+    });
+    expect(getFacets([honey], categories).sizes.map((s) => s.label)).toEqual(["250g", "500g", "1kg"]);
+  });
+});

@@ -78,7 +78,7 @@ export function CartDrawer() {
 
                 <div className="mt-10 w-full">
                   <p className="mb-3 text-xs font-semibold tracking-wide text-gray-400 uppercase">ক্যাটাগরি দেখুন</p>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-4 gap-2">
                     {CATEGORIES.map((c) => (
                       <Link
                         key={c.id}

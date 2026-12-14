@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { formatPrice } from "@/lib/utils/format";
 import type { Product } from "@/types";
 
 interface Props {
@@ -44,6 +45,7 @@ export function VariantPicker({ product, selectedId, onSelect }: Props) {
                 </span>
               )}
               {v.label}
+              {!isColor && <span className={cn("text-xs", checked ? "text-gold-light" : "text-gray-500")}>{formatPrice(v.price)}</span>}
               {out && <span className="text-[11px] text-rose-500">স্টক শেষ</span>}
             </button>
           );

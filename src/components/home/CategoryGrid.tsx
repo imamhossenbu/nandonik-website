@@ -7,7 +7,7 @@ import { getCategories } from "@/lib/api/categories";
 export async function CategoryGrid() {
   const categories = await getCategories();
   return (
-    <div className="grid grid-cols-3 gap-3 sm:gap-6">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-6">
       {categories.map((c) => (
         <Link
           key={c.id}
@@ -15,7 +15,7 @@ export async function CategoryGrid() {
           className="group bg-brand-gradient relative overflow-hidden rounded-2xl ring-1 ring-gold/20 sm:rounded-3xl"
         >
           <div className="relative aspect-square sm:aspect-[4/3]">
-            <Image src={c.image} alt={c.name} fill sizes="(min-width: 640px) 33vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+            <Image src={c.image} alt={c.name} fill sizes="(min-width: 640px) 25vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
             <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/75 via-navy-dark/10 to-transparent" />
           </div>
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between p-3 text-white sm:p-5">
@@ -32,8 +32,8 @@ export async function CategoryGrid() {
 
 export function CategoryGridSkeleton() {
   return (
-    <div className="grid grid-cols-3 gap-3 sm:gap-6" aria-hidden>
-      {Array.from({ length: 3 }, (_, i) => (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-6" aria-hidden>
+      {Array.from({ length: 4 }, (_, i) => (
         <Skeleton key={i} className="block aspect-square sm:aspect-[4/3]" borderRadius="1.25rem" />
       ))}
     </div>

@@ -4,10 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Zap, ShoppingBag } from "lucide-react";
 import toast from "react-hot-toast";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
-import { discountPercent, formatNumber } from "@/lib/utils/format";
+import { discountPercent, formatNumber, formatPrice } from "@/lib/utils/format";
 import { useCartStore } from "@/store/cart";
 import type { Product } from "@/types";
 import { PriceTag } from "./PriceTag";
@@ -53,13 +52,20 @@ export function AddToCartActions({ product, onVariantChange }: Props) {
     return r.ok || r.reason === "max_stock";
   };
 
+  const savings = compareAt && compareAt > price ? compareAt - price : 0;
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <div data-testid="product-price">
-          <PriceTag price={price} compareAtPrice={compareAt} size="lg" />
+      <div className="rounded-2xl bg-gradient-to-r from-cream to-sky/40 p-5 ring-1 ring-gold/15">
+        <div className="flex flex-wrap items-center gap-3">
+          <div data-testid="product-price">
+            <PriceTag price={price} compareAtPrice={compareAt} size="lg" />
+          </div>
+          {off && <span className="rounded-lg bg-rose-500 px-2.5 py-1 text-sm font-bold text-white">-{formatNumber(off)}%</span>}
         </div>
-        {off && <Badge className="text-sm">{formatNumber(off)}% ছাড়</Badge>}
+        {savings > 0 && (
+          <p className="mt-1.5 text-sm font-semibold text-emerald-600">আপনি {formatPrice(savings)} সাশ্রয় করছেন</p>
+        )}
       </div>
 
       <VariantPicker
@@ -98,7 +104,7 @@ export function AddToCartActions({ product, onVariantChange }: Props) {
       )}
 
       <div className="pb-safe fixed inset-x-0 bottom-16 z-30 grid grid-cols-2 gap-3 border-t border-navy/10 bg-white/95 p-3 backdrop-blur md:static md:z-auto md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
-        <Button variant="outline" size="lg" className="px-3 text-sm whitespace-nowrap sm:px-7 sm:text-base" disabled={stock <= 0} onClick={add}>
+        <Button variant="navy" size="lg" className="px-3 text-sm whitespace-nowrap sm:px-7 sm:text-base" disabled={stock <= 0} onClick={add}>
           <ShoppingBag className="h-5 w-5" />
           কার্টে যোগ করুন
         </Button>

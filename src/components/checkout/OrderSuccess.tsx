@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Check, PackageSearch, PhoneCall } from "lucide-react";
+import Link from "next/link";
+import { Check, LayoutDashboard, PackageSearch, PhoneCall, UserRound } from "lucide-react";
 import Skeleton from "react-loading-skeleton";
 import { ButtonLink } from "@/components/ui/Button";
 import { getLastOrder } from "@/lib/api/orders";
@@ -49,11 +50,23 @@ export function OrderSuccess() {
       </div>
       <div className="flex flex-col justify-center gap-3 sm:flex-row">
         <ButtonLink href="/dashboard/orders" variant="navy" size="lg">
-          <PackageSearch className="h-5 w-5" /> অর্ডার ট্র্যাক করুন
+          <LayoutDashboard className="h-5 w-5" /> ড্যাশবোর্ডে দেখুন
         </ButtonLink>
-        <ButtonLink href="/shop" variant="cta" size="lg">আরও কেনাকাটা করুন</ButtonLink>
+        <ButtonLink href="/shop" variant="outline" size="lg">আরও কেনাকাটা করুন</ButtonLink>
       </div>
-      <p className="text-sm text-gray-600">অর্ডার নম্বরটি সংরক্ষণ করুন — যেকোনো ডিভাইস থেকে ট্র্যাক করতে লাগবে।</p>
+      <div data-testid="guest-note" className="bg-surface rounded-xl p-5 text-left sm:p-6">
+        <p className="text-ink flex items-center gap-2 font-semibold">
+          <UserRound className="h-5 w-5" /> আপনি গেস্ট হিসেবে অর্ডার করেছেন
+        </p>
+        <ul className="text-muted mt-3 space-y-2 text-[15px]">
+          <li>• অর্ডারটি এই ডিভাইসের ড্যাশবোর্ডে সেভ থাকবে — সেখান থেকে স্ট্যাটাস দেখতে পারবেন।</li>
+          <li>• অন্য ফোন বা কম্পিউটার থেকে দেখতে চাইলে অর্ডার নম্বর আর মোবাইল নম্বর দিয়ে ট্র্যাক করুন।</li>
+          <li>• ওপরের অর্ডার নম্বরটি কোথাও লিখে রাখুন বা স্ক্রিনশট নিয়ে রাখুন।</li>
+        </ul>
+        <Link href="/dashboard/track" className="text-cta mt-4 inline-flex items-center gap-1.5 text-[15px] font-medium hover:underline">
+          <PackageSearch className="h-4.5 w-4.5" /> অন্য ডিভাইস থেকে ট্র্যাক করুন
+        </Link>
+      </div>
     </div>
   );
 }

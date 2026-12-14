@@ -1,38 +1,27 @@
-import { Banknote, PackageSearch, RotateCcw, ShoppingBag, Truck } from "lucide-react";
-import { ButtonLink } from "@/components/ui/Button";
+import Image from "next/image";
+import Link from "next/link";
+import { PackageSearch } from "lucide-react";
 
-const PERKS = [
-  { icon: Banknote, text: "ক্যাশ অন ডেলিভারি" },
-  { icon: Truck, text: "সারা দেশে ডেলিভারি" },
-  { icon: RotateCcw, text: "7 দিনে সহজ রিটার্ন" },
-];
-
-/** Closing call-to-action band at the bottom of the home page. */
+/** Closing promo at the bottom of the home page: the owner's all-products banner (its text and button are part of the image). */
 export function HomeCta() {
   return (
-    <section className="relative overflow-hidden rounded-2xl bg-surface px-6 py-12 ring-1 ring-gold/20 sm:px-12 sm:py-16">
-      <div className="relative mx-auto max-w-3xl text-center">
-        <span className="bg-navy text-gold-light font-latin inline-flex rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide ring-2 ring-gold/50">ORDER TODAY</span>
-        <h2 className="text-navy mt-4 text-3xl leading-tight font-bold sm:text-5xl">পছন্দের পণ্যটি আজই অর্ডার করুন</h2>
-        <p className="mx-auto mt-3 max-w-xl text-gray-600 sm:text-lg">অগ্রিম টাকা ছাড়াই অর্ডার করুন — পণ্য হাতে পেয়ে, দেখে তারপর পেমেন্ট।</p>
-        <ul className="mt-6 flex flex-wrap justify-center gap-2.5">
-          {PERKS.map(({ icon: Icon, text }) => (
-            <li key={text} className="text-navy flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-sm font-medium ring-1 ring-navy/8">
-              <Icon className="text-gold h-4 w-4" />
-              {text}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <ButtonLink href="/shop" variant="cta" size="lg" className="group">
-            <ShoppingBag className="h-5 w-5" /> এখনই শপিং করুন
-            <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
-          </ButtonLink>
-          <ButtonLink href="/order/track" variant="outline" size="lg">
-            <PackageSearch className="h-5 w-5" /> অর্ডার ট্র্যাক করুন
-          </ButtonLink>
-        </div>
-      </div>
+    <section>
+      <Link href="/shop" className="group bg-surface relative block overflow-hidden rounded-2xl">
+        <Image
+          src="/hero/promo-all-v1.webp"
+          alt="স্পেশাল অফার — নিত্যপ্রয়োজনীয় সব পণ্য একসাথে। দেশজুড়ে ক্যাশ অন ডেলিভারি ও সেরা মানের নিশ্চয়তা। এখনই অর্ডার করুন"
+          width={2400}
+          height={1350}
+          sizes="(min-width: 1280px) 1216px, 100vw"
+          className="h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+        />
+      </Link>
+      <p className="text-muted mt-4 text-center text-[15px]">
+        আগে অর্ডার করেছেন?{" "}
+        <Link href="/dashboard/track" className="text-cta inline-flex items-center gap-1 font-medium hover:underline">
+          <PackageSearch className="h-4 w-4" /> অর্ডার ট্র্যাক করুন
+        </Link>
+      </p>
     </section>
   );
 }

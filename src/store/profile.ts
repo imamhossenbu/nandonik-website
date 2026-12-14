@@ -6,9 +6,10 @@ import { createJSONStorage, persist } from "zustand/middleware";
 export interface Profile {
   name: string;
   phone: string;
-  district: string;
-  upazila: string;
-  address: string;
+  /** Older versions kept one address here; it is imported into the address book once. */
+  district?: string;
+  upazila?: string;
+  address?: string;
 }
 
 interface ProfileState {
@@ -17,7 +18,7 @@ interface ProfileState {
   clear: () => void;
 }
 
-/** Phase 1: the customer's details on this device, used to pre-fill checkout. Phase 2 stores them on the account. */
+/** Phase 1: the customer's name and phone on this device. Addresses live in the address book. Phase 2 stores them on the account. */
 export const useProfileStore = create<ProfileState>()(
   persist(
     (set) => ({

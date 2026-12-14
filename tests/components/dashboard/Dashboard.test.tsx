@@ -8,6 +8,7 @@ import { DashboardNavView } from "@/components/dashboard/DashboardNav";
 import { Overview } from "@/components/dashboard/Overview";
 import { ProfileView } from "@/components/dashboard/ProfileView";
 import { useOrdersStore } from "@/store/orders";
+import { defaultAddress, useAddressStore } from "@/store/addresses";
 import { useProfileStore } from "@/store/profile";
 import { useWishlistStore } from "@/store/wishlist";
 import { makeOrder } from "../orders/fixtures";
@@ -17,6 +18,7 @@ const profile = { name: "করিম মিয়া", phone: "01812345678", di
 beforeEach(() => {
   useOrdersStore.setState({ orders: [] });
   useProfileStore.setState({ profile: null });
+  useAddressStore.setState({ addresses: [], defaultId: null, seeded: false });
   useWishlistStore.setState({ ids: [] });
 });
 
@@ -62,35 +64,75 @@ describe("Overview", () => {
 });
 
 describe("AddressesView", () => {
-  it("lists past delivery addresses and can make one the default", () => {
-    useProfileStore.setState({ profile });
-    useOrdersStore.setState({
-      orders: [
-        makeOrder({ id: "1", createdAt: "2026-12-02T10:00:00.000Z", district: "ঢাকা", upazila: "ধানমন্ডি", address: "রোড 5, বাড়ি 12" }),
-        makeOrder({ id: "2", createdAt: "2026-11-02T10:00:00.000Z", district: "খুলনা", upazila: "দাকোপ", address: "বাড়ি 9, বাজার রোড" }),
-      ],
-    });
+  const home = { label: "বাসা", name: "করিম মিয়া", phone: "01812345678", district: "খুলনা", upazila: "দাকোপ", address: "বাড়ি 9, বাজার রোড" };
+  const office = { label: "অফিস", name: "করিম মিয়া", phone: "01812345678", district: "ঢাকা", upazila: "ধানমন্ডি", address: "রোড 5, বাড়ি 12" };
+
+  it("lists saved addresses and can make any one the default", () => {
+    useAddressStore.getState().add(home);
+    useAddressStore.getState().add(office);
     render(<AddressesView />);
     const cards = screen.getAllByTestId("address-card");
     expect(cards).toHaveLength(2);
-    expect(within(cards[1]).getByText("ডিফল্ট")).toBeInTheDocument();
-    fireEvent.click(within(cards[0]).getByRole("button", { name: /ডিফল্ট করুন/ }));
-    expect(useProfileStore.getState().profile).toMatchObject({ district: "ঢাকা", upazila: "ধানমন্ডি", address: "রোড 5, বাড়ি 12", name: "করিম মিয়া" });
+    expect(within(cards[0]).getByText("ডিফল্ট")).toBeInTheDocument();
+    fireEvent.click(within(cards[1]).getByRole("button", { name: /ডিফল্ট করুন/ }));
+    expect(defaultAddress(useAddressStore.getState())).toMatchObject({ label: "অফিস", district: "ঢাকা" });
+  });
+
+  it("adds a new address with the form", async () => {
+    useAddressStore.getState().add(home);
+    render(<AddressesView />);
+    fireEvent.click(screen.getByRole("button", { name: /নতুন ঠিকানা/ }));
+    const form = screen.getByRole("form", { name: /ঠিকানা/ });
+    fireEvent.click(within(form).getByRole("radio", { name: "অফিস" }));
+    fireEvent.change(within(form).getByLabelText("প্রাপকের নাম"), { target: { value: "রহিম উদ্দিন" } });
+    fireEvent.change(within(form).getByLabelText("মোবাইল নম্বর"), { target: { value: "01712345678" } });
+    fireEvent.click(within(form).getByLabelText("জেলা"));
+    fireEvent.click(screen.getByRole("option", { name: /^ঢাকা/ }));
+    fireEvent.click(within(form).getByLabelText("উপজেলা / থানা"));
+    fireEvent.click(screen.getByRole("option", { name: /^ধানমন্ডি/ }));
+    fireEvent.change(within(form).getByLabelText("পূর্ণ ঠিকানা"), { target: { value: "বাড়ি 12, রোড 5" } });
+    fireEvent.click(within(form).getByRole("checkbox", { name: /ডিফল্ট/ }));
+    fireEvent.click(within(form).getByRole("button", { name: /ঠিকানা সেভ করুন/ }));
+    await waitFor(() => expect(useAddressStore.getState().addresses).toHaveLength(2));
+    expect(defaultAddress(useAddressStore.getState())).toMatchObject({ label: "অফিস", name: "রহিম উদ্দিন", upazila: "ধানমন্ডি" });
+    expect(await screen.findAllByTestId("address-card")).toHaveLength(2);
+  });
+
+  it("edits and deletes an address", async () => {
+    useAddressStore.getState().add(home);
+    useAddressStore.getState().add(office);
+    render(<AddressesView />);
+    const card = screen.getAllByTestId("address-card")[1];
+    fireEvent.click(within(card).getByRole("button", { name: /এডিট/ }));
+    const form = screen.getByRole("form", { name: /ঠিকানা/ });
+    expect(within(form).getByLabelText("পূর্ণ ঠিকানা")).toHaveValue("রোড 5, বাড়ি 12");
+    fireEvent.change(within(form).getByLabelText("পূর্ণ ঠিকানা"), { target: { value: "রোড 7, বাড়ি 3" } });
+    fireEvent.click(within(form).getByRole("button", { name: /ঠিকানা সেভ করুন/ }));
+    await waitFor(() => expect(useAddressStore.getState().addresses[1].address).toBe("রোড 7, বাড়ি 3"));
+
+    fireEvent.click(within(screen.getAllByTestId("address-card")[1]).getByRole("button", { name: /মুছুন/ }));
+    await waitFor(() => expect(useAddressStore.getState().addresses).toHaveLength(1));
+  });
+
+  it("imports addresses from past orders the first time", () => {
+    useOrdersStore.setState({ orders: [makeOrder({ id: "1", district: "বরিশাল", upazila: "বরিশাল সদর", address: "Rupatoli, Barishal" })] });
+    render(<AddressesView />);
+    const cards = screen.getAllByTestId("address-card");
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toHaveTextContent("Rupatoli, Barishal");
+    expect(within(cards[0]).getByText("ডিফল্ট")).toBeInTheDocument();
   });
 });
 
 describe("ProfileView", () => {
-  it("saves details used to pre-fill checkout, and can forget them", async () => {
+  it("saves the name and phone, and can forget them", async () => {
     render(<ProfileView />);
     fireEvent.change(screen.getByLabelText("আপনার নাম"), { target: { value: "রহিম উদ্দিন" } });
     fireEvent.change(screen.getByLabelText("মোবাইল নম্বর"), { target: { value: "01712345678" } });
-    fireEvent.click(screen.getByLabelText("জেলা"));
-    fireEvent.click(screen.getByRole("option", { name: /^ঢাকা/ }));
-    fireEvent.click(screen.getByLabelText("উপজেলা / থানা"));
-    fireEvent.click(screen.getByRole("option", { name: /^ধানমন্ডি/ }));
-    fireEvent.change(screen.getByLabelText("পূর্ণ ঠিকানা"), { target: { value: "বাড়ি 12, রোড 5" } });
+    expect(screen.queryByLabelText("জেলা")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /সেভ করুন/ }));
-    await waitFor(() => expect(useProfileStore.getState().profile).toMatchObject({ name: "রহিম উদ্দিন", district: "ঢাকা", upazila: "ধানমন্ডি" }));
+    await waitFor(() => expect(useProfileStore.getState().profile).toMatchObject({ name: "রহিম উদ্দিন", phone: "01712345678" }));
+    expect(screen.getByRole("link", { name: /ঠিকানা/ })).toHaveAttribute("href", "/dashboard/addresses");
 
     fireEvent.click(screen.getByRole("button", { name: /তথ্য মুছে ফেলুন/ }));
     expect(useProfileStore.getState().profile).toBeNull();

@@ -1,11 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Banknote, Check, Home, Loader2, Lock, MessageSquareText, Phone, ShieldCheck, ShoppingBag, Truck, User } from "lucide-react";
+import { Banknote, Check, Home, Loader2, Lock, MapPin, MessageSquareText, Phone, ShieldCheck, ShoppingBag, Truck, User } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -16,6 +17,8 @@ import { getDeliveryCharge, getDeliveryZone } from "@/lib/utils/delivery";
 import { formatPrice } from "@/lib/utils/format";
 import { checkoutSchema, type CheckoutInput, type CheckoutValues } from "@/lib/validation/checkout";
 import { cartSubtotal, useCartStore } from "@/store/cart";
+import { cn } from "@/lib/utils/cn";
+import { defaultAddress, ensureAddressBook, useAddressStore, type SavedAddress } from "@/store/addresses";
 import { useProfileStore } from "@/store/profile";
 import { LocationPicker } from "./LocationPicker";
 import { OrderSummary } from "./OrderSummary";
@@ -58,11 +61,24 @@ export function CheckoutForm() {
   const { register, handleSubmit, control, formState, setValue } = useForm<CheckoutInput, unknown, CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: (() => {
-      // Pre-fill from the saved profile (read once: the gate renders this after the stores have loaded).
+      // Pre-fill from the default saved address (read once: the gate renders this after the stores have loaded).
+      ensureAddressBook();
+      const a = defaultAddress(useAddressStore.getState());
       const p = useProfileStore.getState().profile;
-      return { customerName: p?.name ?? "", phone: p?.phone ?? "", district: p?.district ?? "", upazila: p?.upazila ?? "", address: p?.address ?? "", note: "" };
+      return { customerName: a?.name || p?.name || "", phone: a?.phone || p?.phone || "", district: a?.district ?? "", upazila: a?.upazila ?? "", address: a?.address ?? "", note: "" };
     })(),
   });
+  const saved = useAddressStore((s) => s.addresses);
+  const [chosen, setChosen] = useState<string | null>(() => defaultAddress(useAddressStore.getState())?.id ?? null);
+  const choose = (a: SavedAddress) => {
+    setChosen(a.id);
+    const opts = { shouldValidate: formState.isSubmitted };
+    setValue("customerName", a.name, opts);
+    setValue("phone", a.phone, opts);
+    setValue("district", a.district, opts);
+    setValue("upazila", a.upazila, opts);
+    setValue("address", a.address, opts);
+  };
   const district = useWatch({ control, name: "district" });
   const upazila = useWatch({ control, name: "upazila" });
   const errors = formState.errors;
@@ -77,9 +93,8 @@ export function CheckoutForm() {
     try {
       await createOrder({ ...values, note: values.note || undefined, items });
       const profiles = useProfileStore.getState();
-      if (!profiles.profile) {
-        profiles.save({ name: values.customerName, phone: values.phone, district: values.district, upazila: values.upazila, address: values.address });
-      }
+      if (!profiles.profile) profiles.save({ name: values.customerName, phone: values.phone });
+      useAddressStore.getState().remember({ label: "বাসা", name: values.customerName, phone: values.phone, district: values.district, upazila: values.upazila, address: values.address });
       setPlaced(items);
       clear();
       router.push("/order/success");
@@ -94,9 +109,10 @@ export function CheckoutForm() {
   const busy = formState.isSubmitting || placed !== null;
 
   return (
-    <form noValidate onSubmit={(e) => handleSubmit(onSubmit)(e)} className="grid gap-6 lg:grid-cols-[1fr_420px] lg:gap-8">
-      <div className="space-y-5">
+    <form noValidate onSubmit={(e) => handleSubmit(onSubmit)(e)} className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-8">
+      <div className="min-w-0 space-y-5">
         <Section step={1} title="যোগাযোগের তথ্য" icon={User}>
+          <p className="text-muted -mt-2 text-sm">অ্যাকাউন্ট খোলা লাগবে না — গেস্ট হিসেবেই অর্ডার করতে পারবেন।</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField id="customerName" label="আপনার নাম" icon={User} error={errors.customerName?.message}>
               <input id="customerName" autoComplete="name" placeholder="যেমন: রহিম উদ্দিন" aria-invalid={!!errors.customerName} className={inputClass(true)} {...register("customerName")} />
@@ -108,6 +124,32 @@ export function CheckoutForm() {
         </Section>
 
         <Section step={2} title="ডেলিভারি ঠিকানা" icon={Truck} delay={0.08}>
+          {saved.length > 0 && (
+            <div role="radiogroup" aria-label="সেভ করা ঠিকানা" className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+              {saved.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={chosen === a.id}
+                  onClick={() => choose(a)}
+                  className={cn(
+                    "w-56 shrink-0 snap-start rounded-xl p-3.5 text-left ring-1 transition",
+                    chosen === a.id ? "bg-cta/5 ring-2 ring-cta" : "bg-white ring-hairline hover:ring-ink/30",
+                  )}
+                >
+                  <span className="text-ink flex items-center gap-1.5 text-sm font-semibold">
+                    <MapPin className="h-4 w-4" /> {a.label}
+                    {chosen === a.id && <Check className="text-cta ml-auto h-4 w-4" strokeWidth={3} />}
+                  </span>
+                  <span className="text-muted mt-1 line-clamp-2 block text-xs">{a.address}, {a.upazila ? `${a.upazila}, ` : ""}{a.district}</span>
+                </button>
+              ))}
+              <Link href="/dashboard/addresses" className="text-cta grid w-36 shrink-0 place-items-center rounded-xl p-3.5 text-center text-sm font-medium ring-1 ring-dashed ring-hairline hover:bg-surface">
+                ঠিকানা ম্যানেজ করুন
+              </Link>
+            </div>
+          )}
           <LocationPicker
             district={district}
             upazila={upazila}

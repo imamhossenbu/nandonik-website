@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "ঠিকানা" };
 export default function DashboardAddressesPage() {
   return (
     <>
-      <DashHeader title="ডেলিভারি ঠিকানা" subtitle="আগের অর্ডারগুলোর ঠিকানা — একটিকে ডিফল্ট করলে চেকআউটে আপনা-আপনি বসবে।" />
+      <DashHeader title="ডেলিভারি ঠিকানা" subtitle="বাসা, অফিস — যত খুশি ঠিকানা রাখুন। যেটি ডিফল্ট, সেটি চেকআউটে আপনা-আপনি বসে যাবে।" />
       <AddressesView />
     </>
   );

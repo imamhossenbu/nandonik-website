@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const push = vi.fn();
@@ -7,6 +7,8 @@ vi.mock("@/lib/utils/delay", () => ({ delay: () => new Promise((r) => setTimeout
 
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { useCartStore } from "@/store/cart";
+import { defaultAddress, useAddressStore } from "@/store/addresses";
+import { useOrdersStore } from "@/store/orders";
 import { useProfileStore } from "@/store/profile";
 
 const line = { productId: "p1", variantId: "v1", slug: "p1", name: "মিশক আম্বার আতর", variantLabel: "6ml", image: "/products/attar-rose.jpg", price: 650, stock: 5 };
@@ -55,6 +57,8 @@ describe("CheckoutForm", () => {
   beforeEach(() => {
     useCartStore.setState({ items: [] });
     useProfileStore.setState({ profile: null });
+    useOrdersStore.setState({ orders: [] });
+    useAddressStore.setState({ addresses: [], defaultId: null, seeded: false });
     push.mockReset();
     sessionStorage.clear();
   });
@@ -111,23 +115,41 @@ describe("CheckoutForm", () => {
     expect(screen.getByTestId("order-total")).toHaveTextContent("৳710");
   });
 
-  it("fills the form from the saved profile", () => {
-    useProfileStore.setState({ profile: { name: "করিম মিয়া", phone: "01812345678", district: "খুলনা", upazila: "দাকোপ", address: "বাড়ি 9, বাজার রোড" } });
+  it("fills the form from the default saved address", () => {
+    useAddressStore.getState().add({ label: "বাসা", name: "করিম মিয়া", phone: "01812345678", district: "খুলনা", upazila: "দাকোপ", address: "বাড়ি 9, বাজার রোড" });
     useCartStore.getState().addItem(line, 1);
     render(<CheckoutForm />);
     expect(screen.getByLabelText("আপনার নাম")).toHaveValue("করিম মিয়া");
     expect(screen.getByLabelText("মোবাইল নম্বর")).toHaveValue("01812345678");
     expect(screen.getByLabelText("জেলা")).toHaveTextContent("খুলনা");
     expect(screen.getByLabelText("উপজেলা / থানা")).toHaveTextContent("দাকোপ");
+    expect(screen.getByLabelText("পূর্ণ ঠিকানা")).toHaveValue("বাড়ি 9, বাজার রোড");
     expect(screen.getByTestId("delivery-charge")).toHaveTextContent("৳120");
   });
 
-  it("remembers the details of the first order as the profile", async () => {
+  it("switches to another saved address in one tap", () => {
+    useAddressStore.getState().add({ label: "বাসা", name: "করিম মিয়া", phone: "01812345678", district: "খুলনা", upazila: "দাকোপ", address: "বাড়ি 9, বাজার রোড" });
+    useAddressStore.getState().add({ label: "অফিস", name: "করিম মিয়া", phone: "01812345678", district: "ঢাকা", upazila: "ধানমন্ডি", address: "রোড 5, বাড়ি 12" });
     useCartStore.getState().addItem(line, 1);
     render(<CheckoutForm />);
+    const picker = screen.getByRole("radiogroup", { name: "সেভ করা ঠিকানা" });
+    expect(within(picker).getByRole("radio", { name: /বাসা/ })).toBeChecked();
+    fireEvent.click(within(picker).getByRole("radio", { name: /অফিস/ }));
+    expect(screen.getByLabelText("জেলা")).toHaveTextContent("ঢাকা");
+    expect(screen.getByLabelText("উপজেলা / থানা")).toHaveTextContent("ধানমন্ডি");
+    expect(screen.getByLabelText("পূর্ণ ঠিকানা")).toHaveValue("রোড 5, বাড়ি 12");
+    expect(screen.getByTestId("delivery-charge")).toHaveTextContent("৳60");
+  });
+
+  it("saves a new order's address to the address book and the name to the profile", async () => {
+    useCartStore.getState().addItem(line, 1);
+    render(<CheckoutForm />);
+    expect(screen.queryByRole("radiogroup", { name: "সেভ করা ঠিকানা" })).not.toBeInTheDocument();
     fill();
     fireEvent.click(screen.getByRole("button", { name: /অর্ডার কনফার্ম/ }));
     await waitFor(() => expect(push).toHaveBeenCalled());
-    expect(useProfileStore.getState().profile).toMatchObject({ name: "রহিম উদ্দিন", phone: "01712345678", district: "ঢাকা", upazila: "ধানমন্ডি" });
+    expect(useProfileStore.getState().profile).toMatchObject({ name: "রহিম উদ্দিন", phone: "01712345678" });
+    expect(useAddressStore.getState().addresses).toHaveLength(1);
+    expect(defaultAddress(useAddressStore.getState())).toMatchObject({ name: "রহিম উদ্দিন", district: "ঢাকা", upazila: "ধানমন্ডি" });
   });
 });

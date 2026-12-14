@@ -15,6 +15,7 @@ import { categoryBreakdown, getOrderStats, isActiveStatus, monthlySpending } fro
 import { cn } from "@/lib/utils/cn";
 import { formatDate, formatNumber, formatPrice } from "@/lib/utils/format";
 import { useOrdersStore } from "@/store/orders";
+import { defaultAddress, useAddressStore } from "@/store/addresses";
 import { useProfileStore } from "@/store/profile";
 import { useWishlistStore } from "@/store/wishlist";
 
@@ -81,6 +82,7 @@ export function Overview() {
   const hydrated = useHydrated();
   const rawOrders = useOrdersStore((s) => s.orders);
   const profile = useProfileStore((s) => s.profile);
+  const address = useAddressStore((s) => defaultAddress(s));
   const wishIds = useWishlistStore((s) => s.ids);
 
   const orders = useMemo(() => [...rawOrders].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [rawOrders]);
@@ -223,12 +225,12 @@ export function Overview() {
               </motion.section>
 
               {/* Delivery address */}
-              {profile && (
+              {address && (
                 <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className={card}>
                   <CardTitle title="ডেলিভারি ঠিকানা" href="/dashboard/addresses" linkLabel="বদলান" />
                   <p className="flex gap-2 text-sm text-gray-700">
                     <MapPin className="text-gold mt-0.5 h-4 w-4 shrink-0" />
-                    {profile.address}, {profile.upazila}, {profile.district}
+                    {address.address}, {address.upazila ? `${address.upazila}, ` : ""}{address.district}
                   </p>
                 </motion.section>
               )}

@@ -2,12 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
-import { Home, Info, Phone, Save, Trash2, User } from "lucide-react";
+import Link from "next/link";
+import { Info, MapPin, Phone, Save, Trash2, User } from "lucide-react";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import Skeleton from "react-loading-skeleton";
-import { LocationPicker } from "@/components/checkout/LocationPicker";
 import { Button } from "@/components/ui/Button";
 import { FormField, inputClass } from "@/components/ui/FormField";
 import { useHydrated } from "@/lib/hooks/useHydrated";
@@ -19,19 +19,18 @@ function ProfileForm({ onCleared }: { onCleared: () => void }) {
   const clear = useProfileStore((s) => s.clear);
   const hasProfile = useProfileStore((s) => s.profile !== null);
 
-  const { register, handleSubmit, control, formState, setValue } = useForm<ProfileInput, unknown, ProfileValues>({
+  const { register, handleSubmit, formState } = useForm<ProfileInput, unknown, ProfileValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: (() => {
       const p = useProfileStore.getState().profile;
-      return { name: p?.name ?? "", phone: p?.phone ?? "", district: p?.district ?? "", upazila: p?.upazila ?? "", address: p?.address ?? "" };
+      return { name: p?.name ?? "", phone: p?.phone ?? "" };
     })(),
   });
-  const district = useWatch({ control, name: "district" });
-  const upazila = useWatch({ control, name: "upazila" });
   const errors = formState.errors;
 
   const onSubmit = (v: ProfileValues) => {
-    save({ name: v.name.trim(), phone: v.phone, district: v.district, upazila: v.upazila, address: v.address.trim() });
+    const old = useProfileStore.getState().profile;
+    save({ ...old, name: v.name.trim(), phone: v.phone });
     toast.success("প্রোফাইল সেভ হয়েছে");
   };
 
@@ -45,20 +44,6 @@ function ProfileForm({ onCleared }: { onCleared: () => void }) {
           <input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="যেমন: 01712345678" aria-invalid={!!errors.phone} className={inputClass(true)} {...register("phone")} />
         </FormField>
       </div>
-      <LocationPicker
-        district={district}
-        upazila={upazila}
-        onDistrictChange={(v) => {
-          if (v !== district) setValue("upazila", "", { shouldValidate: formState.isSubmitted });
-          setValue("district", v, { shouldValidate: formState.isSubmitted });
-        }}
-        onUpazilaChange={(v) => setValue("upazila", v, { shouldValidate: formState.isSubmitted })}
-        districtError={errors.district?.message}
-        upazilaError={errors.upazila?.message}
-      />
-      <FormField id="address" label="পূর্ণ ঠিকানা" icon={Home} iconTop error={errors.address?.message}>
-        <textarea id="address" rows={3} autoComplete="street-address" placeholder="বাড়ি নম্বর, রোড, এলাকা" aria-invalid={!!errors.address} className={inputClass(true, "resize-none")} {...register("address")} />
-      </FormField>
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <Button type="submit" variant="navy">
           <Save className="h-4 w-4" /> সেভ করুন
@@ -97,7 +82,13 @@ export function ProfileView() {
         className="flex gap-2.5 rounded-xl bg-sky/40 p-4 text-sm text-gray-600 ring-1 ring-sky"
       >
         <Info className="text-navy mt-0.5 h-4 w-4 shrink-0" />
-        এই তথ্য শুধু আপনার এই ডিভাইসে থাকে। চেকআউটে নাম, নম্বর আর ঠিকানা আপনা-আপনি বসে যাবে — প্রতিবার লিখতে হবে না।
+        <span>
+          এই তথ্য শুধু আপনার এই ডিভাইসে থাকে, আর চেকআউটে আপনা-আপনি বসে যায়। ডেলিভারির ঠিকানা রাখুন{" "}
+          <Link href="/dashboard/addresses" className="text-cta inline-flex items-center gap-1 font-medium hover:underline">
+            <MapPin className="h-3.5 w-3.5" /> ঠিকানা বইয়ে
+          </Link>
+          — বাসা, অফিস যত খুশি।
+        </span>
       </motion.p>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Heart, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import { Heart, Search, ShoppingBag, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { useHydrated } from "@/lib/hooks/useHydrated";
@@ -9,6 +9,7 @@ import { formatNumber } from "@/lib/utils/format";
 import { cartCount, useCartStore } from "@/store/cart";
 import { useUiStore } from "@/store/ui";
 import { useWishlistStore } from "@/store/wishlist";
+import { AccountMenu } from "./AccountMenu";
 import { SearchBar } from "./SearchBar";
 
 function CountBadge({ n }: { n: number }) {
@@ -44,9 +45,7 @@ export function HeaderActions() {
           <Heart className="h-5 w-5" />
           {hydrated && <CountBadge n={wishCount} />}
         </Link>
-        <Link href="/dashboard" aria-label="আমার ড্যাশবোর্ড" className={`${iconBtn} hidden md:grid`}>
-          <UserRound className="h-5 w-5" />
-        </Link>
+        <AccountMenu className="hidden md:block" />
         <button type="button" aria-label="কার্ট খুলুন" className={iconBtn} onClick={openCart}>
           <ShoppingBag className="h-5 w-5" />
           {hydrated && <CountBadge n={count} />}

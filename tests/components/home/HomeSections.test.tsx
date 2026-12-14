@@ -39,9 +39,11 @@ describe("home sections", () => {
     expect(screen.getByRole("link", { name: /যোগাযোগ করুন/ })).toHaveAttribute("href", "/contact");
   });
 
-  it("CTA leads to the shop and to order tracking", () => {
+  it("CTA is the all-products promo banner leading to the shop, plus order tracking", () => {
     render(<HomeCta />);
-    expect(screen.getByRole("link", { name: /এখনই শপিং করুন/ })).toHaveAttribute("href", "/shop");
-    expect(screen.getByRole("link", { name: /অর্ডার ট্র্যাক করুন/ })).toHaveAttribute("href", "/order/track");
+    const banner = screen.getByRole("link", { name: /নিত্যপ্রয়োজনীয় সব পণ্য একসাথে/ });
+    expect(banner).toHaveAttribute("href", "/shop");
+    expect(banner.querySelector("img")!.getAttribute("src")).toContain("promo-all-v1");
+    expect(screen.getByRole("link", { name: /অর্ডার ট্র্যাক করুন/ })).toHaveAttribute("href", "/dashboard/track");
   });
 });

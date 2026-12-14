@@ -1,107 +1,158 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import Link from "next/link";
-import { CheckCircle2, MapPin, MapPinned, Plus, Star } from "lucide-react";
-import { useMemo } from "react";
+import { CheckCircle2, MapPin, MapPinned, Pencil, Phone, Plus, Star, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import Skeleton from "react-loading-skeleton";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { useHydrated } from "@/lib/hooks/useHydrated";
-import { savedAddresses, type SavedAddress } from "@/lib/orders/stats";
 import { cn } from "@/lib/utils/cn";
-import { formatDate, formatNumber } from "@/lib/utils/format";
-import { useOrdersStore } from "@/store/orders";
-import { useProfileStore, type Profile } from "@/store/profile";
+import { formatNumber } from "@/lib/utils/format";
+import type { AddressFormInput, AddressFormValues } from "@/lib/validation/profile";
+import { ensureAddressBook, useAddressStore, type SavedAddress } from "@/store/addresses";
+import { useProfileStore } from "@/store/profile";
+import { AddressForm } from "./AddressForm";
 
-const sameAddress = (a: SavedAddress, p: Profile | null) =>
-  !!p && a.district === p.district && (a.upazila ?? "") === p.upazila && a.address === p.address.trim();
+type Editing = { mode: "new" } | { mode: "edit"; address: SavedAddress } | null;
 
 export function AddressesView() {
   const hydrated = useHydrated();
-  const orders = useOrdersStore((s) => s.orders);
-  const profile = useProfileStore((s) => s.profile);
-  const save = useProfileStore((s) => s.save);
+  // Import old profile/order addresses the first time (before the first paint after hydration).
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    ensureAddressBook();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the stores are only readable on the client
+    setReady(true);
+  }, []);
 
-  const list = useMemo(() => {
-    const fromOrders = savedAddresses(orders);
-    // The profile address may never have been used for an order: show it too.
-    if (profile && !fromOrders.some((a) => sameAddress(a, profile))) {
-      fromOrders.unshift({ key: "profile", district: profile.district, upazila: profile.upazila, address: profile.address, lastUsed: "", timesUsed: 0 });
+  const addresses = useAddressStore((s) => s.addresses);
+  const defaultId = useAddressStore((s) => s.defaultId) ?? addresses[0]?.id;
+  const { add, update, remove, setDefault } = useAddressStore.getState();
+  const [editing, setEditing] = useState<Editing>(null);
+
+  if (!hydrated || !ready) return <Skeleton count={2} height={140} className="mb-4" borderRadius="1rem" />;
+
+  const profile = useProfileStore.getState().profile;
+  const blank: AddressFormInput = { label: "বাসা", name: profile?.name ?? "", phone: profile?.phone ?? "", district: "", upazila: "", address: "", makeDefault: addresses.length === 0 };
+
+  const save = (v: AddressFormValues) => {
+    const { makeDefault, ...a } = v;
+    if (editing?.mode === "edit") {
+      update(editing.address.id, a);
+      if (makeDefault) setDefault(editing.address.id);
+      toast.success("ঠিকানা আপডেট হয়েছে");
+    } else {
+      add(a, { makeDefault });
+      toast.success("নতুন ঠিকানা যোগ হয়েছে");
     }
-    return fromOrders;
-  }, [orders, profile]);
+    setEditing(null);
+  };
 
-  if (!hydrated) return <Skeleton count={2} height={140} className="mb-4" borderRadius="1rem" />;
+  const form = editing && (
+    <motion.div key={editing.mode === "edit" ? editing.address.id : "new"} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
+      <AddressForm
+        title={editing.mode === "edit" ? "ঠিকানা এডিট করুন" : "নতুন ঠিকানা"}
+        initial={editing.mode === "edit" ? { ...editing.address, makeDefault: editing.address.id === defaultId } : blank}
+        defaultLocked={editing.mode === "edit" && editing.address.id === defaultId}
+        onSave={save}
+        onCancel={() => setEditing(null)}
+      />
+    </motion.div>
+  );
 
-  if (list.length === 0) {
+  if (addresses.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-2xl bg-white px-6 py-14 text-center ring-1 ring-navy/8">
-        <span className="bg-brand-gradient grid h-16 w-16 place-items-center rounded-full ring-1 ring-gold/30"><MapPinned className="text-navy h-8 w-8" strokeWidth={1.6} /></span>
-        <p className="text-navy text-lg font-bold">কোনো ঠিকানা সেভ নেই</p>
-        <p className="max-w-sm text-sm text-gray-600">প্রোফাইলে ঠিকানা দিন অথবা একটি অর্ডার করুন — ঠিকানা এখানে জমা থাকবে।</p>
-        <ButtonLink href="/dashboard/profile" variant="navy"><Plus className="h-4 w-4" /> ঠিকানা যোগ করুন</ButtonLink>
-      </div>
+      form || (
+        <div className="flex flex-col items-center gap-3 rounded-xl bg-white px-6 py-14 text-center ring-1 ring-black/5">
+          <span className="bg-surface grid h-16 w-16 place-items-center rounded-full"><MapPinned className="text-ink h-8 w-8" strokeWidth={1.6} /></span>
+          <p className="text-ink text-lg font-semibold">কোনো ঠিকানা সেভ নেই</p>
+          <p className="text-muted max-w-sm text-sm">বাসা, অফিস — যত খুশি ঠিকানা রাখুন। ডিফল্ট ঠিকানা চেকআউটে আপনা-আপনি বসে যাবে।</p>
+          <Button variant="cta" onClick={() => setEditing({ mode: "new" })}><Plus className="h-4 w-4" /> নতুন ঠিকানা যোগ করুন</Button>
+        </div>
+      )
     );
   }
 
-  const makeDefault = (a: SavedAddress) => {
-    const base = profile ?? { name: "", phone: "" };
-    if (!profile) {
-      const last = orders.find((o) => o.district === a.district && o.address.trim() === a.address);
-      Object.assign(base, { name: last?.customerName ?? "", phone: last?.phone ?? "" });
-    }
-    save({ name: base.name, phone: base.phone, district: a.district, upazila: a.upazila ?? "", address: a.address });
-    toast.success("ডিফল্ট ঠিকানা বদলানো হয়েছে");
-  };
-
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-muted text-sm">{formatNumber(addresses.length)}টি ঠিকানা সেভ আছে · চেকআউটে যেকোনোটি বেছে নিতে পারবেন</p>
+        {!editing && (
+          <Button variant="cta" size="sm" onClick={() => setEditing({ mode: "new" })}><Plus className="h-4 w-4" /> নতুন ঠিকানা</Button>
+        )}
+      </div>
+      {form}
       <div className="grid gap-4 md:grid-cols-2">
         <AnimatePresence initial={false}>
-          {list.map((a, i) => {
-            const isDefault = sameAddress(a, profile);
+          {addresses.map((a) => {
+            const isDefault = a.id === defaultId;
             return (
               <motion.article
                 layout
-                key={a.key}
+                key={a.id}
                 data-testid="address-card"
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
-                className={cn("relative flex flex-col rounded-2xl bg-white p-5 ring-1 transition", isDefault ? "ring-2 ring-gold" : "ring-navy/8 hover:ring-navy/20")}
+                exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
+                className={cn("relative flex flex-col rounded-xl bg-white p-5 ring-1 transition", isDefault ? "ring-2 ring-cta" : "ring-black/5 hover:ring-black/15")}
               >
                 <div className="flex items-start gap-3">
-                  <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl", isDefault ? "bg-gold-light text-navy" : "bg-sky/50 text-navy")}>
+                  <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl", isDefault ? "bg-cta text-white" : "bg-surface text-ink")}>
                     <MapPin className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-navy font-bold">{a.upazila ? `${a.upazila}, ${a.district}` : a.district}</p>
-                    <p className="mt-0.5 text-sm text-gray-600">{a.address}</p>
+                    <p className="text-ink font-semibold">
+                      {a.label} <span className="text-muted font-normal">· {a.upazila ? `${a.upazila}, ${a.district}` : a.district}</span>
+                    </p>
+                    <p className="text-muted mt-0.5 text-sm">{a.address}</p>
+                    <p className="text-muted mt-1.5 flex items-center gap-1.5 text-sm">
+                      <Phone className="h-3.5 w-3.5" /> {a.name} · <span className="font-latin">{a.phone}</span>
+                    </p>
                   </div>
                   {isDefault && (
-                    <span className="bg-gold-light text-navy inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold">
+                    <span className="bg-cta/10 text-cta inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold">
                       <Star className="h-3 w-3 fill-current" />
                       ডিফল্ট
                     </span>
                   )}
                 </div>
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-navy/6 pt-3 text-xs text-gray-600">
-                  <span>{a.timesUsed > 0 ? `${formatNumber(a.timesUsed)} বার ব্যবহার · শেষ ${formatDate(a.lastUsed)}` : "প্রোফাইল থেকে"}</span>
+                <div className="border-hairline/70 mt-4 flex flex-wrap items-center gap-1 border-t pt-3 text-sm">
                   {isDefault ? (
-                    <span className="flex items-center gap-1 font-semibold text-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" /> চেকআউটে বসবে</span>
+                    <span className="mr-auto flex items-center gap-1 font-medium text-emerald-700"><CheckCircle2 className="h-4 w-4" /> চেকআউটে বসবে</span>
                   ) : (
-                    <button type="button" onClick={() => makeDefault(a)} className="text-navy hover:bg-sky/50 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDefault(a.id);
+                        toast.success("ডিফল্ট ঠিকানা বদলানো হয়েছে");
+                      }}
+                      className="text-cta hover:bg-surface mr-auto rounded-lg px-2.5 py-1.5 font-medium transition"
+                    >
                       ডিফল্ট করুন
                     </button>
                   )}
+                  <button type="button" aria-label={`${a.label} ঠিকানা এডিট করুন`} onClick={() => setEditing({ mode: "edit", address: a })} className="text-ink hover:bg-surface flex items-center gap-1 rounded-lg px-2.5 py-1.5 transition">
+                    <Pencil className="h-4 w-4" /> এডিট
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`${a.label} ঠিকানা মুছুন`}
+                    onClick={() => {
+                      if (editing?.mode === "edit" && editing.address.id === a.id) setEditing(null);
+                      remove(a.id);
+                      toast.success("ঠিকানা মুছে ফেলা হয়েছে");
+                    }}
+                    className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-rose-600 transition hover:bg-rose-50"
+                  >
+                    <Trash2 className="h-4 w-4" /> মুছুন
+                  </button>
                 </div>
               </motion.article>
             );
           })}
         </AnimatePresence>
       </div>
-      <p className="text-sm text-gray-600">ডিফল্ট ঠিকানাটি চেকআউটে আপনা-আপনি বসে যায়। নতুন ঠিকানা দিতে <Link href="/dashboard/profile" className="text-navy font-semibold underline-offset-2 hover:underline">প্রোফাইল</Link> এডিট করুন।</p>
     </div>
   );
 }

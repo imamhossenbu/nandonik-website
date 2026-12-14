@@ -7,17 +7,19 @@ import { TrustRow } from "@/components/home/TrustRow";
 import { ProductGridSkeleton } from "@/components/product/ProductGrid";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
+import { STORE } from "@/config/store";
 import { HERO_SLIDES } from "@/data/hero-slides";
 import { getFeaturedProducts, getNewProducts } from "@/lib/api/products";
 
 export default function Home() {
   return (
     <>
+      <h1 className="sr-only">{STORE.name} — আতর, ছাতা ও রিচার্জেবল মিনি ফ্যান অনলাইন শপ</h1>
       <Suspense fallback={<HeroStatic slides={HERO_SLIDES} />}>
         <HeroSlider slides={HERO_SLIDES} />
       </Suspense>
 
-      <Container className="mt-8 sm:mt-12">
+      <Container className="mt-4 sm:mt-6">
         <TrustRow />
       </Container>
 

@@ -1,18 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { HeroSlider } from "@/components/home/HeroSlider";
+import { HeroSlider, HeroStatic } from "@/components/home/HeroSlider";
 import { HERO_SLIDES } from "@/data/hero-slides";
 
 describe("HeroSlider", () => {
-  it("renders the first slide's headline as real text", () => {
-    render(<HeroSlider slides={HERO_SLIDES} />);
-    expect(screen.getAllByRole("heading", { name: "সব দরকারি পণ্য এক ঠিকানায়!" }).length).toBeGreaterThan(0);
+  it("uses the owner's three banner images", () => {
+    expect(HERO_SLIDES.map((s) => s.image)).toEqual(["/hero/slide-attar.webp", "/hero/slide-umbrella.webp", "/hero/slide-fan.webp"]);
   });
 
-  it("has a CTA linking to the shop", () => {
+  it("shows each banner as a link to its category with descriptive alt text", () => {
     render(<HeroSlider slides={HERO_SLIDES} />);
-    const cta = screen.getAllByRole("link", { name: /এখনই কিনুন/ })[0];
-    expect(cta).toHaveAttribute("href", "/shop");
+    const attar = screen.getAllByRole("link", { name: /খাঁটি ও দীর্ঘস্থায়ী আতর/ })[0];
+    expect(attar).toHaveAttribute("href", "/category/attar");
+    expect(screen.getAllByRole("link", { name: /নির্ভরযোগ্য ছাতা/ })[0]).toHaveAttribute("href", "/category/umbrella");
+    expect(screen.getAllByRole("link", { name: /শীতল বাতাস/ })[0]).toHaveAttribute("href", "/category/mini-fan");
+    expect(screen.getAllByRole("img", { name: /খাঁটি ও দীর্ঘস্থায়ী আতর/ }).length).toBeGreaterThan(0);
   });
 
   it("renders one dot per slide", () => {
@@ -20,9 +22,8 @@ describe("HeroSlider", () => {
     expect(screen.getAllByRole("button", { name: /স্লাইড/ })).toHaveLength(HERO_SLIDES.length);
   });
 
-  it("shows the banner's trust points and discount", () => {
-    render(<HeroSlider slides={HERO_SLIDES} />);
-    expect(screen.getAllByText("দেশজুড়ে ক্যাশ অন ডেলিভারি").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("50%").length).toBeGreaterThan(0);
+  it("static fallback shows the first banner", () => {
+    render(<HeroStatic slides={HERO_SLIDES} />);
+    expect(screen.getByRole("link", { name: /খাঁটি ও দীর্ঘস্থায়ী আতর/ })).toHaveAttribute("href", "/category/attar");
   });
 });

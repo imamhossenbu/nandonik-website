@@ -56,6 +56,6 @@ describe("product api", () => {
 
   it("category and hero images exist", async () => {
     for (const c of await getCategories()) expect(publicFile(c.image), c.image).toBe(true);
-    expect(HERO_SLIDES.map((s) => s.scene)).toEqual(["essentials", "attar", "summer"]);
+    for (const s of HERO_SLIDES) expect(publicFile(s.image), s.image).toBe(true);
   });
 });

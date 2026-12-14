@@ -12,6 +12,7 @@ describe("hero slides data", () => {
       expect(s.palette.bg).toMatch(/^#[0-9a-f]{6}$/i);
       expect(s.palette.accent).toMatch(/^#[0-9a-f]{6}$/i);
       expect(s.images.length).toBeGreaterThanOrEqual(2);
+      expect(s.word).toMatch(/^[A-Z ]+$/);
       for (const img of s.images) expect(img).toMatch(/^\/products\/.+\.jpg$/);
     }
   });
@@ -47,6 +48,12 @@ describe("HeroSlider", () => {
       vi.advanceTimersByTime(7000);
     });
     expect(screen.getByRole("button", { name: "স্লাইড 2" })).toHaveAttribute("aria-current", "true");
+  });
+
+  it("counts slides and previews the next one", () => {
+    render(<HeroSlider slides={HERO_SLIDES} />);
+    expect(screen.getByTestId("hero-counter")).toHaveTextContent("01/04");
+    expect(screen.getByRole("button", { name: new RegExp(`পরের: ${HERO_SLIDES[1].eyebrow}`) })).toBeInTheDocument();
   });
 
   it("static fallback shows the first slide", () => {

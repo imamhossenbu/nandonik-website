@@ -1,7 +1,7 @@
 import { PRODUCTS } from "@/data/products";
 import { getDisplayPrice } from "@/lib/utils/catalog";
 
-export type HeroMotion = "scent" | "honey" | "rain" | "wind";
+export type HeroMotion = "dust" | "honey" | "rain" | "wind";
 
 /** A coded banner: copy, a two-colour palette and real product photos, animated in the browser. */
 export interface HeroSlide {
@@ -12,7 +12,9 @@ export interface HeroSlide {
   title: string;
   subtitle: string;
   cta: string;
-  /** bg: the slide's background; soft: a lighter tint for cards; accent: text highlights and motion lines. */
+  /** Giant outlined word behind the product (decorative). */
+  word: string;
+  /** bg: the dark stage; soft: the glow behind the product; accent: highlights and particles. */
   palette: { bg: string; soft: string; accent: string };
   /** Main photo first, then the smaller one that floats beside it. */
   images: string[];
@@ -28,9 +30,10 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: "খাঁটি ও দীর্ঘস্থায়ী আতর",
     subtitle: "রাজকীয় সুবাসের অনন্য কালেকশন — প্রতিদিনের জন্য বাছাই করা।",
     cta: "আতর দেখুন",
-    palette: { bg: "#f1ece4", soft: "#f8f5f0", accent: "#8c6a3c" },
+    word: "ATTAR",
+    palette: { bg: "#15110c", soft: "#6b4a1f", accent: "#d9b26f" },
     images: ["/products/attar-oud-arabia.jpg", "/products/attar-rose.jpg"],
-    motion: "scent",
+    motion: "dust",
   },
   {
     id: "honey",
@@ -40,7 +43,8 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: "খাঁটি ও প্রাকৃতিক মধু",
     subtitle: "সুন্দরবনের প্রাকৃতিক ও বিশুদ্ধ মধুর সমাহার।",
     cta: "মধু দেখুন",
-    palette: { bg: "#f6ecd9", soft: "#fbf6ec", accent: "#b7791f" },
+    word: "HONEY",
+    palette: { bg: "#1a1206", soft: "#8a5a12", accent: "#f0b443" },
     images: ["/products/honey-litchi.jpg", "/products/honey-comb.jpg"],
     motion: "honey",
   },
@@ -52,7 +56,8 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: "রোদ ও বৃষ্টিতে নির্ভরযোগ্য ছাতা",
     subtitle: "মজবুত, টেকসই ও স্টাইলিশ ফোল্ডিং ডিজাইন।",
     cta: "ছাতা দেখুন",
-    palette: { bg: "#e5ebf2", soft: "#f2f5f9", accent: "#3d5a80" },
+    word: "UMBRELLA",
+    palette: { bg: "#0d1520", soft: "#2c4a6e", accent: "#9cc3e6" },
     images: ["/products/umbrella-windproof.jpg", "/products/umbrella-rainbow.jpg"],
     motion: "rain",
   },
@@ -64,7 +69,8 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: "গরমে স্বস্তির শীতল বাতাস",
     subtitle: "হাই-স্পিড পোর্টেবল চার্জার ফ্যান — ব্যাগে নিয়ে যান যেকোনো জায়গায়।",
     cta: "ফ্যান দেখুন",
-    palette: { bg: "#e3efea", soft: "#f1f7f4", accent: "#2f7a64" },
+    word: "MINI FAN",
+    palette: { bg: "#0c1a16", soft: "#1f6b55", accent: "#8fe0c4" },
     images: ["/products/fan-handheld-pink.jpg", "/products/fan-box-mint.jpg"],
     motion: "wind",
   },

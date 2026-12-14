@@ -1,8 +1,17 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone, ShieldCheck, Truck } from "lucide-react";
 import { STORE } from "@/config/store";
+import { FacebookIcon, MessengerIcon, WhatsAppIcon } from "@/components/ui/BrandIcons";
 import { CATEGORIES } from "@/data/categories";
+import { socialLinks } from "@/lib/social";
 import { Logo } from "./Logo";
+
+const links = socialLinks();
+const SOCIAL = [
+  links.facebook && { href: links.facebook, label: "Facebook পেজ", icon: FacebookIcon },
+  links.messenger && { href: links.messenger, label: "Messenger-এ মেসেজ দিন", icon: MessengerIcon },
+  links.hasWhatsapp && { href: links.whatsapp()!, label: "WhatsApp-এ মেসেজ দিন", icon: WhatsAppIcon },
+].filter(Boolean) as { href: string; label: string; icon: React.ComponentType<{ className?: string }> }[];
 
 export function Footer() {
   return (
@@ -43,6 +52,25 @@ export function Footer() {
             <li className="flex items-center gap-2"><Mail className="text-gold h-4 w-4" />{STORE.email}</li>
             <li className="flex items-center gap-2"><MapPin className="text-gold h-4 w-4" />{STORE.address}</li>
           </ul>
+          {SOCIAL.length > 0 && (
+            <div className="mt-5">
+              <p className="mb-2.5 text-sm font-semibold text-white">আমাদের সাথে যুক্ত থাকুন</p>
+              <div className="flex gap-2.5">
+                {SOCIAL.map(({ href, label, icon: Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    aria-label={label}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-navy"
+                  >
+                    <Icon className="h-5 w-5" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
       <div className="border-t border-white/10">

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/info/ContactForm";
 import { Faq } from "@/components/info/Faq";
 import { PageHero } from "@/components/info/PageHero";
 import { RevealStack } from "@/components/ui/RevealStack";
 import { Container } from "@/components/ui/Container";
+import { FacebookIcon, MessengerIcon, WhatsAppIcon } from "@/components/ui/BrandIcons";
 import { STORE } from "@/config/store";
-import { isValidBdPhone, normalizePhone } from "@/lib/utils/phone";
+import { socialLinks } from "@/lib/social";
 
 export const metadata: Metadata = { title: "যোগাযোগ — নান্দনিক" };
 
@@ -30,10 +31,8 @@ const FAQ = [
 ];
 
 export default function ContactPage() {
-  const phoneOk = isValidBdPhone(STORE.phone);
-  const wa = phoneOk
-    ? `https://wa.me/88${normalizePhone(STORE.phone)}`
-    : undefined;
+  const social = socialLinks();
+  const wa = social.whatsapp() ?? undefined;
   const cards = [
     {
       icon: Phone,
@@ -41,7 +40,9 @@ export default function ContactPage() {
       value: STORE.phone,
       href: `tel:${STORE.phone}`,
     },
-    { icon: MessageCircle, label: "WhatsApp", value: STORE.phone, href: wa },
+    { icon: WhatsAppIcon, label: "WhatsApp", value: STORE.social.whatsapp, href: wa },
+    ...(social.messenger ? [{ icon: MessengerIcon, label: "Messenger", value: "ফেসবুক পেজে মেসেজ দিন", href: social.messenger }] : []),
+    ...(social.facebook ? [{ icon: FacebookIcon, label: "Facebook পেজ", value: "নতুন পণ্য আর অফারের খবর", href: social.facebook }] : []),
     {
       icon: Mail,
       label: "ইমেইল",

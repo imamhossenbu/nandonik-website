@@ -70,6 +70,13 @@ describe("ProductDetail layout", () => {
     expect(screen.getByRole("link", { name: "আতর" })).toHaveAttribute("href", "/category/attar");
   });
 
+  it("lets the shopper ask about this product on WhatsApp, with its name already typed", () => {
+    render(<ProductDetail product={attar} category={null} />);
+    const link = screen.getByRole("link", { name: /WhatsApp-এ জিজ্ঞেস করুন/ });
+    expect(link.getAttribute("href")).toMatch(/^https:\/\/wa\.me\//);
+    expect(decodeURIComponent(link.getAttribute("href")!)).toContain(attar.name);
+  });
+
   it("shows dots to move between photos on small screens", async () => {
     render(<ProductDetail product={attar} category={null} />);
     const dots = screen.getAllByRole("button", { name: /ছবি \d/ });

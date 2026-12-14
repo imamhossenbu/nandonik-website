@@ -33,6 +33,22 @@ describe("AuthForms", () => {
     expect(toastFn).not.toHaveBeenCalled();
   });
 
+  it("register needs a password of at least 8 characters, same as the profile page", async () => {
+    render(<AuthForms />);
+    fireEvent.click(screen.getByRole("tab", { name: "রেজিস্টার" }));
+    await screen.findByLabelText("আপনার নাম");
+    fireEvent.change(screen.getByLabelText("পাসওয়ার্ড"), { target: { value: "secret1" } });
+    fireEvent.click(screen.getByRole("button", { name: "অ্যাকাউন্ট খুলুন" }));
+    expect(await screen.findByText("কমপক্ষে 8 অক্ষর দিন")).toBeInTheDocument();
+    expect(screen.getByLabelText("পাসওয়ার্ড")).toHaveAttribute("placeholder", "কমপক্ষে 8 অক্ষর");
+  });
+
+  it("login only asks for a password, without length rules", async () => {
+    render(<AuthForms />);
+    fireEvent.click(screen.getByRole("button", { name: "লগইন করুন" }));
+    expect(await screen.findByText("পাসওয়ার্ড দিন")).toBeInTheDocument();
+  });
+
   it("login validates the phone number", async () => {
     render(<AuthForms />);
     fireEvent.change(screen.getByLabelText("মোবাইল নম্বর"), { target: { value: "123" } });

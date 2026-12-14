@@ -3,6 +3,7 @@ import { Anek_Bangla, Inter } from "next/font/google";
 import "react-loading-skeleton/dist/skeleton.css";
 import { Suspense } from "react";
 import { CartDrawer } from "@/components/layout/CartDrawer";
+import { FloatingChat, FloatingChatFallback } from "@/components/layout/FloatingChat";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileBottomNav, MobileBottomNavFallback } from "@/components/layout/MobileBottomNav";
@@ -36,6 +37,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
           <Suspense fallback={<MobileBottomNavFallback />}>
             <MobileBottomNav />
+          </Suspense>
+          <Suspense fallback={<FloatingChatFallback />}>
+            <FloatingChat />
           </Suspense>
           <CartDrawer />
         </Providers>

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { BadgeCheck, Banknote, RotateCcw, Truck } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/BrandIcons";
 import { STORE } from "@/config/store";
+import { socialLinks } from "@/lib/social";
 import { formatPrice } from "@/lib/utils/format";
 import type { Category, Product } from "@/types";
 import { AddToCartActions } from "./AddToCartActions";
@@ -24,6 +26,7 @@ export function ProductDetail({ product, category }: { product: Product; categor
   const initialVariant = product.variants.find((v) => v.stock > 0) ?? product.variants[0];
   const [active, setActive] = useState(initialVariant?.image ?? images[0]);
   const tagline = parseDescription(product.description).paragraphs[0];
+  const wa = socialLinks().whatsapp(`আসসালামু আলাইকুম, "${product.name}" (কোড: ${product.slug}) সম্পর্কে জানতে চাই।`);
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
@@ -59,6 +62,17 @@ export function ProductDetail({ product, category }: { product: Product; categor
             }}
           />
         </div>
+
+        {wa && (
+          <a
+            href={wa}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-[#25D366]/40 bg-[#25D366]/5 px-4 py-3 text-[15px] font-medium text-[#128C7E] transition hover:bg-[#25D366]/10"
+          >
+            <WhatsAppIcon className="h-5 w-5" /> প্রশ্ন আছে? WhatsApp-এ জিজ্ঞেস করুন
+          </a>
+        )}
 
         <div data-testid="delivery-info" className="bg-surface mt-6 rounded-xl p-4 sm:p-5">
           <div className="flex items-start gap-3">

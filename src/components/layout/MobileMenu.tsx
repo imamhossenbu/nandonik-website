@@ -7,7 +7,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, Heart, Home, Info, LayoutGrid, Menu, Package, PackageSearch, Phone, RotateCcw, UserRound, X } from "lucide-react";
 import { useRef } from "react";
 import { createPortal } from "react-dom";
+import { FacebookIcon, MessengerIcon, WhatsAppIcon } from "@/components/ui/BrandIcons";
 import { STORE } from "@/config/store";
+import { socialLinks } from "@/lib/social";
 import { CATEGORIES } from "@/data/categories";
 import { useDialogFocus } from "@/lib/hooks/useDialogFocus";
 import { cn } from "@/lib/utils/cn";
@@ -31,6 +33,13 @@ const HELP = [
 
 const isActive = (href: string, pathname: string | null) =>
   !!pathname && (href === "/" || href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(href + "/"));
+
+const social = socialLinks();
+const CHAT = [
+  social.hasWhatsapp && { href: social.whatsapp()!, label: "WhatsApp", icon: WhatsAppIcon, cls: "bg-[#25D366]" },
+  social.messenger && { href: social.messenger, label: "Messenger", icon: MessengerIcon, cls: "bg-[#0866FF]" },
+  social.facebook && { href: social.facebook, label: "Facebook", icon: FacebookIcon, cls: "bg-[#1877F2]" },
+].filter(Boolean) as { href: string; label: string; icon: React.ComponentType<{ className?: string }>; cls: string }[];
 
 function Row({ href, label, icon: Icon, pathname, onPick }: { href: string; label: string; icon: React.ComponentType<{ className?: string }>; pathname: string | null; onPick: () => void }) {
   const active = isActive(href, pathname);
@@ -110,12 +119,23 @@ function Panel({ onClose }: { onClose: () => void }) {
           <ul>{HELP.map((l) => <Row key={l.href} {...l} pathname={pathname} onPick={onClose} />)}</ul>
         </nav>
 
-        <a href={`tel:${STORE.phone}`} className="text-navy flex items-center gap-3 border-t border-navy/10 px-6 py-4 text-sm">
-          <Phone className="h-4 w-4" />
-          <span>
-            অর্ডার করতে কল করুন <strong className="font-latin block text-base">{STORE.phone}</strong>
-          </span>
-        </a>
+        <div className="border-t border-navy/10 px-6 py-4">
+          <a href={`tel:${STORE.phone}`} className="text-navy flex items-center gap-3 text-sm">
+            <Phone className="h-4 w-4" />
+            <span>
+              অর্ডার করতে কল করুন <strong className="font-latin block text-base">{STORE.phone}</strong>
+            </span>
+          </a>
+          {CHAT.length > 0 && (
+            <div className="mt-3 flex gap-2">
+              {CHAT.map(({ href, label, icon: Icon, cls }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-medium text-white ${cls}`}>
+                  <Icon className="h-4.5 w-4.5" /> {label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
       </motion.aside>
     </div>
   );

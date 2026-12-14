@@ -15,15 +15,17 @@ import { isValidBdPhone } from "@/lib/utils/phone";
 
 const loginSchema = z.object({
   phone: z.string().refine(isValidBdPhone, "সঠিক মোবাইল নম্বর দিন"),
-  password: z.string().min(6, "পাসওয়ার্ড কমপক্ষে 6 অক্ষরের"),
+  password: z.string().min(1, "পাসওয়ার্ড দিন"),
 });
 const registerSchema = loginSchema
   .extend({
     name: z.string().trim().min(3, "নাম লিখুন"),
+    // Same rule as changing the password on the profile page.
+    password: z.string().min(8, "কমপক্ষে 8 অক্ষর দিন"),
     confirm: z.string(),
     terms: z.boolean().refine((v) => v, "শর্তাবলীতে সম্মতি দিন"),
   })
-  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "পাসওয়ার্ড মেলেনি" });
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "পাসওয়ার্ড মেলেনি", when: () => true });
 
 type LoginValues = z.infer<typeof loginSchema>;
 type RegisterValues = z.infer<typeof registerSchema>;
@@ -91,7 +93,7 @@ function RegisterForm() {
       </IconField>
       <div className="grid gap-4 sm:grid-cols-2">
         <IconField id="password" label="পাসওয়ার্ড" icon={Lock} error={errors.password?.message}>
-          <PasswordInput id="password" autoComplete="new-password" placeholder="কমপক্ষে 6 অক্ষর" invalid={!!errors.password} {...register("password")} />
+          <PasswordInput id="password" autoComplete="new-password" placeholder="কমপক্ষে 8 অক্ষর" invalid={!!errors.password} {...register("password")} />
         </IconField>
         <IconField id="confirm" label="পাসওয়ার্ড আবার লিখুন" icon={Lock} error={errors.confirm?.message}>
           <PasswordInput id="confirm" autoComplete="new-password" placeholder="পাসওয়ার্ডটি আবার লিখুন" invalid={!!errors.confirm} {...register("confirm")} />

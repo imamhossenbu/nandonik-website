@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils/cn";
 import { formatNumber } from "@/lib/utils/format";
 
 /** Banner edge colours (sampled from the images) fill the sides on wide screens, so the banner reads as full-bleed. */
-const EDGE_LEFT = "#faf6ea";
-const EDGE_RIGHT = "#d8e9f0";
+const EDGE_LEFT = "#fcf8ec";
+const EDGE_RIGHT = "#daecf6";
 const band = { background: `linear-gradient(90deg, ${EDGE_LEFT} 50%, ${EDGE_RIGHT} 50%)` };
 /** 16:9 banner, capped at 660px tall (≈1173px wide) and centred; never cropped. */
 const box =

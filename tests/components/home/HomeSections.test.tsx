@@ -1,0 +1,38 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { CustomerReviews } from "@/components/home/CustomerReviews";
+import { HomeCta } from "@/components/home/HomeCta";
+import { HomeFaq } from "@/components/home/HomeFaq";
+import { REVIEWS } from "@/data/reviews";
+
+describe("home sections", () => {
+  it("reviews show each review with its rating, and say plainly when they are samples", () => {
+    render(<CustomerReviews reviews={REVIEWS} />);
+    expect(screen.getByRole("heading", { name: "গ্রাহকদের মতামত" })).toBeInTheDocument();
+    const cards = screen.getAllByRole("article");
+    expect(cards).toHaveLength(REVIEWS.length);
+    expect(within(cards[0]).getByRole("img", { name: `${REVIEWS[0].rating} এর মধ্যে 5 স্টার` })).toBeInTheDocument();
+    expect(screen.getByText(/নমুনা রিভিউ/)).toBeInTheDocument();
+  });
+
+  it("hides the sample notice once reviews are real", () => {
+    render(<CustomerReviews reviews={REVIEWS.map((r) => ({ ...r, sample: false }))} />);
+    expect(screen.queryByText(/নমুনা রিভিউ/)).not.toBeInTheDocument();
+  });
+
+  it("FAQ answers common questions in an accordion with a way to ask more", () => {
+    render(<HomeFaq />);
+    expect(screen.getByRole("heading", { name: "সাধারণ প্রশ্ন" })).toBeInTheDocument();
+    const q = screen.getByRole("button", { name: /ডেলিভারি চার্জ কত/ });
+    fireEvent.click(q);
+    expect(q).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(/৳60/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /যোগাযোগ করুন/ })).toHaveAttribute("href", "/contact");
+  });
+
+  it("CTA leads to the shop and to order tracking", () => {
+    render(<HomeCta />);
+    expect(screen.getByRole("link", { name: /এখনই শপিং করুন/ })).toHaveAttribute("href", "/shop");
+    expect(screen.getByRole("link", { name: /অর্ডার ট্র্যাক করুন/ })).toHaveAttribute("href", "/order/track");
+  });
+});

@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Banknote, Check, Home, Loader2, Lock, MapPin, MessageSquareText, Phone, ShieldCheck, ShoppingBag, Truck, User } from "lucide-react";
+import { Banknote, Check, Home, Loader2, Lock, MapPin, MessageSquareText, Navigation, Phone, ShieldCheck, ShoppingBag, Truck, User } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/Button";
 import { Combobox, type ComboOption } from "@/components/ui/Combobox";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FormField, inputClass } from "@/components/ui/FormField";
 import { DISTRICTS, DISTRICT_EN } from "@/data/districts";
+import { UPAZILAS } from "@/data/upazilas";
 import { STORE } from "@/config/store";
 import { createOrder } from "@/lib/api/orders";
 import { getDeliveryCharge, getDeliveryZone } from "@/lib/utils/delivery";
@@ -55,12 +56,17 @@ export function CheckoutForm() {
   const clear = useCartStore((s) => s.clear);
   const submitting = useRef(false);
 
-  const { register, handleSubmit, control, formState } = useForm<CheckoutInput, unknown, CheckoutValues>({
+  const { register, handleSubmit, control, formState, setValue } = useForm<CheckoutInput, unknown, CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { customerName: "", phone: "", district: "", address: "", note: "" },
+    defaultValues: { customerName: "", phone: "", district: "", upazila: "", address: "", note: "" },
   });
   const district = useWatch({ control, name: "district" });
   const errors = formState.errors;
+
+  const upazilaOptions = useMemo<ComboOption[]>(
+    () => (UPAZILAS[district] ?? []).map(([bn, en, kind]) => ({ value: bn, label: bn, keywords: en, hint: kind === "city" ? "সিটি" : undefined })),
+    [district],
+  );
 
   const districtOptions = useMemo<ComboOption[]>(
     () => DISTRICTS.map((d) => ({ value: d, label: d, keywords: DISTRICT_EN[d], hint: formatPrice(getDeliveryCharge(d)) })),
@@ -104,26 +110,52 @@ export function CheckoutForm() {
         </Section>
 
         <Section step={2} title="ডেলিভারি ঠিকানা" icon={Truck} delay={0.08}>
-          <FormField id="district" label="জেলা" icon={undefined} error={errors.district?.message}>
-            <Controller
-              control={control}
-              name="district"
-              render={({ field }) => (
-                <Combobox
-                  id="district"
-                  icon={MapPin}
-                  value={field.value}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  options={districtOptions}
-                  placeholder="জেলা বাছাই করুন"
-                  searchable
-                  searchPlaceholder="জেলা খুঁজুন… (বাংলা বা English)"
-                  invalid={!!errors.district}
-                />
-              )}
-            />
-          </FormField>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField id="district" label="জেলা" error={errors.district?.message}>
+              <Controller
+                control={control}
+                name="district"
+                render={({ field }) => (
+                  <Combobox
+                    id="district"
+                    icon={MapPin}
+                    value={field.value}
+                    onChange={(v) => {
+                      if (v !== field.value) setValue("upazila", "");
+                      field.onChange(v);
+                    }}
+                    onBlur={field.onBlur}
+                    options={districtOptions}
+                    placeholder="জেলা বাছাই করুন"
+                    searchable
+                    searchPlaceholder="জেলা খুঁজুন… (বাংলা বা English)"
+                    invalid={!!errors.district}
+                  />
+                )}
+              />
+            </FormField>
+            <FormField id="upazila" label="উপজেলা / থানা" error={errors.upazila?.message}>
+              <Controller
+                control={control}
+                name="upazila"
+                render={({ field }) => (
+                  <Combobox
+                    id="upazila"
+                    icon={Navigation}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    options={upazilaOptions}
+                    disabled={!district}
+                    placeholder={district ? "উপজেলা / থানা বাছাই করুন" : "আগে জেলা বাছাই করুন"}
+                    searchable
+                    searchPlaceholder="উপজেলা খুঁজুন… (বাংলা বা English)"
+                    invalid={!!errors.upazila}
+                  />
+                )}
+              />
+            </FormField>
+          </div>
           <AnimatePresence initial={false}>
             {zone && (
               <motion.div

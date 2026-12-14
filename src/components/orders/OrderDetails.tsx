@@ -39,7 +39,7 @@ export function OrderDetails({ order }: { order: Order }) {
           <p className="text-navy font-bold">ডেলিভারি তথ্য</p>
           <p className="flex gap-2 text-gray-700"><User className="text-gold mt-0.5 h-4 w-4 shrink-0" />{order.customerName}</p>
           <p className="flex gap-2 text-gray-700"><Phone className="text-gold mt-0.5 h-4 w-4 shrink-0" />{order.phone}</p>
-          <p className="flex gap-2 text-gray-700"><MapPin className="text-gold mt-0.5 h-4 w-4 shrink-0" />{order.address}, {order.district}</p>
+          <p className="flex gap-2 text-gray-700"><MapPin className="text-gold mt-0.5 h-4 w-4 shrink-0" />{order.address}, {order.upazila ? `${order.upazila}, ` : ""}{order.district}</p>
           <p className="flex gap-2 text-gray-700"><Banknote className="text-gold mt-0.5 h-4 w-4 shrink-0" />ক্যাশ অন ডেলিভারি</p>
         </div>
       </div>

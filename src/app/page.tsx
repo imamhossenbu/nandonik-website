@@ -1,5 +1,8 @@
 import { Suspense } from "react";
 import { CategoryGrid, CategoryGridSkeleton } from "@/components/home/CategoryGrid";
+import { CustomerReviews } from "@/components/home/CustomerReviews";
+import { HomeCta } from "@/components/home/HomeCta";
+import { HomeFaq } from "@/components/home/HomeFaq";
 import { HeroSlider, HeroStatic } from "@/components/home/HeroSlider";
 import { ProductSection } from "@/components/home/ProductSection";
 import { SectionHeading } from "@/components/home/SectionHeading";
@@ -9,6 +12,7 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { STORE } from "@/config/store";
 import { HERO_SLIDES } from "@/data/hero-slides";
+import { REVIEWS } from "@/data/reviews";
 import { getFeaturedProducts, getNewProducts } from "@/lib/api/products";
 
 export default function Home() {
@@ -57,6 +61,22 @@ export default function Home() {
           <Suspense fallback={<ProductGridSkeleton count={4} />}>
             <ProductSection load={getNewProducts} />
           </Suspense>
+        </Reveal>
+      </Container>
+
+      <Container className="mt-14 sm:mt-20">
+        <CustomerReviews reviews={REVIEWS} />
+      </Container>
+
+      <Container className="mt-14 sm:mt-20">
+        <Reveal>
+          <HomeFaq />
+        </Reveal>
+      </Container>
+
+      <Container className="mt-14 mb-14 sm:mt-20 sm:mb-20">
+        <Reveal>
+          <HomeCta />
         </Reveal>
       </Container>
     </>

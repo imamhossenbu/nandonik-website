@@ -5,7 +5,7 @@ import { HERO_SLIDES } from "@/data/hero-slides";
 
 describe("HeroSlider", () => {
   it("uses the owner's banner images", () => {
-    expect(HERO_SLIDES.map((s) => s.image)).toEqual(["/hero/slide-attar.webp", "/hero/slide-honey.webp", "/hero/slide-umbrella.webp", "/hero/slide-fan.webp"]);
+    expect(HERO_SLIDES.map((s) => s.image)).toEqual(["/hero/slide-attar-v2.webp", "/hero/slide-honey-v2.webp", "/hero/slide-umbrella-v2.webp", "/hero/slide-fan-v2.webp"]);
   });
 
   it("shows each banner as a link to its category with descriptive alt text", () => {

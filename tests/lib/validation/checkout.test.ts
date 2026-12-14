@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkoutSchema } from "@/lib/validation/checkout";
 
-const valid = { customerName: "রহিম উদ্দিন", phone: "01712345678", district: "ঢাকা", address: "বাড়ি ১২, রোড ৫, ধানমন্ডি", note: "" };
+const valid = { customerName: "রহিম উদ্দিন", phone: "01712345678", district: "ঢাকা", upazila: "ধানমন্ডি", address: "বাড়ি ১২, রোড ৫, ধানমন্ডি", note: "" };
 
 const errorFor = (data: object, field: string) => {
   const r = checkoutSchema.safeParse(data);
@@ -25,6 +25,11 @@ describe("checkoutSchema", () => {
   });
   it("rejects an unknown district", () => {
     expect(errorFor({ ...valid, district: "লন্ডন" }, "district")).toBe("জেলা বাছাই করুন");
+  });
+  it("requires an upazila that belongs to the chosen district", () => {
+    expect(errorFor({ ...valid, upazila: "" }, "upazila")).toBe("উপজেলা / থানা বাছাই করুন");
+    expect(errorFor({ ...valid, upazila: "ডুমুরিয়া" }, "upazila")).toBe("উপজেলা / থানা বাছাই করুন");
+    expect(checkoutSchema.safeParse({ ...valid, district: "খুলনা", upazila: "ডুমুরিয়া" }).success).toBe(true);
   });
   it("requires a full address", () => {
     expect(errorFor({ ...valid, address: "ঢাকা" }, "address")).toBe("পূর্ণ ঠিকানা লিখুন");

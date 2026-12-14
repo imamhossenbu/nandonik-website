@@ -15,14 +15,42 @@ function pickDistrict(name: string) {
   fireEvent.click(screen.getByRole("option", { name: new RegExp(name) }));
 }
 
+function pickUpazila(name: string) {
+  fireEvent.click(screen.getByLabelText("উপজেলা / থানা"));
+  fireEvent.click(screen.getByRole("option", { name: new RegExp(name) }));
+}
+
 function fill() {
   fireEvent.change(screen.getByLabelText("আপনার নাম"), { target: { value: "রহিম উদ্দিন" } });
   fireEvent.change(screen.getByLabelText("মোবাইল নম্বর"), { target: { value: "01712345678" } });
   pickDistrict("^ঢাকা");
+  pickUpazila("^ধানমন্ডি");
   fireEvent.change(screen.getByLabelText("পূর্ণ ঠিকানা"), { target: { value: "বাড়ি ১২, রোড ৫, ধানমন্ডি" } });
 }
 
 describe("CheckoutForm", () => {
+  it("offers the upazilas of the chosen district and resets them when the district changes", async () => {
+    useCartStore.getState().addItem(line, 1);
+    render(<CheckoutForm />);
+    const upazila = screen.getByLabelText("উপজেলা / থানা");
+    expect(upazila).toBeDisabled();
+    expect(upazila).toHaveTextContent("আগে জেলা বাছাই করুন");
+
+    pickDistrict("^খুলনা");
+    expect(upazila).toBeEnabled();
+    fireEvent.click(upazila);
+    expect(screen.getByRole("option", { name: /দাকোপ/ })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /ধানমন্ডি/ })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText(/উপজেলা খুঁজুন/), { target: { value: "daco" } });
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
+    fireEvent.click(screen.getByRole("option", { name: /দাকোপ/ }));
+    expect(upazila).toHaveTextContent("দাকোপ");
+
+    pickDistrict("^ঢাকা");
+    await waitFor(() => expect(upazila).toHaveTextContent("উপজেলা / থানা বাছাই করুন"));
+  });
+
+
   beforeEach(() => {
     useCartStore.setState({ items: [] });
     push.mockReset();

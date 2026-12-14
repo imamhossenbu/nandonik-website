@@ -54,6 +54,8 @@ export interface OrderInput {
   customerName: string;
   phone: string;
   district: string;
+  /** Optional only so orders saved before upazilas existed still load. */
+  upazila?: string;
   address: string;
   note?: string;
   items: CartItem[];

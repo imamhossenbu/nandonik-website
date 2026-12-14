@@ -1,9 +1,11 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { HeroSlider, HeroStatic } from "@/components/home/HeroSlider";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { HeroSlider, HeroStatic, slideAt } from "@/components/home/HeroSlider";
 import { HERO_SLIDES, startingPrice } from "@/data/hero-slides";
 
-afterEach(() => vi.useRealTimers());
+beforeAll(() => {
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+});
 
 describe("hero slides data", () => {
   it("covers every category with its own palette and real product photos", () => {
@@ -41,13 +43,21 @@ describe("HeroSlider", () => {
     expect(await screen.findByRole("heading", { level: 2, name: HERO_SLIDES[0].title })).toBeInTheDocument();
   });
 
-  it("advances on its own", async () => {
-    vi.useFakeTimers();
-    render(<HeroSlider slides={HERO_SLIDES} />);
-    await act(async () => {
-      vi.advanceTimersByTime(7000);
-    });
-    expect(screen.getByRole("button", { name: "স্লাইড 2" })).toHaveAttribute("aria-current", "true");
+  it("maps scroll progress through the pinned section to a slide", () => {
+    expect(slideAt(0, 4)).toBe(0);
+    expect(slideAt(0.24, 4)).toBe(0);
+    expect(slideAt(0.26, 4)).toBe(1);
+    expect(slideAt(0.6, 4)).toBe(2);
+    expect(slideAt(0.99, 4)).toBe(3);
+    expect(slideAt(1, 4)).toBe(3);
+    expect(slideAt(-0.2, 4)).toBe(0);
+  });
+
+  it("pins the hero for as many screens as there are slides", () => {
+    const { container } = render(<HeroSlider slides={HERO_SLIDES} />);
+    const track = container.querySelector("[data-hero-track]") as HTMLElement;
+    expect(track.style.height).toBe(`${HERO_SLIDES.length * 100}svh`);
+    expect(track.querySelector(".sticky")).not.toBeNull();
   });
 
   it("counts slides and previews the next one", () => {

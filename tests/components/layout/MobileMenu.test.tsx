@@ -1,9 +1,12 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/category/honey" }));
 
 import { MobileMenu } from "@/components/layout/MobileMenu";
+import { useUiStore } from "@/store/ui";
+
+beforeEach(() => useUiStore.setState({ menuOpen: false }));
 
 describe("MobileMenu", () => {
   it("opens a drawer with every page a shopper needs", () => {

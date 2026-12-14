@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Hind_Siliguri, Poppins } from "next/font/google";
+import { Inter, Noto_Sans_Bengali } from "next/font/google";
 import "react-loading-skeleton/dist/skeleton.css";
 import { Suspense } from "react";
 import { CartDrawer } from "@/components/layout/CartDrawer";
@@ -10,16 +10,15 @@ import { Providers } from "@/components/layout/Providers";
 import { TopStrip } from "@/components/layout/TopStrip";
 import "./globals.css";
 
-const hindSiliguri = Hind_Siliguri({
-  variable: "--font-hind-siliguri",
-  subsets: ["bengali", "latin"],
+const notoBengali = Noto_Sans_Bengali({
+  variable: "--font-noto-bengali",
+  subsets: ["bengali"],
   weight: ["400", "500", "600", "700"],
 });
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -29,12 +28,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="bn" className={`${hindSiliguri.variable} ${poppins.variable} h-full antialiased`}>
+    <html lang="bn" className={`${notoBengali.variable} ${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-white">
         <Providers>
           <TopStrip />
           <Header />
-          <main className="flex flex-1 flex-col pb-20 md:pb-0">{children}</main>
+          <main className="flex flex-1 flex-col pb-20 lg:pb-0">{children}</main>
           <Footer />
           <Suspense fallback={<MobileBottomNavFallback />}>
             <MobileBottomNav />

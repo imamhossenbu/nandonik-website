@@ -63,7 +63,7 @@ function SpendingChart({ data }: { data: { key: string; label: string; total: nu
               initial={reduce ? false : { height: 0 }}
               animate={{ height: `${Math.max((d.total / max) * 100, d.total ? 6 : 2)}%` }}
               transition={{ delay: 0.15 + i * 0.06, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className={cn("w-full max-w-10 rounded-t-lg", i === data.length - 1 ? "bg-[linear-gradient(180deg,#c9a54c,#e8cf8a)]" : d.total ? "bg-navy/80 group-hover:bg-navy" : "bg-navy/10")}
+              className={cn("w-full max-w-10 rounded-t-lg", i === data.length - 1 ? "bg-cta" : d.total ? "bg-navy/80 group-hover:bg-navy" : "bg-navy/10")}
             />
           </div>
         ))}
@@ -109,14 +109,12 @@ export function Overview() {
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-3xl bg-[linear-gradient(110deg,#fcf8ec_0%,#fcf8ec_45%,#daecf6_100%)] p-6 ring-1 ring-gold/20 sm:p-8"
+        className="relative overflow-hidden rounded-3xl bg-surface p-6 ring-1 ring-gold/20 sm:p-8"
       >
-        <div aria-hidden className="pointer-events-none absolute -top-16 -right-12 h-48 w-48 rounded-full border border-gold/40" />
-        <div aria-hidden className="pointer-events-none absolute -right-2 -bottom-24 h-48 w-48 rounded-full border border-gold/25" />
         <p className="relative flex items-center gap-1.5 text-sm text-gray-500">
           <CalendarDays className="h-4 w-4" /> {formatDate(new Date().toISOString())}
         </p>
-        <h1 className="text-navy relative mt-1 text-2xl font-bold sm:text-3xl">স্বাগতম{profile ? `, ${profile.name}` : ""}! 👋</h1>
+        <h1 className="text-navy relative mt-1 text-2xl font-bold sm:text-3xl">স্বাগতম{profile ? `, ${profile.name}` : ""}!</h1>
         <p className="relative mt-1 max-w-lg text-gray-600">আপনার অর্ডার, খরচ আর পছন্দের পণ্য — সব এক নজরে।</p>
         <div className="relative mt-5 flex flex-wrap gap-2.5">
           <ButtonLink href="/shop" variant="cta" size="sm" className="h-10 px-4"><ShoppingBag className="h-4 w-4" /> শপিং করুন</ButtonLink>
@@ -215,7 +213,7 @@ export function Overview() {
                             initial={{ width: 0 }}
                             animate={{ width: `${(c.qty / catMax) * 100}%` }}
                             transition={{ delay: 0.4 + i * 0.08, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                            className="h-full rounded-full bg-[linear-gradient(90deg,#1e3a5f,#c9a54c)]"
+                            className="h-full rounded-full bg-navy"
                           />
                         </div>
                       </li>

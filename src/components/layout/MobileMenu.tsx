@@ -5,12 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, Heart, Home, Info, LayoutGrid, Menu, Package, PackageSearch, Phone, RotateCcw, UserRound, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { STORE } from "@/config/store";
 import { CATEGORIES } from "@/data/categories";
 import { useDialogFocus } from "@/lib/hooks/useDialogFocus";
 import { cn } from "@/lib/utils/cn";
+import { useUiStore } from "@/store/ui";
 
 const MAIN = [
   { href: "/", label: "হোম", icon: Home },
@@ -122,20 +123,22 @@ function Panel({ onClose }: { onClose: () => void }) {
 
 /** Hamburger + slide-in menu for phones and tablets (the header link row only shows from lg up). */
 export function MobileMenu() {
-  const [open, setOpen] = useState(false);
+  const open = useUiStore((s) => s.menuOpen);
+  const openMenu = useUiStore((s) => s.openMenu);
+  const closeMenu = useUiStore((s) => s.closeMenu);
   return (
     <>
       <button
         type="button"
         aria-label="মেনু খুলুন"
         aria-expanded={open}
-        onClick={() => setOpen(true)}
+        onClick={openMenu}
         className="text-navy -ml-2 grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-navy/5 lg:hidden"
       >
         <Menu className="h-6 w-6" />
       </button>
       {/* Portalled to <body>: the header's backdrop blur would otherwise trap a fixed drawer inside it. */}
-      {typeof document !== "undefined" && createPortal(<AnimatePresence>{open && <Panel onClose={() => setOpen(false)} />}</AnimatePresence>, document.body)}
+      {typeof document !== "undefined" && createPortal(<AnimatePresence>{open && <Panel onClose={closeMenu} />}</AnimatePresence>, document.body)}
     </>
   );
 }

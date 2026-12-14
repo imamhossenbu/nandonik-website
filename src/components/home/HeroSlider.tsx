@@ -41,16 +41,6 @@ function Banner({ slide, active, priority }: { slide: HeroSlide; active: boolean
           className="object-cover"
         />
       </motion.div>
-      {/* Soft light sweep across the banner when it becomes active. */}
-      {active && !reduce && (
-        <motion.span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-          initial={{ x: "0%" }}
-          animate={{ x: "450%" }}
-          transition={{ duration: 1.6, delay: 0.5, ease: "easeInOut" }}
-        />
-      )}
     </Link>
   );
 }

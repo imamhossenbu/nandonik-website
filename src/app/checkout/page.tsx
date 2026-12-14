@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "চেকআউট — নান্�
 
 export default function CheckoutPage() {
   return (
-    <div className="bg-[linear-gradient(180deg,#fbf6ec_0,#ffffff_320px)]">
+    <div className="bg-white">
       <Container className="py-8 sm:py-10">
         <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>

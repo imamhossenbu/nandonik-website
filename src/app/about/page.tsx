@@ -109,10 +109,6 @@ export default function AboutPage() {
           </section>
 
           <section className="bg-navy relative overflow-hidden rounded-3xl px-6 py-10 sm:px-12">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full border border-gold/30"
-            />
             <dl className="relative grid grid-cols-2 gap-8 text-center lg:grid-cols-4">
               {STATS.map((s) => (
                 <div key={s.label}>

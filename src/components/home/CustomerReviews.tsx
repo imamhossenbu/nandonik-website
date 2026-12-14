@@ -156,14 +156,6 @@ export function CustomerReviews({ reviews }: { reviews: Review[] }) {
 
   return (
     <section className="bg-navy relative overflow-hidden rounded-[2rem] px-5 py-10 text-white sm:px-10 sm:py-14 lg:py-0">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-32 -left-24 h-80 w-80 rounded-full border border-gold/25"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-40 left-1/3 h-96 w-96 rounded-full bg-gold/10 blur-3xl"
-      />
 
       <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
         {/* Spotlight */}

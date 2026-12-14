@@ -5,10 +5,10 @@ type Variant = "cta" | "navy" | "outline" | "ghost";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  cta: "bg-cta-gradient text-navy-dark shadow-[0_4px_10px_-6px_rgba(245,158,11,0.45)] hover:brightness-105 ring-1 ring-amber-300/60",
-  navy: "bg-navy text-white hover:bg-navy-dark shadow-sm",
-  outline: "border border-navy/20 bg-white text-navy hover:border-navy/40 hover:bg-sky/40",
-  ghost: "text-navy hover:bg-sky/50",
+  cta: "bg-cta text-white hover:bg-cta-hover",
+  navy: "bg-ink text-white hover:bg-black",
+  outline: "border border-cta text-cta bg-transparent hover:bg-cta hover:text-white",
+  ghost: "text-cta hover:underline underline-offset-4",
 };
 
 const sizes: Record<Size, string> = {
@@ -26,7 +26,7 @@ interface CommonProps {
 
 export function buttonClasses({ variant = "navy", size = "md", className }: Omit<CommonProps, "children">) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2",
+    "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2",
     variants[variant],
     sizes[size],
     className,

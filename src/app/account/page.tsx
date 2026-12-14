@@ -16,13 +16,11 @@ const BENEFITS = [
 
 export default function AccountPage() {
   return (
-    <div className="bg-[linear-gradient(110deg,#faf6ea_0%,#faf6ea_40%,#d8e9f0_100%)]">
+    <div className="bg-surface">
       <Container className="py-10 sm:py-16">
         <h1 className="sr-only">আমার অ্যাকাউন্ট</h1>
         <div className="mx-auto grid max-w-5xl items-stretch gap-6 lg:grid-cols-[1fr_1.1fr]">
           <aside className="bg-navy relative hidden overflow-hidden rounded-3xl p-10 text-white lg:flex lg:flex-col">
-            <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full border border-gold/30" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-28 -left-16 h-72 w-72 rounded-full border border-gold/20" />
             <div className="relative flex items-center gap-3">
               <LogoMark className="text-gold h-12 w-auto" />
               <Wordmark className="h-9 w-auto text-white" />

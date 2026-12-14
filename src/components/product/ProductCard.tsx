@@ -20,8 +20,8 @@ const LOW_STOCK = 5;
  * a full-width bar that slides up on hover (or keyboard focus) on desktop.
  */
 const actionCls =
-  "absolute right-2.5 bottom-2.5 z-10 grid h-10 w-10 place-items-center rounded-full bg-white text-navy shadow-sm ring-1 ring-navy/10 transition-all duration-300 hover:bg-navy hover:text-white " +
-  "lg:inset-x-3 lg:right-3 lg:bottom-3 lg:flex lg:h-11 lg:w-auto lg:translate-y-3 lg:items-center lg:justify-center lg:gap-2 lg:rounded-xl lg:bg-navy lg:text-sm lg:font-semibold lg:text-white lg:opacity-0 lg:ring-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:focus-visible:translate-y-0 lg:focus-visible:opacity-100 lg:hover:bg-navy-dark";
+  "absolute right-2.5 bottom-2.5 z-10 grid h-10 w-10 place-items-center rounded-full bg-white text-ink transition-all duration-300 hover:bg-cta hover:text-white " +
+  "lg:inset-x-3 lg:right-3 lg:bottom-3 lg:flex lg:h-11 lg:w-auto lg:translate-y-3 lg:items-center lg:justify-center lg:gap-2 lg:rounded-full lg:bg-cta lg:text-sm lg:font-medium lg:text-white lg:opacity-0 lg:ring-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:focus-visible:translate-y-0 lg:focus-visible:opacity-100 lg:hover:bg-cta-hover";
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const addItem = useCartStore((s) => s.addItem);
@@ -53,9 +53,9 @@ export function ProductCard({ product, priority = false }: { product: Product; p
     <motion.article
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-navy/6 shadow-soft transition-shadow duration-300 hover:shadow-pop"
+      className="group relative flex flex-col overflow-hidden rounded-3xl bg-surface transition-shadow duration-300 hover:shadow-soft"
     >
-      <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-b from-sky/40 to-cream">
+      <div className="relative aspect-[4/5] overflow-hidden bg-surface">
         <Link href={href} tabIndex={-1} className="absolute inset-0">
           <Image
             src={photo}
@@ -83,9 +83,9 @@ export function ProductCard({ product, priority = false }: { product: Product; p
 
         <div className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1.5">
           {off > 0 && !soldOut && (
-            <span className="rounded-lg bg-rose-500 px-2 py-1 text-xs font-bold text-white shadow-sm">-{formatNumber(off)}%</span>
+            <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#bf4800]">-{formatNumber(off)}%</span>
           )}
-          {product.isNew && <span className="bg-navy rounded-lg px-2 py-1 text-[11px] font-semibold text-white">নতুন</span>}
+          {product.isNew && <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#bf4800]">নতুন</span>}
         </div>
         <WishlistButton productId={product.id} className="absolute top-3 right-3 z-10" />
 
@@ -109,7 +109,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       {/* Fixed rows so every card in a grid row lines up: meta · name (2 lines) · price · savings/stock. */}
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         <div className="flex h-5 items-center justify-between gap-2">
-          {category && <p className="text-gold truncate text-[11px] font-semibold tracking-wide">{category}</p>}
+          {category && <p className="text-muted truncate text-xs">{category}</p>}
           {product.variantType === "color" ? (
             <div aria-label={`রং: ${product.variants.map((v) => v.label).join(", ")}`} className="flex shrink-0 items-center -space-x-1">
               {product.variants.slice(0, 4).map((v) => (
@@ -117,19 +117,19 @@ export function ProductCard({ product, priority = false }: { product: Product; p
               ))}
             </div>
           ) : product.variantType === "size" ? (
-            <span className="shrink-0 rounded-full bg-navy/5 px-2 py-0.5 text-[11px] font-medium text-gray-600">{formatNumber(product.variants.length)}টি সাইজ</span>
+            <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-muted">{formatNumber(product.variants.length)}টি সাইজ</span>
           ) : null}
         </div>
 
         <Link
           href={href}
-          className="text-navy mt-1.5 line-clamp-2 h-[2.75rem] text-[15px] leading-[1.375rem] font-semibold transition-colors hover:text-gold"
+          className="text-ink mt-1.5 line-clamp-2 h-[2.75rem] text-[15px] leading-[1.375rem] font-semibold transition-colors hover:text-cta"
         >
           <span className="absolute inset-0 lg:hidden" aria-hidden />
           {product.name}
         </Link>
 
-        <div className="mt-3 flex items-baseline gap-2 border-t border-dashed border-navy/10 pt-3">
+        <div className="mt-3 flex items-baseline gap-2 pt-1">
           <span className="text-navy text-lg leading-none font-bold">
             {hasVariants && product.variants.length > 1 ? <span className="mr-1 text-[11px] font-medium text-gray-500">শুরু</span> : null}
             {formatPrice(price)}

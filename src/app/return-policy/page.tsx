@@ -153,7 +153,7 @@ export default function ReturnPolicyPage() {
                   key={title}
                   className="relative rounded-3xl bg-white p-6 ring-1 ring-navy/8"
                 >
-                  <span className="bg-cta-gradient text-navy-dark absolute -top-3 right-5 grid h-8 w-8 place-items-center rounded-full text-sm font-bold shadow">
+                  <span className="bg-cta-gradient text-white absolute -top-3 right-5 grid h-8 w-8 place-items-center rounded-full text-sm font-bold shadow">
                     {i + 1}
                   </span>
                   <Icon className="text-gold mb-3 h-7 w-7" />
@@ -226,7 +226,7 @@ export default function ReturnPolicyPage() {
             </div>
             <Link
               href="/contact"
-              className="bg-cta-gradient text-navy-dark inline-flex items-center justify-center rounded-full px-7 py-3 font-semibold shadow-lg"
+              className="bg-cta-gradient text-white inline-flex items-center justify-center rounded-full px-7 py-3 font-semibold shadow-lg"
             >
               রিটার্নের অনুরোধ করুন
             </Link>

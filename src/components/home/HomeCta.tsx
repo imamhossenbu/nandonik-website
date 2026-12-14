@@ -10,10 +10,7 @@ const PERKS = [
 /** Closing call-to-action band at the bottom of the home page. */
 export function HomeCta() {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(110deg,#fcf8ec_0%,#fcf8ec_45%,#daecf6_100%)] px-6 py-12 ring-1 ring-gold/20 sm:px-12 sm:py-16">
-      <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full border border-gold/40" />
-      <div aria-hidden className="pointer-events-none absolute -right-6 -bottom-32 h-72 w-72 rounded-full border border-gold/25" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-gold/10 blur-2xl" />
+    <section className="relative overflow-hidden rounded-3xl bg-surface px-6 py-12 ring-1 ring-gold/20 sm:px-12 sm:py-16">
       <div className="relative mx-auto max-w-3xl text-center">
         <span className="bg-navy text-gold-light font-latin inline-flex rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide ring-2 ring-gold/50">ORDER TODAY</span>
         <h2 className="text-navy mt-4 text-3xl leading-tight font-bold sm:text-5xl">পছন্দের পণ্যটি আজই অর্ডার করুন</h2>

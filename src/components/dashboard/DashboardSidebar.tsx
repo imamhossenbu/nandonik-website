@@ -13,7 +13,6 @@ export function ProfileCard() {
   const p = hydrated ? profile : null;
   return (
     <div className="bg-navy relative overflow-hidden rounded-2xl p-4 text-white lg:p-5">
-      <div aria-hidden className="pointer-events-none absolute -top-12 -right-10 h-32 w-32 rounded-full border border-gold/30" />
       <div className="relative flex items-center gap-3">
         <span className="bg-gold text-navy-dark grid h-12 w-12 shrink-0 place-items-center rounded-full text-lg font-bold">
           {p ? p.name.charAt(0) : <UserRound className="h-6 w-6" />}

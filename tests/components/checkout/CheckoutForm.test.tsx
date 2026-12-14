@@ -1,0 +1,64 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: push, prefetch: vi.fn() }) }));
+vi.mock("@/lib/utils/delay", () => ({ delay: () => new Promise((r) => setTimeout(r, 20)) }));
+
+import { CheckoutForm } from "@/components/checkout/CheckoutForm";
+import { useCartStore } from "@/store/cart";
+
+const line = { productId: "p1", variantId: "v1", slug: "p1", name: "মিশক আম্বার আতর", variantLabel: "6ml", image: "/products/attar-rose.jpg", price: 650, stock: 5 };
+
+function fill() {
+  fireEvent.change(screen.getByLabelText("আপনার নাম"), { target: { value: "রহিম উদ্দিন" } });
+  fireEvent.change(screen.getByLabelText("মোবাইল নম্বর"), { target: { value: "01712345678" } });
+  fireEvent.change(screen.getByLabelText("জেলা"), { target: { value: "ঢাকা" } });
+  fireEvent.change(screen.getByLabelText("পূর্ণ ঠিকানা"), { target: { value: "বাড়ি ১২, রোড ৫, ধানমন্ডি" } });
+}
+
+describe("CheckoutForm", () => {
+  beforeEach(() => {
+    useCartStore.setState({ items: [] });
+    push.mockReset();
+    sessionStorage.clear();
+  });
+
+  it("shows the empty state without a form when the cart is empty", () => {
+    render(<CheckoutForm />);
+    expect(screen.getByText("আপনার কার্ট খালি")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /শপিং করুন/ })).toHaveAttribute("href", "/shop");
+    expect(screen.queryByRole("button", { name: /অর্ডার কনফার্ম/ })).not.toBeInTheDocument();
+  });
+
+  it("updates delivery charge from the district", () => {
+    useCartStore.getState().addItem(line, 2);
+    render(<CheckoutForm />);
+    fireEvent.change(screen.getByLabelText("জেলা"), { target: { value: "ঢাকা" } });
+    expect(screen.getByTestId("delivery-charge")).toHaveTextContent("৳৬০");
+    expect(screen.getByTestId("order-total")).toHaveTextContent("৳১,৩৬০");
+    fireEvent.change(screen.getByLabelText("জেলা"), { target: { value: "খুলনা" } });
+    expect(screen.getByTestId("delivery-charge")).toHaveTextContent("৳১২০");
+  });
+
+  it("shows validation errors", async () => {
+    useCartStore.getState().addItem(line, 1);
+    render(<CheckoutForm />);
+    fireEvent.click(screen.getByRole("button", { name: /অর্ডার কনফার্ম/ }));
+    expect(await screen.findByText("সঠিক মোবাইল নম্বর দিন")).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("places the order once, clears the cart and goes to the success page", async () => {
+    useCartStore.getState().addItem(line, 1);
+    render(<CheckoutForm />);
+    fill();
+    const btn = screen.getByRole("button", { name: /অর্ডার কনফার্ম/ });
+    fireEvent.click(btn);
+    fireEvent.click(btn);
+    await waitFor(() => expect(screen.getByRole("button", { name: /অর্ডার হচ্ছে/ })).toBeDisabled());
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/order/success"));
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(useCartStore.getState().items).toEqual([]);
+  });
+});

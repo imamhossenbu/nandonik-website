@@ -85,7 +85,7 @@ function SlideContent({ slide, active, first }: { slide: HeroSlide; active: bool
           animate={active ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.94 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
-          <HeroVisual visuals={slide.visuals} priority={first} />
+          <HeroVisual scene={slide.scene} active={active} />
         </motion.div>
       </div>
     </div>

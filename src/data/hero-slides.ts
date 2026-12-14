@@ -1,7 +1,5 @@
-export interface HeroVisual {
-  src: string;
-  alt: string;
-}
+/** Which illustrated product scene the slide shows (drawn in code, see HeroVisual). */
+export type HeroScene = "essentials" | "attar" | "summer";
 
 export interface HeroSlide {
   id: string;
@@ -13,8 +11,7 @@ export interface HeroSlide {
   ctaLabel: string;
   ctaSub: string;
   ctaHref: string;
-  /** Three product images shown on the podiums: [left round podium, centre tall block, right low block]. */
-  visuals: [HeroVisual, HeroVisual, HeroVisual];
+  scene: HeroScene;
   bgFrom: string;
   bgTo: string;
 }
@@ -30,11 +27,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     ctaLabel: "SHOP NOW",
     ctaSub: "এখনই কিনুন",
     ctaHref: "/shop",
-    visuals: [
-      { src: "/products/attar-rose.jpg", alt: "আতর" },
-      { src: "/products/umbrella-auto-black.jpg", alt: "ছাতা" },
-      { src: "/products/fan-handheld-pink.jpg", alt: "মিনি ফ্যান" },
-    ],
+    scene: "essentials",
     bgFrom: "#bfe0f0",
     bgTo: "#f8eedf",
   },
@@ -48,11 +41,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     ctaLabel: "SHOP NOW",
     ctaSub: "আতর দেখুন",
     ctaHref: "/category/attar",
-    visuals: [
-      { src: "/products/attar-mishk-amber.jpg", alt: "মিশক আম্বার আতর" },
-      { src: "/products/attar-oud-arabia.jpg", alt: "ঊদ আল আরাবিয়া" },
-      { src: "/products/attar-sandal.jpg", alt: "চন্দন আতর" },
-    ],
+    scene: "attar",
     bgFrom: "#f3e3c3",
     bgTo: "#fdf8ef",
   },
@@ -66,11 +55,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     ctaLabel: "SHOP NOW",
     ctaSub: "এখনই কিনুন",
     ctaHref: "/category/mini-fan",
-    visuals: [
-      { src: "/products/fan-box-duo.jpg", alt: "বক্স ফ্যান" },
-      { src: "/products/umbrella-auto-teal.jpg", alt: "অটো ছাতা" },
-      { src: "/products/fan-desk-metal.jpg", alt: "ডেস্ক ফ্যান" },
-    ],
+    scene: "summer",
     bgFrom: "#c9ece2",
     bgTo: "#eef6fb",
   },

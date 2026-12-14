@@ -1,0 +1,53 @@
+import Link from "next/link";
+import { Mail, MapPin, Phone, ShieldCheck, Truck } from "lucide-react";
+import { STORE } from "@/config/store";
+import { CATEGORIES } from "@/data/categories";
+import { Logo } from "./Logo";
+
+export function Footer() {
+  return (
+    <footer className="bg-navy mt-16 text-white/80">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
+        <div className="space-y-3 md:col-span-1">
+          <Logo light />
+          <p className="text-sm leading-relaxed">{STORE.tagline}। প্রিমিয়াম কোয়ালিটি ও সাশ্রয়ী মূল্যে।</p>
+          <div className="flex gap-3 pt-2 text-xs">
+            <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><Truck className="text-gold h-3.5 w-3.5" />ক্যাশ অন ডেলিভারি</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><ShieldCheck className="text-gold h-3.5 w-3.5" />১০০% কোয়ালিটি</span>
+          </div>
+        </div>
+        <div>
+          <h3 className="mb-3 font-semibold text-white">ক্যাটাগরি</h3>
+          <ul className="space-y-2 text-sm">
+            {CATEGORIES.map((c) => (
+              <li key={c.id}><Link className="hover:text-gold" href={`/category/${c.slug}`}>{c.name}</Link></li>
+            ))}
+            <li><Link className="hover:text-gold" href="/shop">সব পণ্য</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h3 className="mb-3 font-semibold text-white">তথ্য</h3>
+          <ul className="space-y-2 text-sm">
+            <li><Link className="hover:text-gold" href="/about">আমাদের সম্পর্কে</Link></li>
+            <li><Link className="hover:text-gold" href="/return-policy">রিটার্ন পলিসি</Link></li>
+            <li><Link className="hover:text-gold" href="/contact">যোগাযোগ</Link></li>
+            <li><Link className="hover:text-gold" href="/account">আমার অ্যাকাউন্ট</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h3 className="mb-3 font-semibold text-white">যোগাযোগ</h3>
+          <ul className="space-y-2.5 text-sm">
+            <li className="flex items-center gap-2"><Phone className="text-gold h-4 w-4" />{STORE.phone}</li>
+            <li className="flex items-center gap-2"><Mail className="text-gold h-4 w-4" />{STORE.email}</li>
+            <li className="flex items-center gap-2"><MapPin className="text-gold h-4 w-4" />{STORE.address}</li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-white/10">
+        <p className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-white/60 sm:px-6">
+          © ২০২৬ {STORE.name}। সর্বস্বত্ব সংরক্ষিত।
+        </p>
+      </div>
+    </footer>
+  );
+}

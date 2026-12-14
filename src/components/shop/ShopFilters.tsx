@@ -186,7 +186,7 @@ export function ShopFilters({ basePath, categories, facets, current, lockCategor
       </Section>
 
       {facets.sizes.length > 0 && (
-        <Section title="সাইজ">
+        <Section title={facets.sizeCategories.length ? `সাইজ · ${facets.sizeCategories.join(", ")}` : "সাইজ"}>
           <div className="flex flex-wrap gap-2">
             {facets.sizes.map((s) => {
               const on = options.includes(s.label);
@@ -208,7 +208,7 @@ export function ShopFilters({ basePath, categories, facets, current, lockCategor
       )}
 
       {facets.colors.length > 0 && (
-        <Section title="রং">
+        <Section title={facets.colorCategories.length ? `রং · ${facets.colorCategories.join(", ")}` : "রং"}>
           <div className="flex flex-wrap gap-2">
             {facets.colors.map((c) => {
               const on = options.includes(c.label);

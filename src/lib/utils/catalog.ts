@@ -86,7 +86,10 @@ export interface Facets {
   inStock: number;
   onSale: number;
   sizes: { label: string; count: number }[];
+  /** Names of the categories whose products have sizes (shown in the filter title). */
+  sizeCategories: string[];
   colors: { label: string; colorHex?: string; count: number }[];
+  colorCategories: string[];
 }
 
 /** Counts for the filter panel, computed over the products in scope (category/search). */
@@ -108,6 +111,8 @@ export function getFacets(products: Product[], categories: Category[]): Facets {
     }
   }
   const sizeValue = (l: string) => parseFloat(l) || 0;
+  const categoriesWith = (type: "size" | "color") =>
+    categories.filter((c) => products.some((p) => p.categoryId === c.id && p.variantType === type && p.variants.length > 0)).map((c) => c.name);
   return {
     categories: categories
       .map((c) => ({ slug: c.slug, name: c.name, count: products.filter((p) => p.categoryId === c.id).length }))
@@ -116,7 +121,9 @@ export function getFacets(products: Product[], categories: Category[]): Facets {
     inStock: products.filter((p) => getTotalStock(p) > 0).length,
     onSale: products.filter((p) => getMaxDiscount(p) > 0).length,
     sizes: [...sizes].map(([label, count]) => ({ label, count })).sort((a, b) => sizeValue(a.label) - sizeValue(b.label)),
+    sizeCategories: categoriesWith("size"),
     colors: [...colors.values()],
+    colorCategories: categoriesWith("color"),
   };
 }
 

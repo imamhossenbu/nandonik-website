@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/utils/delay", () => ({ delay: () => Promise.resolve() }));
 
 import { getCategories } from "@/lib/api/categories";
-import { getFeaturedProducts, getProductBySlug, getProducts, getRelatedProducts } from "@/lib/api/products";
+import { getFeaturedProducts, getProductBySlug, getProductFacets, getProducts, getRelatedProducts } from "@/lib/api/products";
 import { HERO_SLIDES } from "@/data/hero-slides";
 
 const publicFile = (p: string) => fs.existsSync(path.join(process.cwd(), "public", p));
@@ -67,5 +67,12 @@ describe("product api", () => {
         expect(publicFile(v.image!), v.image).toBe(true);
       }
     }
+  });
+
+  it("facets for a chosen category drop other categories' options but keep all category counts", async () => {
+    const f = await getProductFacets({ category: "umbrella" });
+    expect(f.sizes).toEqual([]);
+    expect(f.colors.length).toBeGreaterThan(0);
+    expect(f.categories.map((c) => c.slug)).toEqual(["attar", "umbrella", "mini-fan"]);
   });
 });

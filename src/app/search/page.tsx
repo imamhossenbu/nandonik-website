@@ -21,7 +21,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
       </Container>
     );
   }
-  const [products, categories, facets] = await Promise.all([getProducts(current), getCategories(), getProductFacets({ q: current.q })]);
+  const [products, categories, facets] = await Promise.all([getProducts(current), getCategories(), getProductFacets({ q: current.q, category: current.category })]);
   return (
     <ShopView
       title={`“${current.q}” এর ফলাফল`}

@@ -6,7 +6,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: 
 import { MobileFilterSheet } from "@/components/shop/MobileFilterSheet";
 import { CATEGORIES } from "@/data/categories";
 
-const facets = { categories: [], price: null, inStock: 0, onSale: 0, sizes: [], colors: [] };
+const facets = { categories: [], price: null, inStock: 0, onSale: 0, sizes: [], sizeCategories: [], colors: [], colorCategories: [] };
 
 describe("MobileFilterSheet", () => {
   it("focuses inside, locks scroll, closes on Escape and returns focus to the trigger", async () => {

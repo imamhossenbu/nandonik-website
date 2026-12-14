@@ -125,6 +125,8 @@ describe("extra filters", () => {
     expect(f.inStock).toBe(4);
     expect(f.onSale).toBe(2);
     expect(f.sizes.map((o) => o.label)).toEqual(["3ml", "6ml"]);
+    expect(f.sizeCategories).toEqual(["আতর"]);
+    expect(f.colorCategories).toEqual(["ছাতা"]);
     expect(f.colors).toEqual([
       { label: "মিন্ট", colorHex: "#9fd8c8", count: 1 },
       { label: "সাদা", colorHex: "#ffffff", count: 1 },

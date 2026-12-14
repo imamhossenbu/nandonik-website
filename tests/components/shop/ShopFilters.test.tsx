@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const push = vi.fn();
@@ -19,7 +19,9 @@ const facets: Facets = {
   inStock: 12,
   onSale: 7,
   sizes: [{ label: "3ml", count: 3 }, { label: "6ml", count: 6 }],
+  sizeCategories: ["আতর"],
   colors: [{ label: "মিন্ট", colorHex: "#9fd8c8", count: 2 }],
+  colorCategories: ["ছাতা", "মিনি ফ্যান"],
 };
 
 const base = { basePath: "/shop", categories: CATEGORIES, facets };
@@ -27,10 +29,37 @@ const base = { basePath: "/shop", categories: CATEGORIES, facets };
 describe("shop filters", () => {
   beforeEach(() => push.mockReset());
 
-  it("sort keeps the existing category in the URL and offers discount sort", () => {
+  it("sort is a styled dropdown that keeps the category and offers discount sort", async () => {
     render(<SortSelect basePath="/shop" current={{ category: "attar" }} />);
-    fireEvent.change(screen.getByLabelText("সাজান"), { target: { value: "discount" } });
+    const trigger = screen.getByRole("button", { name: /সাজান/ });
+    expect(trigger).toHaveTextContent("নতুন আগে");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    fireEvent.click(trigger);
+    expect(screen.getByRole("option", { name: "নতুন আগে" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(screen.getByRole("option", { name: "বেশি ছাড় আগে" }));
     expect(push).toHaveBeenCalledWith("/shop?category=attar&sort=discount", { scroll: false });
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+  });
+
+  it("sort dropdown works with the keyboard", async () => {
+    render(<SortSelect basePath="/shop" current={{}} />);
+    const trigger = screen.getByRole("button", { name: /সাজান/ });
+    fireEvent.keyDown(trigger, { key: "ArrowDown" });
+    const list = screen.getByRole("listbox");
+    fireEvent.keyDown(list, { key: "ArrowDown" });
+    fireEvent.keyDown(list, { key: "Enter" });
+    expect(push).toHaveBeenCalledWith("/shop?sort=price_asc", { scroll: false });
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    fireEvent.click(trigger);
+    fireEvent.keyDown(screen.getByRole("listbox"), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("names which category the size and colour filters belong to", () => {
+    render(<ShopFilters {...base} current={{}} />);
+    expect(screen.getByText("সাইজ · আতর")).toBeInTheDocument();
+    expect(screen.getByText("রং · ছাতা, মিনি ফ্যান")).toBeInTheDocument();
   });
 
   it("choosing a category sets it, keeps sort, and shows counts", () => {

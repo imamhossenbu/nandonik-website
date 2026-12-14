@@ -29,9 +29,13 @@ export async function getRelatedProducts(product: Product, limit = 4): Promise<P
   return PRODUCTS.filter((p) => p.categoryId === product.categoryId && p.id !== product.id).slice(0, limit);
 }
 
-/** Filter-panel counts for the products in scope (category and search only, other filters ignored). */
+/**
+ * Filter-panel data. Category counts cover the search scope only (so every category stays visible);
+ * price, stock and option facets also respect the chosen category.
+ */
 export async function getProductFacets(scope: Pick<ProductQuery, "category" | "q"> = {}): Promise<Facets> {
   await delay(400);
-  const inScope = filterAndSortProducts(PRODUCTS, CATEGORIES, { category: scope.category, q: scope.q });
-  return getFacets(inScope, CATEGORIES);
+  const bySearch = filterAndSortProducts(PRODUCTS, CATEGORIES, { q: scope.q });
+  const inScope = scope.category ? filterAndSortProducts(bySearch, CATEGORIES, { category: scope.category }) : bySearch;
+  return { ...getFacets(inScope, CATEGORIES), categories: getFacets(bySearch, CATEGORIES).categories };
 }

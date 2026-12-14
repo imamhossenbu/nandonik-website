@@ -61,4 +61,15 @@ describe("CheckoutForm", () => {
     expect(push).toHaveBeenCalledTimes(1);
     expect(useCartStore.getState().items).toEqual([]);
   });
+
+  it("does not flash the empty cart while navigating to the success page", async () => {
+    useCartStore.getState().addItem(line, 1);
+    render(<CheckoutForm />);
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: /অর্ডার কনফার্ম/ }));
+    await waitFor(() => expect(useCartStore.getState().items).toEqual([]));
+    expect(screen.queryByText("আপনার কার্ট খালি")).not.toBeInTheDocument();
+    expect(screen.getByText("মিশক আম্বার আতর")).toBeInTheDocument();
+    expect(screen.getByTestId("order-total")).toHaveTextContent("৳৭১০");
+  });
 });

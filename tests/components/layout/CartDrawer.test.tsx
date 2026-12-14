@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { useCartStore } from "@/store/cart";
@@ -31,5 +31,17 @@ describe("CartDrawer", () => {
     useUiStore.setState({ cartOpen: false });
     render(<CartDrawer />);
     expect(screen.queryByText("আপনার কার্ট খালি")).not.toBeInTheDocument();
+  });
+
+  it("moves focus into the dialog and keeps Tab inside it", () => {
+    useCartStore.getState().addItem(item, 1);
+    render(<CartDrawer />);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    const focusables = dialog.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+    const last = focusables[focusables.length - 1];
+    last.focus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(focusables[0]);
   });
 });

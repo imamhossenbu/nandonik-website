@@ -4,11 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ShoppingBag, Trash2, X } from "lucide-react";
-import { useEffect } from "react";
+import { useRef } from "react";
 import toast from "react-hot-toast";
 import { buttonClasses } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
+import { useDialogFocus } from "@/lib/hooks/useDialogFocus";
 import { formatPrice } from "@/lib/utils/format";
 import { cartSubtotal, useCartStore } from "@/store/cart";
 import { useUiStore } from "@/store/ui";
@@ -20,17 +21,8 @@ export function CartDrawer() {
   const updateQty = useCartStore((s) => s.updateQty);
   const removeItem = useCartStore((s) => s.removeItem);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [open, close]);
+  const panel = useRef<HTMLElement>(null);
+  useDialogFocus(open, panel, close);
 
   return (
     <AnimatePresence>
@@ -44,6 +36,8 @@ export function CartDrawer() {
             onClick={close}
           />
           <motion.aside
+            ref={panel}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="শপিং কার্ট"

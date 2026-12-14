@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, ShoppingBag } from "lucide-react";
@@ -31,7 +31,11 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
 
 export function CheckoutForm() {
   const router = useRouter();
-  const items = useCartStore((s) => s.items);
+  const cartItems = useCartStore((s) => s.items);
+  // Snapshot of the ordered lines: the cart is cleared before navigation finishes,
+  // and the summary must keep showing what was ordered until the success page loads.
+  const [placed, setPlaced] = useState<typeof cartItems | null>(null);
+  const items = placed ?? cartItems;
   const clear = useCartStore((s) => s.clear);
   const submitting = useRef(false);
 
@@ -42,7 +46,7 @@ export function CheckoutForm() {
   const district = useWatch({ control, name: "district" });
   const errors = formState.errors;
 
-  if (items.length === 0 && !formState.isSubmitSuccessful) {
+  if (items.length === 0) {
     return <EmptyState icon={ShoppingBag} title="আপনার কার্ট খালি" description="চেকআউট করতে আগে কার্টে পণ্য যোগ করুন।" actionHref="/shop" actionLabel="শপিং করুন" />;
   }
 
@@ -51,6 +55,7 @@ export function CheckoutForm() {
     submitting.current = true;
     try {
       await createOrder({ ...values, note: values.note || undefined, items });
+      setPlaced(items);
       clear();
       router.push("/order/success");
     } catch {
@@ -60,7 +65,7 @@ export function CheckoutForm() {
   };
 
   const deliveryCharge = district ? getDeliveryCharge(district) : null;
-  const busy = formState.isSubmitting || formState.isSubmitSuccessful;
+  const busy = formState.isSubmitting || placed !== null;
 
   return (
     <form noValidate onSubmit={(e) => handleSubmit(onSubmit)(e)} className="grid gap-8 lg:grid-cols-[1fr_400px]">

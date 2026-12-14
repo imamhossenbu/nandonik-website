@@ -1,10 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { motion, useReducedMotion, type Transition } from "framer-motion";
 import type { HeroScene } from "@/data/hero-slides";
-import { AttarBottle, AttarBox } from "./illustrations/AttarBottle";
-import { MiniFan } from "./illustrations/MiniFan";
-import { Umbrella } from "./illustrations/Umbrella";
 
 /* ---------- small animated decorations ---------- */
 
@@ -117,65 +115,94 @@ function Block({ className, tall }: { className: string; tall?: boolean }) {
   );
 }
 
-/* ---------- scenes ---------- */
+/* ---------- real product cut-outs ---------- */
 
-type Slot = { node: React.ReactNode; className: string; float: number; delay: number; sway?: boolean };
+/** Transparent cut-outs of real product photos (Unsplash License), made with scripts/cutout.mjs. */
+export const HERO_PRODUCTS = {
+  attar: { src: "/hero/attar.webp", alt: "আতর", w: 468, h: 1155 },
+  umbrellaBlue: { src: "/hero/umbrella-blue.webp", alt: "ছাতা", w: 700, h: 683 },
+  umbrellaRed: { src: "/hero/umbrella-red.webp", alt: "অটো ছাতা", w: 700, h: 677 },
+  fanMint: { src: "/hero/fan-mint.webp", alt: "রিচার্জেবল মিনি ফ্যান", w: 700, h: 695 },
+  fanOrange: { src: "/hero/fan-orange.webp", alt: "পোর্টেবল মিনি ফ্যান", w: 700, h: 702 },
+} as const;
 
-function useScene(scene: HeroScene, still: boolean): { slots: Slot[]; extras: React.ReactNode } {
-  switch (scene) {
-    case "attar":
-      return {
-        slots: [
-          { node: <AttarBottle className="h-full w-full" liquid={["#f6c25b", "#b5651d"]} label="মিশক আম্বার আতর" />, className: "bottom-[19%] left-[16%] h-[34%] w-[16%]", float: 6, delay: 0.05 },
-          { node: <AttarBottle className="h-full w-full" liquid={["#c2434f", "#6e1426"]} label="ঊদ আতর" />, className: "bottom-[27%] left-[42%] h-[48%] w-[22%]", float: 8, delay: 0.15 },
-          { node: <AttarBottle className="h-full w-full" liquid={["#c9d36a", "#6b7a1f"]} label="চন্দন আতর" />, className: "bottom-[17%] right-[11%] h-[30%] w-[14%]", float: 5, delay: 0.25 },
-        ],
-        extras: (
-          <>
-            <div className="absolute bottom-[54%] left-[47%] h-[30%] w-[12%]"><Mist still={still} /></div>
-            <div className="absolute bottom-[19%] left-[29%] h-[13%] w-[11%]"><AttarBox className="h-full w-full" /></div>
-          </>
-        ),
-      };
-    case "summer":
-      return {
-        slots: [
-          { node: <MiniFan className="h-full w-full" body={["#ffe0e8", "#f4a6b8"]} label="পোর্টেবল ফ্যান" spinning={!still} />, className: "bottom-[19%] left-[18%] h-[40%] w-[16%]", float: 6, delay: 0.05 },
-          { node: <Umbrella className="h-full w-full" canopy={["#2f9c96", "#1d6b70"]} lining="#f2c768" label="অটো ছাতা" />, className: "bottom-[26%] left-[30%] h-[60%] w-[46%]", float: 8, delay: 0.15, sway: true },
-          { node: <MiniFan className="h-full w-full" label="রিচার্জেবল মিনি ফ্যান" spinning={!still} />, className: "bottom-[14%] right-[6%] h-[54%] w-[22%]", float: 5, delay: 0.25 },
-        ],
-        extras: (
-          <>
-            <Wind className="top-[30%] right-[0%] w-[14%]" still={still} />
-            <Wind className="top-[44%] left-[2%] w-[12%] -scale-x-100" still={still} />
-            <Drops className="bottom-[22%] left-[46%] h-[8%] w-[24%]" still={still} />
-          </>
-        ),
-      };
-    default:
-      return {
-        slots: [
-          { node: <AttarBottle className="h-full w-full" />, className: "bottom-[19%] left-[19%] h-[40%] w-[17%]", float: 6, delay: 0.05 },
-          { node: <Umbrella className="h-full w-full" />, className: "bottom-[26%] left-[32%] h-[62%] w-[46%]", float: 9, delay: 0.15, sway: true },
-          { node: <MiniFan className="h-full w-full" spinning={!still} />, className: "bottom-[14%] right-[6%] h-[54%] w-[22%]", float: 5, delay: 0.25 },
-        ],
-        extras: (
-          <>
-            <div className="absolute bottom-[56%] left-[23%] h-[30%] w-[10%]"><Mist still={still} /></div>
-            <div className="absolute bottom-[19%] left-[10%] h-[13%] w-[11%]"><AttarBox className="h-full w-full" /></div>
-            <Wind className="top-[30%] right-[0%] w-[14%]" still={still} />
-            <Drops className="bottom-[22%] left-[46%] h-[8%] w-[24%]" still={still} />
-          </>
-        ),
-      };
-  }
+type ProductKey = keyof typeof HERO_PRODUCTS;
+
+/** A product photo with a soft shadow and a light sheen that sweeps across it. */
+function ProductPhoto({ product, still, sizes }: { product: ProductKey; still: boolean; sizes: string }) {
+  const p = HERO_PRODUCTS[product];
+  const mask = { maskImage: `url(${p.src})`, WebkitMaskImage: `url(${p.src})`, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" } as const;
+  return (
+    <div className="relative">
+      <Image
+        src={p.src}
+        alt={p.alt}
+        width={p.w}
+        height={p.h}
+        sizes={sizes}
+        priority
+        className="h-auto w-full drop-shadow-[0_18px_22px_rgba(30,58,95,0.35)]"
+      />
+      {!still && (
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            ...mask,
+            backgroundImage: "linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.65) 50%, transparent 62%)",
+            backgroundSize: "260% 100%",
+          }}
+          animate={{ backgroundPosition: ["130% 0%", "-30% 0%"] }}
+          transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 3.2, ease: "easeInOut" }}
+        />
+      )}
+    </div>
+  );
 }
 
-/** Banner-style product scene: glowing arc, podiums and code-drawn products, all animated. */
+/* ---------- scenes ---------- */
+
+type Slot = { product: ProductKey; className: string; sizes: string; float: number; delay: number; tilt?: number; sway?: boolean };
+
+const SCENES: Record<HeroScene, Slot[]> = {
+  essentials: [
+    { product: "umbrellaBlue", className: "bottom-[30%] left-[31%] w-[46%]", sizes: "300px", float: 9, delay: 0.15, tilt: -14, sway: true },
+    { product: "attar", className: "bottom-[16%] left-[21%] w-[12%]", sizes: "90px", float: 6, delay: 0.05 },
+    { product: "fanMint", className: "bottom-[14%] right-[7%] w-[23%]", sizes: "160px", float: 5, delay: 0.25, tilt: 4 },
+  ],
+  attar: [{ product: "attar", className: "bottom-[16%] left-[42%] w-[16%]", sizes: "120px", float: 8, delay: 0.1 }],
+  summer: [
+    { product: "umbrellaRed", className: "bottom-[30%] left-[31%] w-[44%]", sizes: "300px", float: 9, delay: 0.15, tilt: 12, sway: true },
+    { product: "fanOrange", className: "bottom-[15%] left-[14%] w-[22%]", sizes: "160px", float: 6, delay: 0.05, tilt: -5 },
+    { product: "fanMint", className: "bottom-[14%] right-[7%] w-[21%]", sizes: "150px", float: 5, delay: 0.25, tilt: 5 },
+  ],
+};
+
+function SceneExtras({ scene, still }: { scene: HeroScene; still: boolean }) {
+  if (scene === "attar") {
+    return (
+      <>
+        <div className="absolute bottom-[60%] left-[44%] h-[30%] w-[12%]"><Mist still={still} /></div>
+        <SparkleStar className="top-[30%] left-[30%] h-7 w-7" delay={0.3} still={still} />
+        <SparkleStar className="top-[26%] right-[30%] h-5 w-5" delay={1.1} still={still} />
+        <SparkleStar className="bottom-[34%] right-[36%] h-4 w-4" delay={1.8} still={still} />
+      </>
+    );
+  }
+  return (
+    <>
+      {scene === "essentials" && <div className="absolute bottom-[62%] left-[22%] h-[30%] w-[10%]"><Mist still={still} /></div>}
+      <Wind className="top-[34%] right-[0%] w-[14%]" still={still} />
+      {scene === "summer" && <Wind className="top-[40%] left-[1%] w-[12%] -scale-x-100" still={still} />}
+      <Drops className="bottom-[22%] left-[46%] h-[8%] w-[24%]" still={still} />
+    </>
+  );
+}
+
+/** Banner-style product scene: glowing arc, podiums and real product cut-outs, all animated. */
 export function HeroVisual({ scene, active }: { scene: HeroScene; active: boolean }) {
   const reduce = useReducedMotion() ?? false;
-  const { slots, extras } = useScene(scene, reduce);
-
+  const slots = SCENES[scene];
   const enter = (delay: number): Transition => ({ type: "spring", stiffness: 140, damping: 16, delay });
 
   return (
@@ -199,15 +226,20 @@ export function HeroVisual({ scene, active }: { scene: HeroScene; active: boolea
       <SparkleStar className="top-[1%] right-[20%] h-8 w-8" still={reduce} />
       <SparkleStar className="top-[20%] left-[12%] h-5 w-5" delay={0.8} still={reduce} />
       <SparkleStar className="top-[38%] left-[4%] h-4 w-4" delay={1.4} still={reduce} />
-      <SparkleStar className="top-[44%] left-[41%] h-6 w-6" delay={0.4} still={reduce} />
       <SparkleStar className="top-[12%] left-[30%] h-3.5 w-3.5" delay={2} still={reduce} />
       <Leaf className="top-[18%] right-[3%] w-[7%]" delay={0} still={reduce} />
       <Leaf className="top-[52%] right-[30%] w-[4%] opacity-70" delay={2.5} still={reduce} />
 
       {/* podiums */}
-      <Block className="bottom-[9%] left-[40%] w-[34%]" tall />
-      <Block className="right-[3%] bottom-[5%] w-[27%]" />
-      <RoundPodium className="bottom-[6%] left-[9%] w-[36%]" />
+      {scene === "attar" ? (
+        <RoundPodium className="bottom-[6%] left-[28%] w-[44%]" />
+      ) : (
+        <>
+          <Block className="bottom-[9%] left-[40%] w-[34%]" tall />
+          <Block className="right-[3%] bottom-[5%] w-[27%]" />
+          <RoundPodium className="bottom-[6%] left-[9%] w-[36%]" />
+        </>
+      )}
 
       {/* shopping bags */}
       <svg viewBox="0 0 40 50" aria-hidden className="absolute bottom-[7%] left-0 hidden w-[9%] sm:block">
@@ -223,24 +255,27 @@ export function HeroVisual({ scene, active }: { scene: HeroScene; active: boolea
       {/* products */}
       {slots.map((slot, i) => (
         <motion.div
-          key={`${scene}-${i}`}
+          key={`${scene}-${slot.product}`}
           className={`absolute ${slot.className}`}
           initial={reduce ? false : { opacity: 0, y: -40, scale: 0.85 }}
           animate={active ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: -40, scale: 0.85 }}
           transition={enter(slot.delay)}
         >
           <motion.div
-            className="h-full w-full"
-            animate={reduce ? undefined : { y: [0, -slot.float, 0], rotate: slot.sway ? [-14, -18, -14] : 0 }}
-            style={slot.sway ? { rotate: -16, transformOrigin: "50% 85%" } : undefined}
+            style={{ rotate: slot.tilt ?? 0, transformOrigin: "50% 90%" }}
+            animate={
+              reduce
+                ? undefined
+                : { y: [0, -slot.float, 0], rotate: slot.sway ? [(slot.tilt ?? 0) - 3, (slot.tilt ?? 0) + 3, (slot.tilt ?? 0) - 3] : slot.tilt ?? 0 }
+            }
             transition={{ duration: 3.6 + i * 0.5, repeat: Infinity, ease: "easeInOut", delay: i * 0.3 }}
           >
-            {slot.node}
+            <ProductPhoto product={slot.product} still={reduce} sizes={slot.sizes} />
           </motion.div>
         </motion.div>
       ))}
 
-      {extras}
+      <SceneExtras scene={scene} still={reduce} />
     </div>
   );
 }

@@ -39,8 +39,3 @@ body {
   }
 }
 
-@keyframes fan-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}

@@ -11,7 +11,9 @@ import { formatNumber } from "@/lib/utils/format";
 
 const DURATION = 6000;
 const pad = (n: number) => String(n).padStart(2, "0");
-const frame = "relative aspect-[16/9] w-full overflow-hidden rounded-xl sm:rounded-2xl bg-surface";
+/** 16:9, full width up to 1680px, centred; on wider screens the sides fade into the banner's edge colours. */
+const frame =
+  "relative mx-auto aspect-[16/9] w-full max-w-[1680px] overflow-hidden min-[1680px]:[mask-image:linear-gradient(90deg,transparent,#000_3%,#000_97%,transparent)]";
 
 /** Next banner flies in from the side it is coming from (tilted, blurred, a little small); the old one sinks back. */
 const variants = {
@@ -29,7 +31,7 @@ function Banner({ slide, priority, zoom }: { slide: HeroSlide; priority: boolean
         animate={{ scale: 1 }}
         transition={{ duration: DURATION / 1000 + 1, ease: "easeOut" }}
       >
-        <Image src={slide.image} alt={slide.alt} fill priority={priority} sizes="(min-width: 1280px) 1248px, 100vw" className="object-cover" />
+        <Image src={slide.image} alt={slide.alt} fill priority={priority} sizes="(min-width: 1680px) 1680px, 100vw" className="object-cover" />
       </motion.div>
     </Link>
   );
@@ -55,9 +57,14 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   };
 
   return (
-    <section aria-roledescription="carousel" aria-label="অফার ব্যানার" className="mx-auto w-full max-w-[1280px] px-4 pt-4 sm:px-6 sm:pt-6">
+    <section aria-roledescription="carousel" aria-label="অফার ব্যানার" className="w-full">
       <div className="group relative" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-        <div className={frame} style={{ perspective: 1400 }}>
+        {/* Side fill for screens wider than the banner, in the active banner's edge colours */}
+        <div aria-hidden className="absolute inset-0 flex">
+          <motion.div className="flex-1" initial={false} animate={{ backgroundColor: slide.edges[0] }} transition={{ duration: 0.8 }} />
+          <motion.div className="flex-1" initial={false} animate={{ backgroundColor: slide.edges[1] }} transition={{ duration: 0.8 }} />
+        </div>
+        <div data-hero-frame className={frame} style={{ perspective: 1400 }}>
           <AnimatePresence initial={false} custom={dir} mode="popLayout">
             <motion.div
               key={slide.id}
@@ -77,7 +84,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.18}
               onDragEnd={onDragEnd}
-              className="absolute inset-0 overflow-hidden rounded-xl sm:rounded-2xl"
+              className="absolute inset-0 overflow-hidden"
               aria-roledescription="slide"
               aria-label={`${formatNumber(index + 1)} / ${formatNumber(count)}`}
             >
@@ -92,7 +99,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
               type="button"
               aria-label="আগের অফার"
               onClick={() => go(index - 1, -1)}
-              className="text-ink absolute top-1/2 left-3 z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 opacity-0 backdrop-blur transition group-hover:opacity-100 hover:bg-white md:grid"
+              className="text-ink absolute top-1/2 left-4 z-10 hidden h-11 w-11 lg:left-8 -translate-y-1/2 place-items-center rounded-full bg-white/85 opacity-0 backdrop-blur transition group-hover:opacity-100 hover:bg-white md:grid"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -100,7 +107,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
               type="button"
               aria-label="পরের অফার"
               onClick={() => go(index + 1, 1)}
-              className="text-ink absolute top-1/2 right-3 z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 opacity-0 backdrop-blur transition group-hover:opacity-100 hover:bg-white md:grid"
+              className="text-ink absolute top-1/2 right-4 z-10 hidden h-11 w-11 lg:right-8 -translate-y-1/2 place-items-center rounded-full bg-white/85 opacity-0 backdrop-blur transition group-hover:opacity-100 hover:bg-white md:grid"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -109,7 +116,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
       </div>
 
       {count > 1 && (
-        <div className="mt-4 flex items-center justify-center gap-4">
+        <div className="mt-4 flex items-center justify-center gap-4 px-4">
           <p data-testid="hero-counter" className="font-latin text-ink w-12 text-right text-sm tabular-nums">
             <span className="font-semibold">{pad(index + 1)}</span>
             <span className="text-muted">/{pad(count)}</span>
@@ -138,8 +145,8 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
 /** Static first banner, the prerendered fallback. */
 export function HeroStatic({ slides }: { slides: HeroSlide[] }) {
   return (
-    <section aria-label="অফার ব্যানার" className="mx-auto w-full max-w-[1280px] px-4 pt-4 sm:px-6 sm:pt-6">
-      <div className={frame}>
+    <section aria-label="অফার ব্যানার" className="w-full">
+      <div data-hero-frame className={frame} style={{ background: `linear-gradient(90deg, ${slides[0].edges[0]} 50%, ${slides[0].edges[1]} 50%)` }}>
         <Banner slide={slides[0]} priority zoom={false} />
       </div>
       <div className="h-[36px]" />

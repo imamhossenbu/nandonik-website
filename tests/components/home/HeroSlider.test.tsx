@@ -10,6 +10,10 @@ describe("hero slides data", () => {
     expect(HERO_SLIDES.map((s) => s.image)).toEqual(["/hero/banner-attar-v3.webp", "/hero/banner-honey-v3.webp", "/hero/banner-umbrella-v3.webp", "/hero/banner-fan-v3.webp"]);
     expect(HERO_SLIDES.map((s) => s.href)).toEqual(["/category/attar", "/category/honey", "/category/umbrella", "/category/mini-fan"]);
   });
+
+  it("knows each banner's edge colours, so wide screens fill the sides seamlessly", () => {
+    for (const s of HERO_SLIDES) for (const c of s.edges) expect(c).toMatch(/^#[0-9a-f]{6}$/);
+  });
 });
 
 describe("HeroSlider", () => {
@@ -47,6 +51,15 @@ describe("HeroSlider", () => {
     fireEvent.click(screen.getByRole("button", { name: "স্লাইড 3" }));
     expect(screen.getByTestId("hero-counter")).toHaveTextContent("03/04");
     expect(screen.getByRole("button", { name: "স্লাইড 3" })).toHaveAttribute("aria-current", "true");
+  });
+
+  it("spans the full width with square corners", () => {
+    render(<HeroSlider slides={HERO_SLIDES} />);
+    const section = screen.getByRole("region", { name: "অফার ব্যানার" });
+    expect(section.className).not.toMatch(/max-w-|px-/);
+    const frame = section.querySelector("[data-hero-frame]") as HTMLElement;
+    expect(frame.className).not.toMatch(/rounded/);
+    expect(frame.querySelector("[class*=rounded]")).toBeNull();
   });
 
   it("static fallback shows the first banner", () => {

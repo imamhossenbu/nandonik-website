@@ -1,74 +1,56 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
-import { HeroSlider, HeroStatic, slideAt } from "@/components/home/HeroSlider";
-import { HERO_SLIDES, startingPrice } from "@/data/hero-slides";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { HeroSlider, HeroStatic } from "@/components/home/HeroSlider";
+import { HERO_SLIDES } from "@/data/hero-slides";
 
-beforeAll(() => {
-  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
-});
+afterEach(() => vi.useRealTimers());
 
 describe("hero slides data", () => {
-  it("covers every category with its own palette and real product photos", () => {
+  it("uses the owner's four banners, one per category", () => {
+    expect(HERO_SLIDES.map((s) => s.image)).toEqual(["/hero/banner-attar-v3.webp", "/hero/banner-honey-v3.webp", "/hero/banner-umbrella-v3.webp", "/hero/banner-fan-v3.webp"]);
     expect(HERO_SLIDES.map((s) => s.href)).toEqual(["/category/attar", "/category/honey", "/category/umbrella", "/category/mini-fan"]);
-    for (const s of HERO_SLIDES) {
-      expect(s.palette.bg).toMatch(/^#[0-9a-f]{6}$/i);
-      expect(s.palette.accent).toMatch(/^#[0-9a-f]{6}$/i);
-      expect(s.images).toHaveLength(4);
-      expect(s.word).toMatch(/^[A-Z ]+$/);
-      for (const img of s.images) expect(img).toMatch(/^\/products\/.+\.jpg$/);
-    }
-  });
-
-  it("starts each category at its cheapest product", () => {
-    expect(startingPrice("cat-attar")).toBeGreaterThan(0);
-    expect(startingPrice("cat-honey")).toBeLessThanOrEqual(450);
   });
 });
 
 describe("HeroSlider", () => {
-  it("shows the active slide's headline and a link to its category", () => {
+  it("shows each banner as a link to its category, described for screen readers", async () => {
     render(<HeroSlider slides={HERO_SLIDES} />);
-    expect(screen.getByRole("heading", { level: 2, name: HERO_SLIDES[0].title })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: new RegExp(HERO_SLIDES[0].cta) })).toHaveAttribute("href", "/category/attar");
+    const names = [/খাঁটি ও দীর্ঘস্থায়ী আতর/, /খাঁটি ও প্রাকৃতিক মধু/, /নির্ভরযোগ্য ছাতা/, /শীতল বাতাস/];
+    for (let i = 0; i < HERO_SLIDES.length; i++) {
+      fireEvent.click(screen.getByRole("button", { name: `স্লাইড ${i + 1}` }));
+      const link = await screen.findByRole("link", { name: names[i] });
+      expect(link).toHaveAttribute("href", HERO_SLIDES[i].href);
+    }
   });
 
-  it("moves with the arrows and dots", async () => {
+  it("moves with the arrows", () => {
     render(<HeroSlider slides={HERO_SLIDES} />);
     fireEvent.click(screen.getByRole("button", { name: "পরের অফার" }));
-    expect(await screen.findByRole("heading", { level: 2, name: HERO_SLIDES[1].title })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "স্লাইড 4" }));
-    expect(await screen.findByRole("heading", { level: 2, name: HERO_SLIDES[3].title })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "স্লাইড 4" })).toHaveAttribute("aria-current", "true");
-    fireEvent.click(screen.getByRole("button", { name: "পরের অফার" }));
-    expect(await screen.findByRole("heading", { level: 2, name: HERO_SLIDES[0].title })).toBeInTheDocument();
+    expect(screen.getByTestId("hero-counter")).toHaveTextContent("02/04");
+    fireEvent.click(screen.getByRole("button", { name: "আগের অফার" }));
+    fireEvent.click(screen.getByRole("button", { name: "আগের অফার" }));
+    expect(screen.getByTestId("hero-counter")).toHaveTextContent("04/04");
   });
 
-  it("maps scroll progress through the pinned section to a slide", () => {
-    expect(slideAt(0, 4)).toBe(0);
-    expect(slideAt(0.24, 4)).toBe(0);
-    expect(slideAt(0.26, 4)).toBe(1);
-    expect(slideAt(0.6, 4)).toBe(2);
-    expect(slideAt(0.99, 4)).toBe(3);
-    expect(slideAt(1, 4)).toBe(3);
-    expect(slideAt(-0.2, 4)).toBe(0);
+  it("advances on its own", async () => {
+    vi.useFakeTimers();
+    render(<HeroSlider slides={HERO_SLIDES} />);
+    await act(async () => {
+      vi.advanceTimersByTime(6500);
+    });
+    expect(screen.getByTestId("hero-counter")).toHaveTextContent("02/04");
   });
 
-  it("pins the hero with a short scroll per slide", () => {
-    const { container } = render(<HeroSlider slides={HERO_SLIDES} />);
-    const track = container.querySelector("[data-hero-track]") as HTMLElement;
-    // one screen to pin, plus a shorter stretch of scroll per slide
-    expect(track.style.height).toContain(`${100 + HERO_SLIDES.length * 70}svh`);
-    expect(track.querySelector(".sticky")).not.toBeNull();
-  });
-
-  it("counts slides and previews the next one", () => {
+  it("has a counter and dots that jump to a banner", () => {
     render(<HeroSlider slides={HERO_SLIDES} />);
     expect(screen.getByTestId("hero-counter")).toHaveTextContent("01/04");
-    expect(screen.getByRole("button", { name: new RegExp(`পরের: ${HERO_SLIDES[1].eyebrow}`) })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "স্লাইড 3" }));
+    expect(screen.getByTestId("hero-counter")).toHaveTextContent("03/04");
+    expect(screen.getByRole("button", { name: "স্লাইড 3" })).toHaveAttribute("aria-current", "true");
   });
 
-  it("static fallback shows the first slide", () => {
+  it("static fallback shows the first banner", () => {
     render(<HeroStatic slides={HERO_SLIDES} />);
-    expect(screen.getByRole("heading", { level: 2, name: HERO_SLIDES[0].title })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /খাঁটি ও দীর্ঘস্থায়ী আতর/ })).toHaveAttribute("href", "/category/attar");
   });
 });

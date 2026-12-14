@@ -57,7 +57,7 @@ describe("product api", () => {
 
   it("category and hero images exist", async () => {
     for (const c of await getCategories()) expect(publicFile(c.image), c.image).toBe(true);
-    for (const img of HERO_SLIDES.flatMap((s) => s.images)) expect(publicFile(img), img).toBe(true);
+    for (const s of HERO_SLIDES) expect(publicFile(s.image), s.image).toBe(true);
   });
 
   it("every colour variant has its own existing photo", () => {

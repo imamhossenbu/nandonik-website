@@ -8,5 +8,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./tests/setup.ts"],
     include: ["tests/**/*.test.{ts,tsx}"],
+    // These need the real database: `npm run test:db`.
+    exclude: ["tests/db/**", "node_modules/**"],
   },
 });

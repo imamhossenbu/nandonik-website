@@ -1,7 +1,7 @@
 # Nandonik — Supabase Backend and Admin Panel Design
 
 Date: 2026-12-15
-Status: Draft, awaiting owner approval
+Status: Reviewed, awaiting owner approval
 Builds on: `2026-12-14-ecommerce-design.md` (phase 1 UI, finished)
 
 ## Intent
@@ -26,7 +26,7 @@ Each stage is planned, built and released separately. **This document designs
 stage 1 in full.** Stages 2 and 3 are outlines and get their own short design.
 
 1. **Shop goes live:** database, customer accounts, real orders, and admin for
-   dashboard, orders, products, categories and delivery settings.
+   dashboard, orders, products, categories, contact messages and settings.
 2. **Marketing and content:** coupons, offer end time, hero banners, FAQ and
    policy text, moderated reviews from delivered orders, wishlist saved to the
    account, order-status emails to customers, orders typed in by the owner
@@ -82,7 +82,9 @@ The owner chose Supabase and handed over the rest of the how; 1 is our call.
 - Addresses, profile and avatar already on the device are copied to the account
   at first login if the account has none.
 - `/dashboard` requires login, except order tracking, which stays open to
-  guests. Guests also keep `/orders` for orders from this device.
+  guests. `/orders`, now a redirect, becomes a guest page for this device's orders.
+- The account page text promising that same-mobile orders, wishlist and cart
+  move to the account is corrected to match these rules.
 
 ## Email sending
 
@@ -130,7 +132,8 @@ Desktop: left sidebar. Phone: bottom tabs, and tables become cards.
 │ ▤ অর্ডার   3 │ └────────┘ └────────┘ └────────┘ └────────┘ │
 │ ◫ পণ্য       │ ┌─ বিক্রির চার্ট ──────────┐ ┌─ সেরা পণ্য ─┐ │
 │ ⊞ ক্যাটাগরি   │ └─────────────────────────┘ └────────────┘ │
-│ ⚙ সেটিংস     │ নতুন অর্ডার: নম্বর · ক্রেতা · মোট · [কনফার্ম] │
+│ ✉ মেসেজ      │ নতুন অর্ডার: নম্বর · ক্রেতা · মোট · [কনফার্ম] │
+│ ⚙ সেটিংস     │                                              │
 └──────────────┴──────────────────────────────────────────────┘
 ```
 
@@ -150,6 +153,9 @@ Desktop: left sidebar. Phone: bottom tabs, and tables become cards.
 - **Categories:** name, link name, picture, order, visible or hidden.
 - **Settings:** shop phone, email, address, WhatsApp, Facebook page, delivery
   charge inside and outside Dhaka, email for new-order alerts.
+- **Messages:** the contact page form currently says "sent" and discards the
+  message. It will be saved and listed here, with read / unread and call or
+  WhatsApp buttons. Sending is rate limited; if saving fails the customer is told.
 - Storefront pages show admin changes on the next page load.
 
 ## Data
@@ -158,7 +164,7 @@ Existing shapes in `src/types` stay the contract for the UI. Tables:
 `categories`, `products` (plus `is_visible`), `product_variants`, `orders`
 (plus `user_id`, `checkout_key`, `admin_note`, `cancel_reason`), `order_items`,
 `order_status_history`, `profiles`, `addresses`, `user_roles`,
-`store_settings` (one row), `rate_limits`. Money is whole taka.
+`store_settings` (one row), `contact_messages`, `rate_limits`. Money is whole taka.
 
 Existing products and categories are loaded as starting data with their current
 pictures; the owner replaces them in the admin. Sample reviews stay labelled

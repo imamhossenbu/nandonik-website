@@ -17,6 +17,8 @@ import { PageHero } from "@/components/info/PageHero";
 import { RevealStack } from "@/components/ui/RevealStack";
 import { Container } from "@/components/ui/Container";
 import { getSettings } from "@/lib/api/catalog";
+import { getContent } from "@/lib/api/content";
+import { fillFaq } from "@/lib/content/read";
 
 export const metadata: Metadata = { title: "রিটার্ন পলিসি — নান্দনিক" };
 
@@ -93,27 +95,8 @@ const CATEGORY_NOTES = [
   },
 ];
 
-const FAQ = [
-  {
-    q: "ডেলিভারির সময় পণ্য দেখে নিতে পারব?",
-    a: "হ্যাঁ। ডেলিভারিম্যানের সামনে প্যাকেট খুলে পণ্য দেখে নিন। সমস্যা থাকলে তখনই পণ্য ফেরত দিন — কোনো টাকা দিতে হবে না।",
-  },
-  {
-    q: "রিটার্নের ডেলিভারি চার্জ কে দেবে?",
-    a: "পণ্য ত্রুটিপূর্ণ বা ভুল হলে ফেরতের সব খরচ আমাদের। অন্য কারণে ফেরত দিলে ডেলিভারি চার্জ ক্রেতাকে বহন করতে হতে পারে।",
-  },
-  {
-    q: "রিফান্ড কীভাবে পাব?",
-    a: "ফেরত পণ্য যাচাইয়ের পর 3–5 কার্যদিবসের মধ্যে আপনার বিকাশ, নগদ বা ব্যাংক অ্যাকাউন্টে টাকা পাঠানো হয়।",
-  },
-  {
-    q: "রিপ্লেস না রিফান্ড — কোনটা পাব?",
-    a: "স্টকে থাকলে প্রথমে একই পণ্য বদলে দেওয়ার চেষ্টা করি। আপনি চাইলে রিফান্ডও নিতে পারেন।",
-  },
-];
-
 export default async function ReturnPolicyPage() {
-  const { phone } = await getSettings();
+  const [{ phone, deliveryCharge }, { returnFaq }] = await Promise.all([getSettings(), getContent()]);
   return (
     <>
       <PageHero
@@ -233,7 +216,7 @@ export default async function ReturnPolicyPage() {
             </Link>
           </section>
 
-          <Faq items={FAQ} />
+          <Faq items={fillFaq(returnFaq.items, deliveryCharge)} />
         </RevealStack>
       </Container>
     </>

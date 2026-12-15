@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { BadgeCheck, Banknote, RotateCcw, Truck } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/BrandIcons";
+import { Stars } from "@/components/ui/Stars";
+import { summaryId } from "@/lib/reviews";
 import { useShop } from "@/lib/shop-data";
 import { socialLinks } from "@/lib/social";
 import { formatPrice } from "@/lib/utils/format";
@@ -19,7 +21,7 @@ const TRUST = [
   { icon: Banknote, text: "হাতে পেয়ে টাকা" },
 ];
 
-export function ProductDetail({ product, category }: { product: Product; category: Category | null }) {
+export function ProductDetail({ product, category, rating }: { product: Product; category: Category | null; rating?: { average: number; count: number } }) {
   const { settings } = useShop();
   const variantImages = product.variants.flatMap((v) => (v.image ? [v.image] : []));
   const images = Array.from(new Set([...product.images, ...variantImages]));
@@ -48,6 +50,9 @@ export function ProductDetail({ product, category }: { product: Product; categor
           <h1 className="text-ink text-[28px] leading-tight font-semibold tracking-tight sm:text-[40px]">{product.name}</h1>
           <WishlistButton productId={product.id} className="mt-1 h-11 w-11 shrink-0 bg-surface" />
         </div>
+        {rating && (
+          <a href={`#${summaryId}`} className="group mt-2 inline-flex items-center gap-2 text-sm"><Stars rating={rating.average} className="h-4.5" /><span className="text-ink font-semibold">{rating.average.toFixed(1)}</span><span className="text-muted group-hover:underline">{rating.count}টি রিভিউ</span></a>
+        )}
         {tagline && (
           <p data-testid="product-tagline" className="text-muted mt-3 text-[17px] leading-relaxed">
             {tagline}

@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import toast from "react-hot-toast";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
 import { FormField, inputClass } from "@/components/ui/FormField";
 import { cn } from "@/lib/utils/cn";
@@ -39,7 +40,7 @@ interface Pending {
   resend: () => Promise<ActionResult<unknown>>;
 }
 interface StepProps {
-  onDone: () => void;
+  onDone: (admin?: boolean) => void;
   onCode: (p: Pending) => void;
 }
 
@@ -49,13 +50,13 @@ function FormError({ text }: { text?: string }) {
 }
 
 function LoginForm({ onDone, onCode, onForgot }: StepProps & { onForgot: () => void }) {
-  const { register, handleSubmit, formState, setError } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
+  const { register, handleSubmit, formState, setError } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "", remember: true } });
   const { errors, isSubmitting } = formState;
   const submit = async (v: LoginValues) => {
     const r = await login(v);
     if (!r.ok) return setError("root", { message: r.error });
     if (r.data.step === "code") return onCode({ email: r.data.email, password: v.password, resend: () => login(v) });
-    onDone();
+    onDone(r.data.admin);
   };
   return (
     <form noValidate className="space-y-4" onSubmit={(e) => handleSubmit(submit)(e)}>
@@ -65,8 +66,9 @@ function LoginForm({ onDone, onCode, onForgot }: StepProps & { onForgot: () => v
       <IconField id="password" label="পাসওয়ার্ড" icon={Lock} error={errors.password?.message}>
         <PasswordInput id="password" autoComplete="current-password" placeholder="আপনার পাসওয়ার্ড" invalid={!!errors.password} {...register("password")} />
       </IconField>
-      <div className="flex justify-end">
-        <button type="button" onClick={onForgot} className="text-gold hover:text-navy text-sm font-semibold">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <label className="text-ink flex cursor-pointer items-center gap-2.5 text-sm"><Checkbox {...register("remember")} /> আমাকে মনে রাখুন</label>
+        <button type="button" onClick={onForgot} className="text-cta text-sm font-semibold underline-offset-4 hover:underline">
           পাসওয়ার্ড ভুলে গেছেন?
         </button>
       </div>
@@ -112,7 +114,7 @@ function RegisterForm({ onCode }: Pick<StepProps, "onCode">) {
       </div>
       <div>
         <label className="flex cursor-pointer items-start gap-2.5 text-sm text-gray-600">
-          <input type="checkbox" className="accent-navy mt-0.5 h-4 w-4" {...register("terms")} />
+          <Checkbox className="mt-0.5" {...register("terms")} />
           <span>
             আমি <Link href="/return-policy" className="text-navy font-semibold underline-offset-2 hover:underline">রিটার্ন পলিসি</Link> ও শর্তাবলী পড়েছি এবং সম্মত আছি
           </span>
@@ -160,9 +162,9 @@ export function AuthForms() {
   const router = useRouter();
   const isRegister = tab === "register";
 
-  const enter = () => {
+  const enter = (admin?: boolean) => {
     toast.success("লগইন হয়েছে");
-    router.push(safeNext(new URLSearchParams(window.location.search).get("next")));
+    router.push(safeNext(new URLSearchParams(window.location.search).get("next"), admin ? "/admin" : undefined));
     router.refresh();
   };
   const toForm = () => setStep({ name: "form" });

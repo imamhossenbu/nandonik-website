@@ -7,7 +7,7 @@ export const panel = "rounded-2xl bg-white ring-1 ring-black/5";
 /** Title row and spacing shared by every admin page. */
 export function AdminPage({ title, back, actions, children }: { title: React.ReactNode; back?: { href: string; label: string }; actions?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="space-y-5">
+    <div className="stagger space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div>
           {back && <Link href={back.href} className="text-muted hover:text-ink mb-1 flex items-center gap-1 text-sm"><ArrowLeft className="h-4 w-4" /> {back.label}</Link>}

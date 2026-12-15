@@ -19,17 +19,17 @@ function socialItems(settings: StoreSettings) {
 }
 
 export function Footer() {
-  const { categories, settings } = useShop();
+  const { categories, settings, site } = useShop();
   const social = socialItems(settings);
   return (
     <footer className="bg-navy mt-16 text-white/80">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
         <div className="space-y-3 md:col-span-1">
           <Logo light />
-          <p className="text-sm leading-relaxed">{STORE.tagline}। প্রিমিয়াম কোয়ালিটি ও সাশ্রয়ী মূল্যে।</p>
+          <p className="text-sm leading-relaxed">{site.about}</p>
           <div className="flex gap-3 pt-2 text-xs">
-            <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><Truck className="text-gold h-3.5 w-3.5" />ক্যাশ অন ডেলিভারি</span>
-            <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><ShieldCheck className="text-gold h-3.5 w-3.5" />100% কোয়ালিটি</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><Truck className="text-gold h-3.5 w-3.5" />{site.badge1}</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><ShieldCheck className="text-gold h-3.5 w-3.5" />{site.badge2}</span>
           </div>
         </div>
         <div>

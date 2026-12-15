@@ -10,9 +10,10 @@ import { adminClient } from "@/lib/supabase/admin";
 import { publicClient } from "@/lib/supabase/public";
 import { serverClient } from "@/lib/supabase/server";
 import { codeSchema, emailField, loginSchema, newPasswordField, registerSchema, type CodeInput, type LoginInput, type RegisterInput } from "@/lib/validation/account";
+import { setRemember } from "./remember";
 import { getSessionUser } from "./session";
 
-export type LoginStep = { step: "done" } | { step: "code"; email: string };
+export type LoginStep = { step: "done"; admin?: true } | { step: "code"; email: string };
 
 const TOO_MANY = "অনেকবার চেষ্টা হয়েছে, 15 মিনিট পর আবার চেষ্টা করুন";
 const WAIT = "কোড একবার পাঠানো হয়েছে। 1 মিনিট পর আবার চাইতে পারবেন";
@@ -100,9 +101,12 @@ export async function login(input: LoginInput): Promise<ActionResult<LoginStep>>
   if (!v.success) return invalid(v.error);
   const ip = await clientIp();
   if (!(await allow(`login:${v.data.email}:${ip}`, 10, 900)) || !(await allow(`login-ip:${ip}`, 50, 900))) return fail(TOO_MANY);
-  const { error } = await (await serverClient()).auth.signInWithPassword(v.data);
-  if (!error) return done({ step: "done" });
-  if (error.code === "email_not_confirmed") return sendSignupCode(v.data);
+  const { remember, ...who } = v.data;
+  await setRemember(remember);
+  const db = await serverClient();
+  const { error } = await db.auth.signInWithPassword(who);
+  if (!error) return done({ step: "done", ...((await db.rpc("is_admin")).data === true && { admin: true as const }) });
+  if (error.code === "email_not_confirmed") return sendSignupCode(who);
   if (error.code === "invalid_credentials") return fail("ইমেইল বা পাসওয়ার্ড ভুল");
   console.error("login failed:", error.message);
   return fail(SERVER_ERROR);
@@ -150,4 +154,5 @@ export async function changePassword(input: { current: string; next: string }): 
 
 export async function logout(): Promise<void> {
   await (await serverClient()).auth.signOut({ scope: "local" });
+  await setRemember(true);
 }

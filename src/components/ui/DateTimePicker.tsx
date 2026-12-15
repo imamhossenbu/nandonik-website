@@ -59,9 +59,8 @@ export function DateTimePicker({ id, value, onChange, invalid, placeholder = "рж
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-invalid={invalid || undefined}
         onClick={() => { setToday(dayOf(Date.now())); setOpen(!open); }}
-        className={cn(inputClass(true), "truncate text-left", open && "border-gold ring-gold/20 ring-4")}
+        className={cn(inputClass(true), "truncate text-left", invalid && "border-rose-400", open && "border-gold ring-gold/20 ring-4")}
       >
         <CalendarClock aria-hidden className={cn("absolute top-1/2 left-4 h-[18px] w-[18px] -translate-y-1/2 transition-colors", open ? "text-gold" : "text-gray-500")} />
         {text || <span className="text-gray-400">{placeholder}</span>}

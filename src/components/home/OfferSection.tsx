@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useShop } from "@/lib/shop-data";
+import { DEFAULTS, type SiteContent } from "@/lib/content/defaults";
 import { discountBadge, getDisplayPrice, getMaxDiscount, getTotalStock } from "@/lib/utils/catalog";
 import { formatPrice } from "@/lib/utils/format";
 import type { Product } from "@/types";
@@ -20,30 +21,30 @@ export function offerDeals(products: Product[]): Product[] {
 }
 
 /** The real "special offer": the owner's banner, the biggest deal, then the rest of the discounted products. */
-export function OfferSection({ products }: { products: Product[] }) {
+export function OfferSection({ products, content: c = DEFAULTS.offers }: { products: Product[]; content?: SiteContent["offers"] }) {
   const { categories } = useShop();
   const deals = offerDeals(products);
   if (deals.length === 0) return null;
   const [top, ...rest] = deals;
   const { price, compareAtPrice } = getDisplayPrice(top);
   const off = discountBadge(top);
-  const category = categories.find((c) => c.id === top.categoryId);
+  const category = categories.find((x) => x.id === top.categoryId);
 
   return (
     <section>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4 sm:mb-7">
         <div>
-          <p className="font-latin text-sm font-semibold tracking-widest text-[#bf4800]">SPECIAL OFFER</p>
-          <h2 className="text-ink mt-1 text-[28px] leading-tight font-semibold tracking-tight sm:text-[40px]">স্পেশাল অফার</h2>
-          <p className="text-muted mt-1 text-base sm:text-lg">সবচেয়ে বেশি ছাড়ের পণ্যগুলো এক জায়গায়</p>
+          {c.kicker && <p className="font-latin text-sm font-semibold tracking-widest text-[#bf4800]">{c.kicker}</p>}
+          <h2 className="text-ink mt-1 text-[28px] leading-tight font-semibold tracking-tight sm:text-[40px]">{c.title}</h2>
+          {c.subtitle && <p className="text-muted mt-1 text-base sm:text-lg">{c.subtitle}</p>}
         </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr] lg:gap-6">
-        <Link href="/shop?sort=discount" className="group bg-surface relative block overflow-hidden rounded-2xl">
+        <Link href={c.href} className="group bg-surface relative block overflow-hidden rounded-2xl">
           <Image
-            src="/hero/promo-all-v1.webp"
-            alt="স্পেশাল অফার — নিত্যপ্রয়োজনীয় সব পণ্য একসাথে। দেশজুড়ে ক্যাশ অন ডেলিভারি ও সেরা মানের নিশ্চয়তা। এখনই অর্ডার করুন"
+            src={c.image}
+            alt={c.alt}
             width={2400}
             height={1350}
             sizes="(min-width: 1024px) 58vw, 100vw"

@@ -1,10 +1,13 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BadgePercent, Boxes, ChartColumn, Ellipsis, ExternalLink, FolderTree, LogOut, Mail, Package, ReceiptText, Settings, X } from "lucide-react";
+import { BadgePercent, Boxes, ChartColumn, Ellipsis, ExternalLink, FolderTree, LayoutTemplate, LogOut, Mail, Newspaper, Package, ReceiptText, Settings, Star, X } from "lucide-react";
 import { LogoMark, Wordmark } from "@/components/layout/LogoMark";
+import { buttonClasses } from "@/components/ui/Button";
+import { PILL } from "@/components/ui/Segmented";
 import { useLogout } from "@/lib/hooks/useLogout";
 import { cn } from "@/lib/utils/cn";
 import { formatNumber } from "@/lib/utils/format";
@@ -15,15 +18,18 @@ const LINKS = [
   { href: "/admin/products", label: "পণ্য", icon: Package },
   { href: "/admin/inventory", label: "ইনভেন্টরি", icon: Boxes },
   { href: "/admin/offers", label: "অফার", icon: BadgePercent },
-  { href: "/admin/messages", label: "মেসেজ", icon: Mail, count: "unread" },
   { href: "/admin/categories", label: "ক্যাটাগরি", icon: FolderTree },
+  { href: "/admin/home", label: "হোম পেজ", icon: LayoutTemplate },
+  { href: "/admin/reviews", label: "রিভিউ", icon: Star, count: "reviews" },
+  { href: "/admin/messages", label: "মেসেজ", icon: Mail, count: "unread" },
+  { href: "/admin/newsletter", label: "নিউজলেটার", icon: Newspaper },
   { href: "/admin/settings", label: "সেটিংস", icon: Settings },
 ] as const;
 
 /** On a phone these stay in the bar; the rest open under "আরও". */
 const TABS: string[] = ["/admin", "/admin/orders", "/admin/products", "/admin/messages"];
 
-type Counts = { pending: number; unread: number };
+type Counts = { pending: number; unread: number; reviews: number };
 const isActive = (href: string, pathname: string | null) => !!pathname && (pathname === href || (href !== "/admin" && pathname.startsWith(href + "/")));
 
 function Count({ n, className }: { n: number; className?: string }) {
@@ -49,8 +55,9 @@ export function AdminNavView({ pathname, counts }: { pathname: string | null; co
           {LINKS.map((l) => {
             const active = isActive(l.href, pathname);
             return (
-              <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined} className={cn("flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] transition-colors", active ? "bg-white/12 font-semibold text-white" : "text-white/75 hover:bg-white/6 hover:text-white")}>
-                <l.icon className={cn("h-5 w-5", active && "text-gold")} strokeWidth={1.8} />
+              <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined} className={cn("relative isolate flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] transition-colors duration-200", active ? "font-semibold text-white" : "text-white/75 hover:bg-white/6 hover:text-white")}>
+                {active && <motion.span layoutId="admin-nav" transition={PILL} className="absolute inset-0 -z-10 rounded-xl bg-white/12" />}
+                <l.icon className={cn("h-5 w-5 transition-colors", active && "text-gold")} strokeWidth={1.8} />
                 <span className="flex-1">{l.label}</span>
                 {"count" in l && <Count n={counts[l.count]} />}
               </Link>
@@ -59,23 +66,25 @@ export function AdminNavView({ pathname, counts }: { pathname: string | null; co
         </nav>
         <div className="space-y-1 border-t border-white/10 p-3 text-[15px] text-white/75">
           <Link href="/" className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 hover:bg-white/6 hover:text-white"><ExternalLink className="h-5 w-5" strokeWidth={1.8} /> দোকান দেখুন</Link>
-          <button type="button" onClick={logout} disabled={busy} className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 hover:bg-white/6 hover:text-white"><LogOut className="h-5 w-5" strokeWidth={1.8} /> লগআউট</button>
+          <button type="button" onClick={logout} disabled={busy} className={buttonClasses({ variant: "danger", className: "w-full" })}><LogOut className="h-5 w-5" strokeWidth={1.8} /> লগআউট</button>
         </div>
       </aside>
 
       {/* Phone and tablet */}
-      {more && (
+      <AnimatePresence>{more && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <button type="button" aria-label="বন্ধ করুন" className="absolute inset-0 bg-black/30" onClick={() => setMore(false)} />
+          <motion.button type="button" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-label="বন্ধ করুন" className="absolute inset-0 bg-black/35" onClick={() => setMore(false)} />
           {/* Every item leads somewhere, so any choice closes the sheet. */}
-          <div className="pb-safe absolute inset-x-0 bottom-0 rounded-t-2xl bg-white p-3 pb-20 shadow-pop" onClick={() => setMore(false)}>
+          <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 420, damping: 40 }} className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-3xl bg-white p-3 pb-24 shadow-pop" onClick={() => setMore(false)}>
+            <div className="grid grid-cols-2 gap-1 pb-3">
             {[...rest, { href: "/", label: "দোকান দেখুন", icon: ExternalLink }].map((l) => (
-              <Link key={l.href} href={l.href} className="text-ink flex items-center gap-3 rounded-xl px-4 py-3.5 hover:bg-surface"><l.icon className="text-muted h-5 w-5" /> {l.label}</Link>
+              <Link key={l.href} href={l.href} className={cn("flex items-center gap-3 rounded-xl px-3.5 py-3 text-[15px] transition-colors", isActive(l.href, pathname) && l.href !== "/" ? "bg-cta/8 text-cta font-semibold" : "text-ink hover:bg-surface")}><l.icon className="h-5 w-5 opacity-70" /> <span className="flex-1">{l.label}</span>{"count" in l && <Count n={counts[l.count]} />}</Link>
             ))}
-            <button type="button" onClick={logout} disabled={busy} className="text-ink flex w-full items-center gap-3 rounded-xl px-4 py-3.5 hover:bg-surface"><LogOut className="text-muted h-5 w-5" /> লগআউট</button>
-          </div>
+            </div>
+            <button type="button" onClick={logout} disabled={busy} className={buttonClasses({ variant: "danger", className: "w-full" })}><LogOut className="h-5 w-5" /> লগআউট</button>
+          </motion.div>
         </div>
-      )}
+      )}</AnimatePresence>
       <nav aria-label="অ্যাডমিন ট্যাব" className="pb-safe fixed inset-x-0 bottom-0 z-50 border-t border-black/10 bg-white lg:hidden print:hidden">
         <div className="mx-auto flex h-16 max-w-xl">
           {main.map((l) => {
@@ -93,6 +102,7 @@ export function AdminNavView({ pathname, counts }: { pathname: string | null; co
           <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className={cn("flex flex-1 flex-col items-center justify-center gap-1 text-xs", inRest || more ? "text-cta font-semibold" : "text-muted")}>
             {more ? <X className="h-5.5 w-5.5" /> : <Ellipsis className="h-5.5 w-5.5" />}
             আরও
+            {counts.reviews > 0 && !more && <span aria-hidden className="bg-gold absolute mb-9 ml-7 h-2 w-2 rounded-full" />}
           </button>
         </div>
       </nav>

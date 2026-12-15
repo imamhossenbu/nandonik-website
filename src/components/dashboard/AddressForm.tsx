@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Home, Phone, Save, User } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { LocationPicker } from "@/components/checkout/LocationPicker";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
 import { FormField, inputClass } from "@/components/ui/FormField";
 import { cn } from "@/lib/utils/cn";
@@ -74,7 +75,7 @@ export function AddressForm({ initial, title, defaultLocked, onSave, onCancel }:
       </FormField>
       {!defaultLocked && (
         <label className="text-ink flex cursor-pointer items-center gap-2.5 text-[15px]">
-          <input type="checkbox" className="accent-cta h-4.5 w-4.5" {...register("makeDefault")} />
+          <Checkbox {...register("makeDefault")} />
           ডিফল্ট ঠিকানা হিসেবে রাখুন (চেকআউটে আপনা-আপনি বসবে)
         </label>
       )}

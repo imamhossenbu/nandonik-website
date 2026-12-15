@@ -2,6 +2,7 @@ import { z } from "zod";
 import { toEnglishDigits } from "@/lib/utils/digits";
 import { isValidBdPhone, normalizePhone } from "@/lib/utils/phone";
 import { emailField } from "./account";
+import { imageField as image } from "./image";
 
 const MAX = 9_999_999;
 /** A whole number from a text box, also typed with Bangla digits; empty is null. */
@@ -16,8 +17,6 @@ const oldPrice = z.preprocess(typed, z.number({ error: "সঠিক দাম �
 const units = whole(0, 99_999, "0 বা তার বেশি পূর্ণ সংখ্যা দিন");
 const slug = z.string().trim().toLowerCase().max(100).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "ইংরেজি ছোট অক্ষর, সংখ্যা আর - দিন, যেমন red-umbrella");
 
-/** Pictures of the site itself or from the shop's own storage; next/image refuses anything else. */
-const image = z.string().refine((s) => /^\/(?!\/)/.test(s) || s.startsWith(`${process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://none.invalid"}/storage/v1/object/public/`), "ছবিটি আপলোড করে দিন");
 
 const HIGHER = "আগের দাম এখনকার দামের চেয়ে বেশি হতে হবে";
 

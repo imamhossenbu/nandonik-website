@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, LogIn, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { buttonClasses } from "@/components/ui/Button";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { useLogout } from "@/lib/hooks/useLogout";
 import { useProfileStore } from "@/store/profile";
@@ -83,8 +84,8 @@ export function AccountMenu({ className }: { className?: string }) {
                 </Link>
               )}
               {member ? (
-                <button type="button" role="menuitem" disabled={busy} onClick={logout} className={item}>
-                  <LogOut className="text-muted h-4.5 w-4.5" />
+                <button type="button" role="menuitem" disabled={busy} onClick={logout} className={buttonClasses({ variant: "danger", className: "my-1 w-full" })}>
+                  <LogOut className="h-4.5 w-4.5" />
                   লগআউট
                 </button>
               ) : (

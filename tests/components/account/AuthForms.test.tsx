@@ -137,4 +137,25 @@ describe("AuthForms", () => {
     await waitFor(() => expect(h.resetPassword).toHaveBeenCalledWith({ email: "a@b.co", code: "482913", password: "newpass12" }));
     await waitFor(() => expect(h.push).toHaveBeenCalledWith("/dashboard"));
   });
+
+  it("remembers the visitor unless they untick it", async () => {
+    h.login.mockResolvedValue({ ok: true, data: { step: "done" } });
+    render(<AuthForms />);
+    const box = screen.getByRole("checkbox", { name: /মনে রাখুন/ });
+    expect(box).toBeChecked();
+    fireEvent.click(box);
+    type("ইমেইল", "rahim@example.com");
+    type("পাসওয়ার্ড", "secret12");
+    press("লগইন করুন");
+    await waitFor(() => expect(h.login).toHaveBeenCalledWith({ email: "rahim@example.com", password: "secret12", remember: false }));
+    await waitFor(() => expect(h.push).toHaveBeenCalledWith("/dashboard"));
+  });
+  it("takes an admin to the panel, unless another page was asked for", async () => {
+    h.login.mockResolvedValue({ ok: true, data: { step: "done", admin: true } });
+    render(<AuthForms />);
+    type("ইমেইল", "a@example.com");
+    type("পাসওয়ার্ড", "secret12");
+    press("লগইন করুন");
+    await waitFor(() => expect(h.push).toHaveBeenCalledWith("/admin"));
+  });
 });

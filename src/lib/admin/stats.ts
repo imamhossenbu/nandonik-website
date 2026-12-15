@@ -49,11 +49,12 @@ export async function getLatestOrders(): Promise<OrderLine[]> {
 }
 
 /** Numbers beside the menu. */
-export async function getBadges(): Promise<{ pending: number; unread: number }> {
+export async function getBadges(): Promise<{ pending: number; unread: number; reviews: number }> {
   const db = await adminDb();
-  const [orders, messages] = await Promise.all([
+  const [orders, messages, reviews] = await Promise.all([
     db.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
     db.from("contact_messages").select("id", { count: "exact", head: true }).eq("is_read", false),
+    db.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
-  return { pending: orders.count ?? 0, unread: messages.count ?? 0 };
+  return { pending: orders.count ?? 0, unread: messages.count ?? 0, reviews: reviews.count ?? 0 };
 }

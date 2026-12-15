@@ -20,7 +20,7 @@ async function Nav() {
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="bg-surface min-h-screen flex-1 print:bg-white">
-      <Suspense fallback={<AdminNavView pathname={null} counts={{ pending: 0, unread: 0 }} />}>
+      <Suspense fallback={<AdminNavView pathname={null} counts={{ pending: 0, unread: 0, reviews: 0 }} />}>
         <Nav />
       </Suspense>
       <main className="mx-auto max-w-7xl px-4 py-6 pb-24 sm:px-6 lg:ml-60 lg:px-8 lg:pb-10 print:m-0 print:max-w-none print:p-0">{children}</main>

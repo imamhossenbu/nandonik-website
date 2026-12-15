@@ -9,6 +9,7 @@ import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { FacebookIcon, MessengerIcon, WhatsAppIcon } from "@/components/ui/BrandIcons";
 import { socialLinks } from "@/lib/social";
+import { buttonClasses } from "@/components/ui/Button";
 import { useShop } from "@/lib/shop-data";
 import { useDialogFocus } from "@/lib/hooks/useDialogFocus";
 import { cn } from "@/lib/utils/cn";
@@ -133,9 +134,9 @@ function Panel({ onClose }: { onClose: () => void }) {
                     await logout();
                     onClose();
                   }}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-[15px] text-gray-700 transition-colors hover:bg-navy/5"
+                  className={buttonClasses({ variant: "danger", className: "mt-2 w-full" })}
                 >
-                  <LogOut className="h-5 w-5 text-gray-500" /> লগআউট
+                  <LogOut className="h-5 w-5" /> লগআউট
                 </button>
               </li>
             )}

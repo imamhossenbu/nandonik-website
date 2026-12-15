@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Banknote, FileText, MapPin, Phone, User } from "lucide-react";
 import { formatNumber, formatPrice } from "@/lib/utils/format";
 import type { Order } from "@/types";
+import { OrderReviews } from "./OrderReviews";
 import { OrderTimeline } from "./OrderTimeline";
 
 /** Full view of one order: progress, items, delivery address and totals. */
@@ -10,6 +11,7 @@ export function OrderDetails({ order }: { order: Order }) {
   return (
     <div className="space-y-6">
       <OrderTimeline status={order.status} history={order.statusHistory ?? []} />
+      <OrderReviews order={order} />
       <div className="grid gap-4 md:grid-cols-[1fr_280px]">
         <div className="rounded-xl bg-white p-4 ring-1 ring-navy/8">
           <div className="mb-3 flex items-center justify-between gap-3">

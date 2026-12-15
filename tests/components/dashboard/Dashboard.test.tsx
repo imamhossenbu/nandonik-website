@@ -22,6 +22,7 @@ const server = vi.hoisted(() => {
 });
 vi.mock("@/lib/actions/account", () => server);
 vi.mock("@/lib/auth/actions", () => ({}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/dashboard" }));
 vi.mock("@/lib/actions/orders", () => ({ loadMyOrders: async () => null, loadDeviceOrders: async () => [] }));
 
 import { AddressesView } from "@/components/dashboard/AddressesView";

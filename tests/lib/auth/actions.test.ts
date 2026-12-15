@@ -10,9 +10,12 @@ const h = vi.hoisted(() => ({
   signIn: vi.fn(),
   verifyOtp: vi.fn(),
   signOut: vi.fn(),
+  remember: vi.fn(),
+  admin: vi.fn(),
   user: { current: null as null | { id: string; email: string } },
 }));
 vi.mock("next/server", () => ({ after: (fn: () => Promise<void>) => fn() }));
+vi.mock("@/lib/auth/remember", () => ({ setRemember: h.remember }));
 vi.mock("@/lib/email/send", () => ({ sendMail: h.mail }));
 vi.mock("@/lib/rate-limit", () => ({ allow: h.limit, clientIp: async () => "1.1.1.1" }));
 vi.mock("@/lib/auth/session", () => ({ getSessionUser: async () => h.user.current }));
@@ -23,7 +26,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   }),
 }));
 vi.mock("@/lib/supabase/public", () => ({ publicClient: () => ({ auth: { signInWithPassword: h.signIn } }) }));
-vi.mock("@/lib/supabase/server", () => ({ serverClient: async () => ({ auth: { signInWithPassword: h.signIn, verifyOtp: h.verifyOtp, signOut: h.signOut } }) }));
+vi.mock("@/lib/supabase/server", () => ({ serverClient: async () => ({ rpc: h.admin, auth: { signInWithPassword: h.signIn, verifyOtp: h.verifyOtp, signOut: h.signOut } }) }));
 
 import { changePassword, login, register, requestReset, resetPassword, verifyRegistration } from "@/lib/auth/actions";
 
@@ -38,6 +41,7 @@ beforeEach(() => {
   h.signIn.mockResolvedValue({ data: {}, error: null });
   h.verifyOtp.mockResolvedValue({ data: { user: { id: "u1", user_metadata: { name: "রহিম উদ্দিন", phone: "01712345678" } } }, error: null });
   h.user.current = null;
+  h.admin.mockResolvedValue({ data: false });
 });
 
 describe("register", () => {
@@ -181,5 +185,18 @@ describe("changePassword", () => {
     expect((await changePassword({ current: "old", next: "newpass12" })).ok).toBe(true);
     expect(h.updateUserById).toHaveBeenCalledWith("u1", { password: "newpass12" });
     expect(h.signIn).toHaveBeenLastCalledWith({ email: "a@b.co", password: "newpass12" });
+  });
+});
+
+describe("remember me", () => {
+  it("is decided before the session is stored", async () => {
+    h.signIn.mockImplementation(async () => (expect(h.remember).toHaveBeenCalledWith(false), { data: {}, error: null }));
+    expect((await login({ email: "a@b.co", password: "x", remember: false })).ok).toBe(true);
+    await login({ email: "a@b.co", password: "x" }).catch(() => {});
+    expect(h.remember).toHaveBeenLastCalledWith(true);
+  });
+  it("tells the form when an admin came in", async () => {
+    h.admin.mockResolvedValue({ data: true });
+    expect(await login({ email: "a@b.co", password: "x" })).toEqual({ ok: true, data: { step: "done", admin: true } });
   });
 });

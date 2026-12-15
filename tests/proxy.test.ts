@@ -7,7 +7,7 @@ vi.mock("@supabase/ssr", () => ({
     rpc: async () => ({ data: auth.admin }),
     auth: {
       getClaims: async () => {
-        cookies.setAll([{ name: "sb-test", value: "refreshed", options: {} }]);
+        cookies.setAll([{ name: "sb-test", value: "refreshed", options: { maxAge: 34560000 } }]);
         return { data: auth.claims ? { claims: auth.claims } : null };
       },
     },
@@ -55,5 +55,11 @@ describe("proxy", () => {
     auth.admin = true;
     expect(hidden(await visit("/admin/orders", { signedIn: true }))).toBe(false);
     expect(hidden(await visit("/administrator"))).toBe(false);
+  });
+  it("keeps a refreshed session for this browser session only when asked to", async () => {
+    auth.claims = { sub: "u1" };
+    const go = (cookie: string) => proxy(new NextRequest("http://site.test/shop", { headers: { cookie } }));
+    expect((await go("sb-test=old")).headers.get("set-cookie")).toContain("Max-Age=34560000");
+    expect((await go("sb-test=old; session-only=1")).headers.get("set-cookie")).not.toMatch(/max-age|expires/i);
   });
 });

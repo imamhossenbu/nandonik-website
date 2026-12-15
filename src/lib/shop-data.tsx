@@ -1,12 +1,15 @@
 "use client";
 
 import { createContext, use } from "react";
+import type { SiteContent } from "@/lib/content/defaults";
 import type { Category, Product, StoreSettings } from "@/types";
 
 export interface ShopData {
   products: Product[];
   categories: Category[];
   settings: StoreSettings;
+  /** Texts of the top line and the footer. */
+  site: SiteContent["site"];
 }
 
 const ShopContext = createContext<ShopData | null>(null);

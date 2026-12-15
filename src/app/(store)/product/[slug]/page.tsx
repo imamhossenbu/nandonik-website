@@ -5,11 +5,14 @@ import { Suspense } from "react";
 import Skeleton from "react-loading-skeleton";
 import { SectionHeading } from "@/components/home/SectionHeading";
 import { ProductDetail } from "@/components/product/ProductDetail";
+import { averageOf, summaryId } from "@/lib/reviews";
+import { ProductReviews } from "@/components/product/ProductReviews";
 import { ProductRail } from "@/components/home/ProductRail";
 import { TrustRow } from "@/components/home/TrustRow";
 import { ProductGridSkeleton } from "@/components/product/ProductGrid";
 import { Container } from "@/components/ui/Container";
 import { getCategories } from "@/lib/api/categories";
+import { getContent, getProductReviews } from "@/lib/api/content";
 import { getProductBySlug, getProducts, getRelatedProducts } from "@/lib/api/products";
 import type { Product } from "@/types";
 
@@ -35,7 +38,8 @@ async function Detail({ params }: { params: PageProps<"/product/[slug]">["params
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
-  const category = (await getCategories()).find((c) => c.id === product.categoryId) ?? null;
+  const [categories, reviews, { trust }] = await Promise.all([getCategories(), getProductReviews(product.id), getContent()]);
+  const category = categories.find((c) => c.id === product.categoryId) ?? null;
 
   return (
     <>
@@ -50,10 +54,14 @@ async function Detail({ params }: { params: PageProps<"/product/[slug]">["params
         )}
         <span className="text-ink line-clamp-1">{product.name}</span>
       </nav>
-      <ProductDetail product={product} category={category} />
+      <ProductDetail product={product} category={category} rating={reviews.length > 0 ? { average: averageOf(reviews), count: reviews.length } : undefined} />
       <div className="mt-14 sm:mt-20">
-        <TrustRow />
+        <TrustRow points={trust.points} />
       </div>
+      <section id={summaryId} className="mt-14 scroll-mt-28 sm:mt-20">
+        <SectionHeading title="রিভিউ" subtitle="যাঁরা কিনে হাতে পেয়েছেন, তাঁদের কথা" />
+        <ProductReviews reviews={reviews} />
+      </section>
       <section className="mt-14 sm:mt-20">
         <SectionHeading title="আপনার পছন্দ হতে পারে" subtitle={category ? `${category.name} কালেকশনের আরও কিছু পণ্য` : "একই ক্যাটাগরির অন্যান্য পণ্য"} href={category ? `/category/${category.slug}` : "/shop"} />
         <Suspense fallback={<ProductGridSkeleton count={4} />}>

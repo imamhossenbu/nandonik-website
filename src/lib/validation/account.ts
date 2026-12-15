@@ -14,7 +14,7 @@ export const codeField = z
   .transform((s) => toEnglishDigits(s).replace(/[\s-]/g, ""))
   .pipe(z.string().regex(/^\d{6,8}$/, "ইমেইলে পাওয়া কোডটি লিখুন"));
 
-export const loginSchema = z.object({ email: emailField, password: z.string().min(1, "পাসওয়ার্ড দিন") });
+export const loginSchema = z.object({ email: emailField, password: z.string().min(1, "পাসওয়ার্ড দিন"), remember: z.boolean().default(true) });
 
 export const registerSchema = z.object({
   name: z.string().trim().min(3, "নাম লিখুন").max(100),

@@ -7,33 +7,14 @@ import { RevealStack } from "@/components/ui/RevealStack";
 import { Container } from "@/components/ui/Container";
 import { FacebookIcon, MessengerIcon, WhatsAppIcon } from "@/components/ui/BrandIcons";
 import { getSettings } from "@/lib/api/catalog";
+import { getContent } from "@/lib/api/content";
+import { fillFaq } from "@/lib/content/read";
 import { socialLinks } from "@/lib/social";
-
-import type { StoreSettings } from "@/types";
 
 export const metadata: Metadata = { title: "যোগাযোগ — নান্দনিক" };
 
-const faq = (charges: StoreSettings["deliveryCharge"]) => [
-  {
-    q: "অর্ডার করার পর কতদিনে পাব?",
-    a: "ঢাকার ভেতরে 1–2 দিন এবং ঢাকার বাইরে 2–4 দিনের মধ্যে ডেলিভারি দেওয়া হয়।",
-  },
-  {
-    q: "ডেলিভারি চার্জ কত?",
-    a: `ঢাকার ভেতরে ৳${charges.inside_dhaka} এবং ঢাকার বাইরে ৳${charges.outside_dhaka}।`,
-  },
-  {
-    q: "অগ্রিম টাকা দিতে হবে?",
-    a: "না। সারা দেশে ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে, দেখে তারপর টাকা দিন।",
-  },
-  {
-    q: "অর্ডার বাতিল বা পরিবর্তন করা যাবে?",
-    a: "পণ্য পাঠানোর আগে ফোন বা মেসেজে জানালে অর্ডার বাতিল বা পরিবর্তন করা যাবে।",
-  },
-];
-
 export default async function ContactPage() {
-  const settings = await getSettings();
+  const [settings, { contactFaq }] = await Promise.all([getSettings(), getContent()]);
   const social = socialLinks(settings, settings.phone);
   const wa = social.whatsapp() ?? undefined;
   const cards = [
@@ -105,7 +86,7 @@ export default async function ContactPage() {
             <ContactForm />
           </div>
 
-          <Faq items={faq(settings.deliveryCharge)} />
+          <Faq items={fillFaq(contactFaq.items, settings.deliveryCharge)} />
         </RevealStack>
       </Container>
     </>

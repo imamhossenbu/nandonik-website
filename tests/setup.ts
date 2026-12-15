@@ -7,6 +7,10 @@ vi.mock("@/lib/api/catalog", async () => {
   const { SHOP } = await import("./fixtures/shop");
   return { getCatalog: async () => ({ products: SHOP.products, categories: SHOP.categories, changesAt: null }), getSettings: async () => SHOP.settings };
 });
+vi.mock("@/lib/api/content", async () => {
+  const { DEFAULTS } = await import("@/lib/content/defaults");
+  return { getContent: async () => DEFAULTS, getHomeReviews: async () => [], getProductReviews: async () => [] };
+});
 vi.mock("@/lib/shop-data", async () => {
   const { SHOP } = await import("./fixtures/shop");
   return { useShop: () => SHOP, ShopDataProvider: ({ children }: { children: React.ReactNode }) => children };

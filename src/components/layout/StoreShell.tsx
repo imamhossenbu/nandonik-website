@@ -2,6 +2,7 @@ import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { getAccount } from "@/lib/api/account";
 import { getCatalog, getSettings } from "@/lib/api/catalog";
+import { getContent } from "@/lib/api/content";
 import { ShopDataProvider } from "@/lib/shop-data";
 import { AccountSync } from "@/components/account/AccountSync";
 import { CartDrawer } from "./CartDrawer";
@@ -25,9 +26,9 @@ async function Visitor() {
 
 /** Header, footer, cart and shop data around every customer-facing page. The admin has its own frame. */
 export async function StoreShell({ children }: { children: React.ReactNode }) {
-  const [{ products, categories, changesAt }, settings] = await Promise.all([getCatalog(), getSettings()]);
+  const [{ products, categories, changesAt }, settings, { site }] = await Promise.all([getCatalog(), getSettings(), getContent()]);
   return (
-    <ShopDataProvider value={{ products, categories, settings }}>
+    <ShopDataProvider value={{ products, categories, settings, site }}>
       <OfferClock changesAt={changesAt} />
       <div className="contents print:hidden">
         <TopStrip />

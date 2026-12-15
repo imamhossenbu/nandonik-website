@@ -179,7 +179,7 @@ export function CheckoutForm() {
           <LocationPicker
             district={district}
             upazila={upazila}
-            showCharges
+            charges={charges}
             onDistrictChange={(v) => {
               if (v !== district) setValue("upazila", "", { shouldValidate: formState.isSubmitted });
               setValue("district", v, { shouldValidate: formState.isSubmitted });

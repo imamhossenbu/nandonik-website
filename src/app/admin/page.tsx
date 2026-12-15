@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Banknote, Clock3, PackageMinus, ReceiptText } from "lucide-react";
 import { AdminPage, PageSkeleton, Panel, panel } from "@/components/admin/AdminPage";
 import { DataList } from "@/components/admin/DataList";
+import { QuickConfirm } from "@/components/admin/OrderActions";
 import { SalesChart } from "@/components/admin/SalesChart";
 import { StatCard } from "@/components/admin/StatCard";
 import { StatusPill } from "@/components/admin/StatusPill";
@@ -81,7 +82,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
               { header: "ক্রেতা", cell: (o) => <><span className="text-ink block max-w-44 truncate">{o.customerName}</span><span className="text-muted text-xs">{o.district}</span></> },
               { header: "সময়", cell: (o) => <span className="text-muted whitespace-nowrap">{formatDate(o.createdAt, true)}</span>, className: "hidden 2xl:table-cell" },
               { header: "মোট", cell: (o) => <span className="font-semibold tabular-nums">{formatPrice(o.total)}</span>, className: "text-right" },
-              { header: "অবস্থা", cell: (o) => <StatusPill status={o.status} />, className: "text-right" },
+              { header: "অবস্থা", cell: (o) => <StatusPill status={o.status} /> },
+              { header: "কাজ", cell: (o) => (o.status === "pending" ? <QuickConfirm id={o.id} /> : <Link href={`/admin/orders/${o.id}`} className="text-cta text-xs font-medium hover:underline">দেখুন</Link>), className: "text-right" },
             ]}
             card={(o) => (
               <Link href={`/admin/orders/${o.id}`} className="flex items-center justify-between gap-3">

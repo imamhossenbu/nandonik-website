@@ -9,6 +9,8 @@ interface Props {
   title: string;
   confirmLabel: string;
   busy?: boolean;
+  /** Something in the dialog is still missing. */
+  blocked?: boolean;
   danger?: boolean;
   onConfirm: () => void;
   onClose: () => void;
@@ -16,7 +18,7 @@ interface Props {
 }
 
 /** Asks before something that cannot be undone. Mount it only while it is open. */
-export function ConfirmDialog({ title, confirmLabel, busy, danger, onConfirm, onClose, children }: Props) {
+export function ConfirmDialog({ title, confirmLabel, busy, blocked, danger, onConfirm, onClose, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   useDialogFocus(true, box, onClose);
   return (
@@ -27,7 +29,7 @@ export function ConfirmDialog({ title, confirmLabel, busy, danger, onConfirm, on
         <div className="text-muted mt-2 text-sm">{children}</div>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose} disabled={busy}>না, থাক</Button>
-          <Button variant="cta" onClick={onConfirm} disabled={busy} className={danger ? "bg-rose-600 hover:bg-rose-700" : undefined}>
+          <Button variant="cta" onClick={onConfirm} disabled={busy || blocked} className={danger ? "bg-rose-600 hover:bg-rose-700" : undefined}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" />} {confirmLabel}
           </Button>
         </div>

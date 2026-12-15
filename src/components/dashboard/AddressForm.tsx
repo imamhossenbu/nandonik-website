@@ -1,5 +1,6 @@
 "use client";
 
+import { useShop } from "@/lib/shop-data";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Home, Phone, Save, User } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export function AddressForm({ initial, title, defaultLocked, onSave, onCancel }: Props) {
+  const charges = useShop().settings.deliveryCharge;
   const { register, handleSubmit, control, formState, setValue } = useForm<AddressFormInput, unknown, AddressFormValues>({
     resolver: zodResolver(addressSchema),
     defaultValues: initial,
@@ -58,7 +60,7 @@ export function AddressForm({ initial, title, defaultLocked, onSave, onCancel }:
       <LocationPicker
         district={district}
         upazila={upazila}
-        showCharges
+        charges={charges}
         onDistrictChange={(v) => {
           if (v !== district) setValue("upazila", "", { shouldValidate: formState.isSubmitted });
           setValue("district", v, { shouldValidate: formState.isSubmitted });

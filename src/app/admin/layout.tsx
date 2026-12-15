@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminNav, AdminNavView } from "@/components/admin/AdminNav";
+import { LiveOrders } from "@/components/admin/LiveOrders";
 import { getBadges } from "@/lib/admin/stats";
 
 export const metadata: Metadata = { title: { template: "%s — নান্দনিক অ্যাডমিন", default: "অ্যাডমিন — নান্দনিক" }, robots: { index: false, follow: false } };
 
 async function Nav() {
-  return <AdminNav {...await getBadges()} />;
+  const badges = await getBadges();
+  return (
+    <>
+      <AdminNav {...badges} />
+      <LiveOrders />
+    </>
+  );
 }
 
 /** The frame only. Each page checks for an admin itself: a layout is not rendered again on every visit. */

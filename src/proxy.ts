@@ -13,6 +13,11 @@ function destination({ pathname, searchParams }: URL, signedIn: boolean): string
   return members ? `/account?next=${encodeURIComponent(pathname)}` : null;
 }
 
+const isAdminPage = (path: string) => path === "/admin" || path.startsWith("/admin/");
+
+/** No page lives here, so the visitor gets the normal 404. */
+const notFound = (request: NextRequest) => NextResponse.rewrite(new URL("/page-not-found", request.url));
+
 /** Keeps a signed-in visitor's session fresh and sends visitors to the page that fits them. */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -20,6 +25,7 @@ export async function proxy(request: NextRequest) {
   const move = (signedIn: boolean) => (request.method === "GET" ? destination(request.nextUrl, signedIn) : null);
   // Guests have nothing to refresh.
   if (!request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) {
+    if (isAdminPage(request.nextUrl.pathname)) return notFound(request);
     const to = move(false);
     return to ? NextResponse.redirect(new URL(to, request.url)) : response;
   }
@@ -35,6 +41,8 @@ export async function proxy(request: NextRequest) {
     },
   });
   const { data } = await supabase.auth.getClaims();
+  // Pages and actions check again; asking here as well lets strangers get a true 404 status.
+  if (isAdminPage(request.nextUrl.pathname) && !(data?.claims && (await supabase.rpc("is_admin")).data === true)) return notFound(request);
   const to = move(!!data?.claims);
   if (!to) return response;
   const redirect = NextResponse.redirect(new URL(to, request.url));

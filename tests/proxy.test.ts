@@ -1,9 +1,10 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const auth = vi.hoisted(() => ({ claims: null as null | { sub: string } }));
+const auth = vi.hoisted(() => ({ claims: null as null | { sub: string }, admin: false }));
 vi.mock("@supabase/ssr", () => ({
   createServerClient: (_u: string, _k: string, { cookies }: { cookies: { setAll: (l: unknown[]) => void } }) => ({
+    rpc: async () => ({ data: auth.admin }),
     auth: {
       getClaims: async () => {
         cookies.setAll([{ name: "sb-test", value: "refreshed", options: {} }]);
@@ -45,5 +46,14 @@ describe("proxy", () => {
   });
   it("never redirects a form action", async () => {
     expect(target(await visit("/account", { signedIn: true, method: "POST" }))).toBeNull();
+  });
+  it("answers /admin with a normal 404 for guests and customers, and opens it for an admin", async () => {
+    const hidden = (r: Response) => r.headers.get("x-middleware-rewrite") !== null;
+    expect(hidden(await visit("/admin"))).toBe(true);
+    auth.admin = false;
+    expect(hidden(await visit("/admin/orders", { signedIn: true }))).toBe(true);
+    auth.admin = true;
+    expect(hidden(await visit("/admin/orders", { signedIn: true }))).toBe(false);
+    expect(hidden(await visit("/administrator"))).toBe(false);
   });
 });

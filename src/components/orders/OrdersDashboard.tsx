@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import { CalendarDays, ChevronDown, CloudOff, PackageOpen, PackageSearch, ShoppingBag, Truck, Wallet } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
+import { Pagination } from "@/components/ui/Pagination";
 import { useFreshOrders } from "@/lib/hooks/useFreshOrders";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { cn } from "@/lib/utils/cn";
@@ -22,6 +23,7 @@ const TABS = [
   { key: "done", label: "সম্পন্ন", match: (o: Order) => o.status === "delivered" },
   { key: "cancelled", label: "বাতিল", match: (o: Order) => o.status === "cancelled" },
 ] as const;
+const ORDERS_PAGE = 10;
 type TabKey = (typeof TABS)[number]["key"];
 
 function Stat({ icon: Icon, label, value, testId, tone }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string; testId: string; tone: string }) {
@@ -114,6 +116,8 @@ export function OrdersDashboard() {
   const { loading, failed } = useFreshOrders();
   const raw = useOrdersStore((s) => s.orders);
   const [tab, setTab] = useState<TabKey>("all");
+  const [asked, setPage] = useState(1);
+  const top = useRef<HTMLDivElement>(null);
 
   const orders = useMemo(() => [...raw].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [raw]);
   const stats = useMemo(() => {
@@ -161,7 +165,10 @@ export function OrdersDashboard() {
     );
   }
 
-  const shown = orders.filter(TABS.find((t) => t.key === tab)!.match);
+  const found = orders.filter(TABS.find((t) => t.key === tab)!.match);
+  const pages = Math.max(1, Math.ceil(found.length / ORDERS_PAGE));
+  const page = Math.min(asked, pages);
+  const shown = found.slice((page - 1) * ORDERS_PAGE, page * ORDERS_PAGE);
 
   return (
     <div className="space-y-6">
@@ -172,7 +179,7 @@ export function OrdersDashboard() {
         <Stat icon={PackageOpen} label="কেনা পণ্য" value={formatNumber(stats.items)} testId="stat-items" tone="bg-emerald-50 text-emerald-600" />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div ref={top} className="flex scroll-mt-28 flex-wrap items-center justify-between gap-3">
         <div role="tablist" aria-label="অর্ডার ফিল্টার" className="flex gap-1 overflow-x-auto rounded-full bg-white p-1 ring-1 ring-navy/8">
           {TABS.map((t) => {
             const n = orders.filter(t.match).length;
@@ -183,7 +190,7 @@ export function OrdersDashboard() {
                 role="tab"
                 type="button"
                 aria-selected={selected}
-                onClick={() => setTab(t.key)}
+                onClick={() => { setTab(t.key); setPage(1); }}
                 className={cn("relative shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors", selected ? "text-white" : "text-gray-600 hover:text-navy")}
               >
                 {selected && <motion.span layoutId="orders-tab" className="bg-navy absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
@@ -203,6 +210,7 @@ export function OrdersDashboard() {
         </AnimatePresence>
         {shown.length === 0 && <p className="rounded-xl bg-white px-6 py-10 text-center text-sm text-gray-600 ring-1 ring-navy/8">এই তালিকায় কোনো অর্ডার নেই</p>}
       </motion.div>
+      <Pagination page={page} pages={pages} onPage={(n) => { setPage(n); top.current?.scrollIntoView({ block: "start", behavior: "smooth" }); }} />
     </div>
   );
 }

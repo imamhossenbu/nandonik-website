@@ -3,7 +3,7 @@ import { normalizePhone } from "@/lib/utils/phone";
 
 export { linkWith, type Params } from "./link";
 
-export const PER_PAGE = 25;
+export const PER_PAGE = 10;
 
 /** A PostgREST `or` filter for rows where any column contains `text`, with no character acting as a wildcard. */
 export function textFilter(columns: string[], text: string): string {

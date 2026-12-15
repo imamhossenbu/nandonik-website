@@ -20,6 +20,7 @@ export function CatalogResults(props: Props) {
   const sp = useSearchParams();
   const shop = useShop();
   const { categories } = shop;
+  const page = Math.max(1, Math.trunc(Number(sp.get("page"))) || 1);
   const current = parseProductQuery(Object.fromEntries(sp.entries()));
 
   if (props.kind === "category") {
@@ -35,6 +36,7 @@ export function CatalogResults(props: Props) {
         facets={facetsFor(shop, { category: category.slug })}
         basePath={`/category/${category.slug}`}
         current={rest}
+        page={page}
         lockCategory
       />
     );
@@ -57,6 +59,7 @@ export function CatalogResults(props: Props) {
       facets={facetsFor(shop, { q: current.q, category: current.category })}
       basePath={props.kind === "search" ? "/search" : "/shop"}
       current={current}
+      page={page}
     />
   );
 }

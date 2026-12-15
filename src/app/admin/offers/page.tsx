@@ -6,11 +6,12 @@ import { AdminPage, PageSkeleton, panel } from "@/components/admin/AdminPage";
 import { DataList } from "@/components/admin/DataList";
 import { EndOffer } from "@/components/admin/EndOffer";
 import { OFFER_STATE, OfferPill, offerText } from "@/components/admin/OfferPill";
+import { Pager } from "@/components/admin/Pager";
 import { Tabs } from "@/components/admin/Tabs";
 import { Thumb } from "@/components/admin/Thumb";
 import { buttonClasses } from "@/components/ui/Button";
 import { listAllProducts, type AdminOffer, type AdminProduct, type OfferState } from "@/lib/admin/catalog";
-import { linkWith, one } from "@/lib/admin/search";
+import { linkWith, one, PER_PAGE, toPage } from "@/lib/admin/search";
 import { formatDate, formatPrice } from "@/lib/utils/format";
 import { salePrice } from "@/lib/utils/offer";
 
@@ -30,11 +31,14 @@ const Actions = ({ p }: { p: Row }) => (
 );
 
 async function Offers({ searchParams }: { searchParams: PageProps<"/admin/offers">["searchParams"] }) {
-  const want = one((await searchParams).state);
+  const sp = await searchParams;
+  const want = one(sp.state);
+  const page = toPage(sp.page);
   const all = (await listAllProducts()).filter((p): p is Row => p.offer !== null);
   const count = (s: OfferState) => all.filter((p) => p.offer.state === s).length;
   const state = STATES.find((s) => s === want) ?? "running";
-  const rows = all.filter((p) => p.offer.state === state).sort((a, b) => a.offer.ends.localeCompare(b.offer.ends));
+  const found = all.filter((p) => p.offer.state === state).sort((a, b) => a.offer.ends.localeCompare(b.offer.ends));
+  const rows = found.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   return (
     <AdminPage title="অফার" actions={<Link href={`${PATH}/new`} className={buttonClasses({ variant: "cta" })}><Plus className="h-4 w-4" /> নতুন অফার</Link>}>
       <Tabs label="অফারের অবস্থা" tabs={STATES.map((s) => ({ href: linkWith(PATH, {}, { state: s === "running" ? "" : s }), text: OFFER_STATE[s].label, count: count(s), active: s === state }))} />
@@ -58,6 +62,7 @@ async function Offers({ searchParams }: { searchParams: PageProps<"/admin/offers
             </div>
           )}
         />
+        <Pager path={PATH} params={{ state: state === "running" ? "" : state }} page={page} total={found.length} />
       </section>
     </AdminPage>
   );

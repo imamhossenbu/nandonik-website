@@ -94,6 +94,11 @@ sends it through the owner's Gmail account. Moving to a domain address later
 means changing settings only. Emails are Bangla, carry the code, and contain no
 link. Sending is rate limited.
 
+Owner's request: a fresh email template whose 6-digit code is easy to copy.
+Email apps do not run scripts, so a working "copy" button is impossible; instead
+the code is one unbroken piece of text in a large box that selects in one tap,
+and it is also in the subject line. The code screen accepts a pasted code.
+
 ## Ordering rules
 
 - One database function places an order, in a single transaction. The browser

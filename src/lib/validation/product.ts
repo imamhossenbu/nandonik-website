@@ -36,6 +36,10 @@ const variantSchema = z
 
 const common = {
   id: z.string().nullable(),
+  /** Made by the form of a new product, so sending it twice cannot make two. */
+  newId: z.uuid().nullable(),
+  /** When the product was last saved, as the form saw it; an older form is refused. */
+  version: z.string().nullable(),
   name: z.string().trim().min(2, "পণ্যের নাম দিন").max(150, "নাম 150 অক্ষরের মধ্যে রাখুন"),
   slug: z.union([z.literal(""), slug]),
   categoryId: z.string().min(1, "ক্যাটাগরি বেছে নিন"),
@@ -86,6 +90,8 @@ export interface VariantForm {
 
 export interface ProductForm {
   id: string | null;
+  newId: string | null;
+  version: string | null;
   name: string;
   slug: string;
   categoryId: string;
@@ -142,6 +148,8 @@ export const stockSchema = z.object({
   seen: z.number().int(),
   reason: z.enum(["restock", "return", "damage", "correct"]),
   note: z.string().trim().max(200, "নোট 200 অক্ষরের মধ্যে রাখুন"),
+  /** Names this change, so sending it twice counts once. */
+  key: z.uuid(),
 });
 export type StockForm = Omit<z.input<typeof stockSchema>, "qty"> & { qty: string };
 

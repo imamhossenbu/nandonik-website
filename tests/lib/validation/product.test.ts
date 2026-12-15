@@ -3,7 +3,7 @@ import { offerSchema, productSchema, settingsSchema } from "@/lib/validation/pro
 
 const variant = { id: null, label: "লাল", colorHex: "#aa0000", price: "200", compareAtPrice: "", stock: "3", seenStock: 0, image: null };
 const input = {
-  id: null, name: "ছাতা", slug: "", categoryId: "c", description: "", images: ["/a.jpg"], variantType: null, basePrice: "৫৫০", compareAtPrice: "", stock: "10", seenStock: 0,
+  id: null, newId: null, version: null, name: "ছাতা", slug: "", categoryId: "c", description: "", images: ["/a.jpg"], variantType: null, basePrice: "৫৫০", compareAtPrice: "", stock: "10", seenStock: 0,
   lowAt: "5", isFeatured: false, isNew: false, isVisible: true, variants: [],
 };
 const errors = (schema: typeof productSchema | typeof offerSchema | typeof settingsSchema, v: unknown) => {

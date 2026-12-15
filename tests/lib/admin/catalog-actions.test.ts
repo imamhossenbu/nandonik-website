@@ -8,11 +8,11 @@ vi.mock("next/cache", () => ({ updateTag: m.updateTag }));
 import { adjustStock, clearOffer, deleteCategory, deleteProduct, saveCategory, saveOffer, saveProduct, saveSettings, sortCategories } from "@/lib/admin/actions/catalog";
 
 const product = {
-  id: null, name: "ছাতা", slug: "", categoryId: "c", description: "", images: [], variantType: null, basePrice: "550", compareAtPrice: "", stock: "10", seenStock: 0,
+  id: null, newId: "6f1c1e5e-6d1e-4c38-9a0c-0d0f5c3c2b11", version: null, name: "ছাতা", slug: "", categoryId: "c", description: "", images: [], variantType: null, basePrice: "550", compareAtPrice: "", stock: "10", seenStock: 0,
   lowAt: "5", isFeatured: false, isNew: false, isVisible: true, variants: [],
 };
 const offer = { products: ["p"], kind: "percent" as const, value: "20", starts: "2026-12-15T10:00", ends: "2099-12-16T10:00", countdown: true };
-const stock = { productId: "p", variantId: null, mode: "add" as const, qty: "5", seen: 3, reason: "restock" as const, note: "" };
+const stock = { productId: "p", variantId: null, mode: "add" as const, qty: "5", seen: 3, reason: "restock" as const, note: "", key: "6f1c1e5e-6d1e-4c38-9a0c-0d0f5c3c2b12" };
 const category = { id: null, name: "আতর", slug: "attar", image: "", isVisible: true };
 const settings = { phone: "", email: "", address: "", whatsapp: "", facebookPage: "", inside: "80", outside: "120", alertEmail: "" };
 /** A chain that answers every step with itself and resolves to `result`. */
@@ -51,6 +51,18 @@ describe("catalogue actions", () => {
     m.rpc.mockResolvedValue({ data: { ok: false, reason: "slug" }, error: null });
     expect(await saveProduct({ ...product, slug: "chata" })).toMatchObject({ ok: false, fields: { slug: expect.any(String) } });
     expect(m.updateTag).not.toHaveBeenCalled();
+  });
+
+  it("passes on what makes a repeated save harmless", async () => {
+    await saveProduct({ ...product, id: "p", version: "2026-12-15T10:00:00.123456+00:00" });
+    expect(m.rpc.mock.calls[0][1].p).toMatchObject({ newId: product.newId, version: "2026-12-15T10:00:00.123456+00:00" });
+    await adjustStock(stock);
+    expect(m.rpc.mock.calls[1][1].p_key).toBe(stock.key);
+  });
+
+  it("says when a new product was already saved", async () => {
+    m.rpc.mockResolvedValue({ data: { ok: false, reason: "saved" }, error: null });
+    expect(await saveProduct(product)).toMatchObject({ ok: false, error: expect.stringContaining("আগেই যোগ হয়েছে") });
   });
 
   it("says whether a product was deleted or only hidden", async () => {

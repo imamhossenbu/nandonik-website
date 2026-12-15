@@ -33,6 +33,7 @@ export interface ProductRow extends OfferColumns {
   is_visible: boolean;
   created_at: string;
   low_at: number;
+  updated_at: string;
   offer_countdown: boolean;
   product_variants: VariantRow[];
 }

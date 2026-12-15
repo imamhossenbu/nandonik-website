@@ -23,10 +23,10 @@ export function useFreshOrders(): { loading: boolean; failed: boolean } {
       }
       const saved = useOrdersStore.getState().orders;
       if (saved.length === 0) return;
-      const fresh = await loadDeviceOrders(saved.slice(0, 20).map((o) => ({ orderNumber: o.orderNumber, phone: o.phone })));
+      const fresh = await loadDeviceOrders(saved.slice(0, 20).map((o) => o.id));
       if (stale) return;
-      const byNumber = new Map(fresh.map((o) => [o.orderNumber, o]));
-      useOrdersStore.setState((s) => ({ orders: s.orders.map((o) => byNumber.get(o.orderNumber) ?? o) }));
+      const byId = new Map(fresh.map((o) => [o.id, o]));
+      useOrdersStore.setState((s) => ({ orders: s.orders.map((o) => byId.get(o.id) ?? o) }));
     };
     load().catch(() => !stale && setResult("failed"));
     return () => {

@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { toEnglishDigits } from "@/lib/utils/digits";
-import { normalizePhone } from "@/lib/utils/phone";
 import type { CheckoutInput } from "./checkout";
 
 export const orderLinesSchema = z.object({
@@ -30,10 +29,8 @@ export interface ChangedLine {
   available: boolean;
 }
 
-export interface OrderPair {
-  orderNumber: string;
-  phone: string;
-}
-
 export const normalizeOrderNumber = (raw: string) => toEnglishDigits(raw).replace(/\s+/g, "").toUpperCase();
-export const normalizePair = (p: OrderPair): OrderPair => ({ orderNumber: normalizeOrderNumber(String(p.orderNumber)), phone: normalizePhone(String(p.phone)) });
+
+const MAX_DEVICE_ORDERS = 20;
+/** Ids of orders saved on a device. An id cannot be guessed, unlike an order number, so holding one is the proof. */
+export const deviceOrderIds = (raw: unknown): string[] => (Array.isArray(raw) ? raw : []).filter((id): id is string => z.uuid().safeParse(id).success).slice(0, MAX_DEVICE_ORDERS);

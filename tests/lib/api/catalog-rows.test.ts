@@ -3,7 +3,7 @@ import { toProduct, toSettings } from "@/lib/api/rows";
 
 const row = {
   id: "p", name: "আতর", slug: "atar", category_id: "c", description: "", images: ["/a.jpg"], base_price: 300, compare_at_price: null, variant_type: "size", stock: 0,
-  is_featured: false, is_new: true, is_visible: true, created_at: "2026-12-01T10:00:00Z", low_at: 5,
+  is_featured: false, is_new: true, is_visible: true, created_at: "2026-12-01T10:00:00Z", updated_at: "2026-12-01T10:00:00Z", low_at: 5,
   offer_kind: null, offer_value: null, offer_starts: null, offer_ends: null, offer_countdown: true,
   product_variants: [
     { id: "v2", product_id: "p", label: "6ml", color_hex: null, price: 550, compare_at_price: 700, stock: 2, image: null, position: 1 },

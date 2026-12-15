@@ -22,7 +22,7 @@ vi.mock("@/lib/supabase/server", () => {
 import { importDevice, saveAddress, saveAvatar } from "@/lib/actions/account";
 
 const home = { label: "বাসা", name: "করিম মিয়া", phone: "০১৮১২৩৪৫৬৭৮", district: "খুলনা", upazila: "দাকোপ", address: "বাড়ি 9, বাজার রোড", makeDefault: true };
-const device = { orders: [{ orderNumber: "NDK-123456", phone: "01812345678" }], addresses: [home], profile: null };
+const device = { orders: ["6f1c1e5e-6d1e-4c38-9a0c-0d0f5c3c2b11"], addresses: [home], profile: null };
 
 beforeEach(() => {
   m.user = { id: "u1", email: "a@example.com" };
@@ -35,7 +35,7 @@ beforeEach(() => {
 describe("account actions", () => {
   it("attaches guest orders and copies addresses into an empty account", async () => {
     await importDevice(device);
-    expect(m.rpc).toHaveBeenCalledWith("claim_orders", { p_user: "u1", p_pairs: device.orders });
+    expect(m.rpc).toHaveBeenCalledWith("claim_orders", { p_user: "u1", p_ids: device.orders });
     expect(m.inserted).toEqual([expect.objectContaining({ user_id: "u1", phone: "01812345678", upazila: "দাকোপ" })]);
   });
   it("copies no addresses into an account that has its own", async () => {

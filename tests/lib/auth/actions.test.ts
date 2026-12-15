@@ -146,10 +146,21 @@ describe("password reset", () => {
     expect(h.verifyOtp).not.toHaveBeenCalled();
   });
 
-  it("sets the password and signs out other devices", async () => {
+  it("sets the password and stays signed in, because storing a password ends every session", async () => {
+    let session = false;
+    h.verifyOtp.mockImplementation(async () => ((session = true), { data: { user: { id: "u1" } }, error: null }));
+    h.updateUserById.mockImplementation(async () => ((session = false), { error: null }));
+    h.signIn.mockImplementation(async () => ((session = true), { data: {}, error: null }));
     expect((await resetPassword({ email: "a@b.co", code: "123456", password: "newpass12" })).ok).toBe(true);
     expect(h.updateUserById).toHaveBeenCalledWith("u1", { password: "newpass12" });
-    expect(h.signOut).toHaveBeenCalledWith({ scope: "others" });
+    expect(h.signIn).toHaveBeenCalledWith({ email: "a@b.co", password: "newpass12" });
+    expect(session).toBe(true);
+  });
+
+  it("asks for a login when the new password is stored but signing in fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    h.signIn.mockResolvedValue({ data: {}, error: { code: "over_request_rate_limit", message: "x" } });
+    expect(await resetPassword({ email: "a@b.co", code: "123456", password: "newpass12" })).toMatchObject({ ok: false, error: expect.stringContaining("লগইন") });
   });
 });
 
@@ -169,5 +180,6 @@ describe("changePassword", () => {
     h.user.current = { id: "u1", email: "a@b.co" };
     expect((await changePassword({ current: "old", next: "newpass12" })).ok).toBe(true);
     expect(h.updateUserById).toHaveBeenCalledWith("u1", { password: "newpass12" });
+    expect(h.signIn).toHaveBeenLastCalledWith({ email: "a@b.co", password: "newpass12" });
   });
 });

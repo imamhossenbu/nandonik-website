@@ -6,7 +6,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { allow } from "@/lib/rate-limit";
 import { adminClient } from "@/lib/supabase/admin";
 import { serverClient } from "@/lib/supabase/server";
-import { normalizePair, type OrderPair } from "@/lib/validation/order";
+import { deviceOrderIds } from "@/lib/validation/order";
 import { addressSchema, profileSchema, type AddressFormInput, type ProfileInput } from "@/lib/validation/profile";
 
 const MAX_ADDRESSES = 20;
@@ -92,12 +92,12 @@ export async function saveAvatar(form: FormData): Promise<ActionResult<{ url: st
  * First login on a device: attach the guest orders placed here, and copy the addresses and
  * name saved here if the account has none of its own.
  */
-export async function importDevice(input: { orders: OrderPair[]; addresses: AddressFormInput[]; profile: { name: string; phone: string } | null }): Promise<Account | null> {
+export async function importDevice(input: { orders: string[]; addresses: AddressFormInput[]; profile: { name: string; phone: string } | null }): Promise<Account | null> {
   const user = await getSessionUser();
   if (!user) return null;
-  const pairs = (Array.isArray(input.orders) ? input.orders : []).slice(0, 20).map(normalizePair);
-  if (pairs.length > 0 && (await allow(`claim-device:${user.id}`, 5, 3600))) {
-    const { error } = await adminClient().rpc("claim_orders", { p_user: user.id, p_pairs: pairs });
+  const ids = deviceOrderIds(input.orders);
+  if (ids.length > 0 && (await allow(`claim-device:${user.id}`, 5, 3600))) {
+    const { error } = await adminClient().rpc("claim_orders", { p_user: user.id, p_ids: ids });
     if (error) console.error("claim_orders failed:", error.message);
   }
   const account = await getAccount();

@@ -33,12 +33,12 @@ beforeEach(() => {
 
 describe("AccountSync", () => {
   it("hands this device's guest orders and addresses over on first login, default address first", async () => {
-    useOrdersStore.setState({ orders: [makeOrder()] });
+    useOrdersStore.setState({ orders: [makeOrder({ id: "o1" })] });
     useAddressStore.setState({ addresses: [{ ...home, id: "a", label: "অফিস" }, { ...home, id: "b" }], defaultId: "b", seeded: true });
     render(<AccountSync account={{ ...account, addresses: [], defaultId: null }} />);
     await waitFor(() => expect(useSessionStore.getState().status).toBe("member"));
     const sent = server.importDevice.mock.calls[0][0];
-    expect(sent.orders).toEqual([{ orderNumber: makeOrder().orderNumber, phone: makeOrder().phone }]);
+    expect(sent.orders).toEqual(["o1"]);
     expect(sent.addresses[0]).toMatchObject({ label: "বাসা", makeDefault: true });
     expect(useAddressStore.getState().addresses.map((a) => a.id)).toEqual(["srv-1"]);
     expect(useProfileStore.getState()).toMatchObject({ ownerId: "u1", profile: { name: "করিম" } });

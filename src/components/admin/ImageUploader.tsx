@@ -6,12 +6,13 @@ import { browserClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils/cn";
 import { shrinkPhoto } from "@/lib/utils/image";
 import { Thumb } from "./Thumb";
+import { uuid } from "@/lib/utils/uuid";
 
 /** Shrinks a photo on this device and stores it. The database lets only an admin write there. */
 async function upload(file: File): Promise<string> {
   const photo = await shrinkPhoto(file);
   const bucket = browserClient().storage.from("products");
-  const name = `${crypto.randomUUID()}.${photo.type === "image/webp" ? "webp" : "jpg"}`;
+  const name = `${uuid()}.${photo.type === "image/webp" ? "webp" : "jpg"}`;
   const { error } = await bucket.upload(name, photo, { contentType: photo.type, cacheControl: "31536000" });
   if (error) {
     console.error("upload:", error.message);

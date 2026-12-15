@@ -114,7 +114,7 @@ export async function getProductForm(id: string): Promise<{ form: ProductForm; o
   return {
     offer: toOffer(r, Date.now()),
     form: {
-      id: r.id, name: r.name, slug: r.slug, categoryId: r.category_id, description: r.description, images: r.images,
+      id: r.id, newId: null, version: r.updated_at, name: r.name, slug: r.slug, categoryId: r.category_id, description: r.description, images: r.images,
       variantType: r.product_variants.length ? (r.variant_type as "size" | "color") : null,
       basePrice: text(r.base_price), compareAtPrice: text(r.compare_at_price), stock: text(r.stock), seenStock: r.stock, lowAt: text(r.low_at),
       isFeatured: r.is_featured, isNew: r.is_new, isVisible: r.is_visible,

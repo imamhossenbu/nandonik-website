@@ -18,7 +18,9 @@ const product = (o: Json = {}) => ({
   id: null, name: "নতুন পণ্য", slug: `t-${randomUUID()}`, categoryId: "t-cat", description: "", images: ["/x.jpg"], variantType: null, basePrice: 150, compareAtPrice: null,
   stock: 7, seenStock: 0, lowAt: 5, isFeatured: false, isNew: true, isVisible: true, variants: [], ...o,
 });
-const save = (q: Query, p: Json, actor: string | null = null) => call(q, "save_product", JSON.stringify(p), actor);
+const version = async (q: Query, id: string) => (await q<Json>("select updated_at::text v from public.products where id = $1", [id]))[0]?.v;
+/** Saves a form that was opened just now, unless it brings its own version. */
+const save = async (q: Query, p: Json, actor: string | null = null) => call(q, "save_product", JSON.stringify({ version: p.id ? await version(q, p.id as string) : null, ...p }), actor);
 
 test("a product and its variants are saved together, or not at all", () =>
   withTx(async (q) => {
@@ -65,6 +67,43 @@ test("saving an old form does not bring back stock that was sold meanwhile", () 
     expect(await stock(q, id)).toBe(7);
     await save(q, { ...form, stock: 15 }); // five more arrived
     expect(await stock(q, id)).toBe(12);
+  }));
+
+test("saving the same form twice changes the stock once", () =>
+  withTx(async (q) => {
+    const id = await makeProduct(q, { stock: 10 });
+    const form = product({ id, slug: id, stock: 15, seenStock: 10, version: await version(q, id) });
+    expect((await save(q, form)).ok).toBe(true);
+    expect(await save(q, form)).toEqual({ ok: false, reason: "stale" });
+    expect(await stock(q, id)).toBe(15);
+  }));
+
+test("a sale does not make an open product form out of date", () =>
+  withTx(async (q) => {
+    const id = await makeProduct(q, { stock: 10 });
+    const form = product({ id, slug: id, stock: 10, seenStock: 10, version: await version(q, id) });
+    await place(q, order(id, 100, 3));
+    expect((await save(q, form)).ok).toBe(true);
+    expect(await stock(q, id)).toBe(7);
+  }));
+
+test("a new product sent twice is made once", () =>
+  withTx(async (q) => {
+    await makeProduct(q);
+    const newId = randomUUID();
+    expect(await save(q, product({ newId }))).toEqual({ ok: true, id: newId });
+    expect(await save(q, product({ newId }))).toEqual({ ok: false, reason: "saved" });
+    expect(await q("select 1 from public.products where id = $1", [newId])).toHaveLength(1);
+  }));
+
+test("the same stock change sent twice counts once", () =>
+  withTx(async (q) => {
+    const id = await makeProduct(q, { stock: 10 });
+    const add = (key: string) => call(q, "adjust_stock", id, null, "add", 5, null, "restock", "", null, key);
+    const key = randomUUID();
+    expect(await add(key)).toEqual({ ok: true, stock: 15 });
+    expect(await add(key)).toEqual({ ok: true, stock: 15 });
+    expect(await add(randomUUID())).toEqual({ ok: true, stock: 20 });
   }));
 
 test("every change of stock leaves one line in the history", () =>

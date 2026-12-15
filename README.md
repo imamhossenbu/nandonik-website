@@ -14,6 +14,8 @@ npm run dev                  # http://localhost:3000
 
 Make the first admin: register on the site, then `npm run make-admin -- <email>`. The admin panel is at `/admin`.
 
+To look around with sample orders, messages and offers: `npm run demo -- add` (prints an admin login). `npm run demo -- clean` removes all of it and returns the stock. Never use it on a shop that is open.
+
 ## Check it
 
 | Command | What it does |

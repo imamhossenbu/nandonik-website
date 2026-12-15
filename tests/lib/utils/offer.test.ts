@@ -8,7 +8,7 @@ const offer = { offer_kind: "percent", offer_value: 20, offer_starts: "2026-12-1
 const none = { offer_kind: null, offer_value: null, offer_starts: null, offer_ends: null };
 const row = (o: Partial<ProductRow> = {}): ProductRow => ({
   id: "p", name: "ছাতা", slug: "p", category_id: "c", description: "", images: ["/a.jpg"], base_price: 500, compare_at_price: null, variant_type: null, stock: 3,
-  is_featured: false, is_new: false, is_visible: true, created_at: "2026-01-01T00:00:00Z", low_at: 5, offer_countdown: true, ...none, product_variants: [], ...o,
+  is_featured: false, is_new: false, is_visible: true, created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z", low_at: 5, offer_countdown: true, ...none, product_variants: [], ...o,
 });
 
 describe("offers", () => {

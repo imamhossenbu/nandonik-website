@@ -197,15 +197,15 @@ test("tracking is limited per visitor", () =>
     expect(await call(q, "track_order", "NDK-000000", "01799999999", "t2")).toEqual({ ok: false, reason: "rate_limited" });
   }));
 
-test("claiming attaches matching guest orders only", () =>
+test("claiming attaches this device's guest orders, also after the shop corrected the mobile", () =>
   withTx(async (q) => {
     const p = await makeProduct(q);
     const [a, b] = [await makeUser(q), await makeUser(q)];
     const guest = (await place(q, input([item(p)]))).order;
     const owned = (await place(q, input([item(p)]), b)).order;
-    const pair = (o: Json, ph = o.phone) => ({ orderNumber: o.orderNumber, phone: ph });
-    expect(await call(q, "claim_orders", a, JSON.stringify([pair(guest, "01799999999"), pair(owned)]))).toBe(0);
-    expect(await call(q, "claim_orders", a, JSON.stringify([pair(guest)]))).toBe(1);
+    expect((await edit(q, guest.id, { phone: "01799999999" })).ok).toBe(true);
+    expect(await call(q, "claim_orders", a, [owned.id, randomUUID()])).toBe(0);
+    expect(await call(q, "claim_orders", a, [guest.id])).toBe(1);
     const rows = await q("select id, user_id from public.orders where id = any($1)", [[guest.id, owned.id]]);
     expect(rows).toEqual(expect.arrayContaining([{ id: guest.id, user_id: a }, { id: owned.id, user_id: b }]));
   }));

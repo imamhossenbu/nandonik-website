@@ -59,19 +59,29 @@ export async function register(input: RegisterInput): Promise<ActionResult<Login
   return v.success ? sendSignupCode(v.data) : invalid(v.error);
 }
 
+/** Storing a password ends every session of the account, this one too, so sign in again with the new one. */
+async function storePassword(user: { id: string; email: string }, password: string): Promise<ActionResult> {
+  const updated = await adminClient().auth.admin.updateUserById(user.id, { password });
+  if (updated.error) {
+    console.error("password not stored:", updated.error.message);
+    return fail(SERVER_ERROR);
+  }
+  const { auth } = await serverClient();
+  const { error } = await auth.signInWithPassword({ email: user.email, password });
+  if (!error) return done(null);
+  console.error("no login after a new password:", error.message);
+  await auth.signOut({ scope: "local" });
+  return fail("নতুন পাসওয়ার্ড সেভ হয়েছে। এবার সেটি দিয়ে লগইন করুন");
+}
+
 /** Checks a code and signs the visitor in, then stores the password of whoever held the code. */
 async function enterCode(v: z.output<typeof codeSchema>) {
   if (!(await allow(`code-try:${v.email}`, 5, 900)) || !(await allow(`code-try-ip:${await clientIp()}`, 30, 900))) return fail(TOO_MANY);
   const supabase = await serverClient();
   const { data, error } = await supabase.auth.verifyOtp({ email: v.email, token: v.code, type: "email" });
   if (error || !data.user) return fail(BAD_CODE, { code: BAD_CODE });
-  const updated = await adminClient().auth.admin.updateUserById(data.user.id, { password: v.password });
-  if (updated.error) {
-    console.error("password not stored:", updated.error.message);
-    return fail(SERVER_ERROR);
-  }
-  await supabase.auth.signOut({ scope: "others" });
-  return done(data.user);
+  const stored = await storePassword({ id: data.user.id, email: v.email }, v.password);
+  return stored.ok ? done(data.user) : stored;
 }
 
 export async function verifyRegistration(input: CodeInput): Promise<ActionResult> {
@@ -135,10 +145,7 @@ export async function changePassword(input: { current: string; next: string }): 
   if (!(await allow(`password:${user.id}`, 5, 900))) return fail(TOO_MANY);
   const { error } = await publicClient().auth.signInWithPassword({ email: user.email, password: String(input.current) });
   if (error) return fail("বর্তমান পাসওয়ার্ড ভুল", { current: "বর্তমান পাসওয়ার্ড ভুল" });
-  const updated = await adminClient().auth.admin.updateUserById(user.id, { password: next.data });
-  if (updated.error) return fail(SERVER_ERROR);
-  await (await serverClient()).auth.signOut({ scope: "others" });
-  return done(null);
+  return storePassword(user, next.data);
 }
 
 export async function logout(): Promise<void> {

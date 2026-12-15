@@ -13,6 +13,7 @@
     "db:migrate": "tsx --env-file=.env.local scripts/db.ts migrate",
     "db:seed": "tsx --env-file=.env.local scripts/db.ts seed",
     "make-admin": "tsx --env-file=.env.local scripts/make-admin.ts",
+    "demo": "tsx --env-file=.env.local scripts/demo.ts",
     "test:db": "vitest run --config vitest.db.config.ts"
   },
   "dependencies": {

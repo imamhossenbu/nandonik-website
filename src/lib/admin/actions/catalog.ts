@@ -26,6 +26,7 @@ export async function saveProduct(input: ProductForm): Promise<ActionResult<{ id
   if (error) return broken("save_product", error);
   if (!data.ok) {
     if (data.reason === "slug") return fail(SLUG_TAKEN, { slug: SLUG_TAKEN });
+    if (data.reason === "saved") return fail("পণ্যটি আগেই যোগ হয়েছে। পণ্যের তালিকা থেকে খুলে দেখুন");
     if (data.reason === "label") return fail("দুটি অপশনের নাম একই");
     if (data.reason === "category") return fail("ক্যাটাগরিটি আর নেই, অন্য একটি বেছে নিন", { categoryId: "অন্য একটি বেছে নিন" });
     return fail("পণ্যটি এর মধ্যে অন্য জায়গা থেকে বদলেছে। পাতাটি নতুন করে খুলে আবার চেষ্টা করুন");
@@ -53,7 +54,7 @@ export async function adjustStock(input: StockForm): Promise<ActionResult<{ stoc
   const s = v.data;
   if (s.mode !== "set" && s.qty === 0) return fail("কয়টি তা লিখুন", { qty: "কয়টি তা লিখুন" });
   const { data, error } = await a.db.rpc("adjust_stock", {
-    p_product: s.productId, p_variant: s.variantId, p_mode: s.mode, p_qty: s.qty, p_seen: s.seen, p_reason: s.reason, p_note: s.note, p_actor: a.admin.id,
+    p_product: s.productId, p_variant: s.variantId, p_mode: s.mode, p_qty: s.qty, p_seen: s.seen, p_reason: s.reason, p_note: s.note, p_actor: a.admin.id, p_key: s.key,
   });
   if (error) return broken("adjust_stock", error);
   // Also after a refusal: the stock on the screen was out of date.

@@ -12,7 +12,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { serverClient } from "@/lib/supabase/server";
 import { normalizePhone } from "@/lib/utils/phone";
 import { checkoutSchema } from "@/lib/validation/checkout";
-import { normalizeOrderNumber, normalizePair, orderLinesSchema, type ChangedLine, type OrderPair, type PlaceOrderInput } from "@/lib/validation/order";
+import { deviceOrderIds, normalizeOrderNumber, orderLinesSchema, type ChangedLine, type PlaceOrderInput } from "@/lib/validation/order";
 import type { Order } from "@/types";
 
 export type PlaceOrderResult = { ok: true; order: Order } | { ok: false; reason: "changed"; lines: ChangedLine[] } | { ok: false; reason: "error"; error: string };
@@ -62,19 +62,16 @@ export async function trackOrder(orderNumber: string, phone: string): Promise<Ac
   return data.ok ? done(data.order) : fail("অনেকবার খোঁজা হয়েছে, 10 মিনিট পর আবার চেষ্টা করুন");
 }
 
-const MAX_PAIRS = 20;
-
-/** Current state of guest orders placed on this device. Each pair must match, as in tracking. */
-export async function loadDeviceOrders(raw: OrderPair[]): Promise<Order[]> {
-  const pairs = (Array.isArray(raw) ? raw : []).slice(0, MAX_PAIRS).map(normalizePair);
-  if (pairs.length === 0 || !(await allow(`device-orders:${await clientIp()}`, 20, 600))) return [];
-  const { data, error } = await adminClient().from("orders").select(ORDER_COLUMNS).in("order_number", pairs.map((p) => p.orderNumber));
+/** Current state of guest orders placed on this device. */
+export async function loadDeviceOrders(raw: string[]): Promise<Order[]> {
+  const ids = deviceOrderIds(raw);
+  if (ids.length === 0 || !(await allow(`device-orders:${await clientIp()}`, 20, 600))) return [];
+  const { data, error } = await adminClient().from("orders").select(ORDER_COLUMNS).in("id", ids);
   if (error) {
     console.error("device orders failed:", error.message);
     return [];
   }
-  const phones = new Map(pairs.map((p) => [p.orderNumber, p.phone]));
-  return (data as unknown as OrderRow[]).filter((o) => phones.get(o.order_number) === o.phone).map(toOrder);
+  return (data as unknown as OrderRow[]).map(toOrder);
 }
 
 /** The signed-in customer's orders, newest first. */

@@ -23,7 +23,7 @@ type Row = AdminProduct & { offer: AdminOffer };
 const offerPrice = (p: Row) => salePrice(p.price, { offer_kind: p.offer.kind, offer_value: p.offer.value, offer_starts: p.offer.starts, offer_ends: p.offer.ends }, Date.parse(p.offer.starts));
 const Prices = ({ p }: { p: Row }) => <span className="whitespace-nowrap tabular-nums"><s className="text-muted text-xs">{formatPrice(p.price)}</s> <strong>{formatPrice(offerPrice(p))}</strong></span>;
 const Actions = ({ p }: { p: Row }) => (
-  <span className="flex items-center justify-end gap-1">
+  <span className="flex items-center justify-end gap-1 md:flex-col md:items-end xl:flex-row xl:items-center">
     <Link href={`${PATH}/new?product=${encodeURIComponent(p.id)}`} className="text-cta hover:bg-surface rounded-lg px-2.5 py-1.5 text-xs font-semibold">{p.offer.state === "ended" ? "আবার দিন" : "বদলান"}</Link>
     <EndOffer id={p.id} name={p.name} ended={p.offer.state === "ended"} />
   </span>
@@ -45,12 +45,10 @@ async function Offers({ searchParams }: { searchParams: PageProps<"/admin/offers
           rowKey={(p) => p.id}
           empty={state === "running" ? "এখন কোনো অফার চলছে না" : state === "upcoming" ? "সামনে কোনো অফার ঠিক করা নেই" : "শেষ হওয়া কোনো অফার নেই"}
           columns={[
-            { header: "পণ্য", cell: (p) => <span className="flex items-center gap-3"><Thumb src={p.image} /><span className="text-ink max-w-60 truncate font-medium">{p.name}</span></span> },
-            { header: "ছাড়", cell: (p) => <OfferPill state={p.offer.state}>{offerText(p.offer)}</OfferPill> },
+            { header: "পণ্য", cell: (p) => <span className="flex items-center gap-3"><Thumb src={p.image} /><span className="text-ink max-w-24 truncate font-medium xl:max-w-60">{p.name}</span></span> },
+            { header: "ছাড়", cell: (p) => <OfferPill state={p.offer.state}>{offerText(p.offer)}</OfferPill>, className: "lg:max-xl:hidden" },
             { header: "দাম", cell: (p) => <Prices p={p} />, className: "text-right" },
-            { header: "শুরু", cell: (p) => <span className="text-muted whitespace-nowrap">{formatDate(p.offer.starts, true)}</span>, className: "hidden xl:table-cell" },
-            { header: "শেষ", cell: (p) => <span className="text-muted whitespace-nowrap">{formatDate(p.offer.ends, true)}</span> },
-            { header: "Countdown", cell: (p) => (p.offer.countdown ? "চালু" : "বন্ধ"), className: "hidden lg:table-cell" },
+            { header: "সময়", cell: (p) => <span className="text-muted block text-xs leading-5 whitespace-nowrap">{formatDate(p.offer.starts, true)} থেকে<br />{formatDate(p.offer.ends, true)} পর্যন্ত<br />Countdown {p.offer.countdown ? "চালু" : "বন্ধ"}</span> },
             { header: "কাজ", cell: (p) => <Actions p={p} />, className: "text-right" },
           ]}
           card={(p) => (

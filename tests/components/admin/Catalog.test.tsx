@@ -36,6 +36,38 @@ describe("ProductForm", () => {
   });
 });
 
+describe("saving twice", () => {
+  const button = () => screen.getByRole("button", { name: "সেভ করুন" });
+  it("sends the same new id again after a lost reply, and stays closed once saved", async () => {
+    h.saveProduct.mockRejectedValueOnce(new Error("offline"));
+    render(<ProductForm initial={EMPTY_PRODUCT} categories={[]} />);
+    fireEvent.click(button());
+    await waitFor(() => expect(h.saveProduct).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(button()).toBeEnabled());
+    fireEvent.click(button());
+    await waitFor(() => expect(h.push).toHaveBeenCalled());
+    expect(button()).toBeDisabled();
+    const [a, b] = h.saveProduct.mock.calls.map((c) => c[0].newId);
+    expect(a).toMatch(/^[0-9a-f-]{36}$/);
+    expect(b).toBe(a);
+  });
+  it("sends the same stock change under one key, and a different one under a new key", async () => {
+    h.adjustStock.mockRejectedValue(new Error("offline"));
+    render(<StockButton row={{ productId: "p", variantId: null, name: "ছাতা", label: null, image: "", category: "", stock: 4, lowAt: 5, price: 100, visible: true, sold: 0 }} />);
+    fireEvent.click(screen.getByRole("button", { name: /স্টক বদলান/ }));
+    const send = async (n: number) => { await waitFor(() => expect(button()).toBeEnabled()); fireEvent.click(button()); await waitFor(() => expect(h.adjustStock).toHaveBeenCalledTimes(n)); };
+    type("কয়টি", "5");
+    await send(1);
+    await send(2);
+    await waitFor(() => expect(button()).toBeEnabled());
+    type("কয়টি", "6");
+    await send(3);
+    const keys = h.adjustStock.mock.calls.map((c) => c[0].key);
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).not.toBe(keys[0]);
+  });
+});
+
 describe("StockButton", () => {
   const row: StockRow = { productId: "p", variantId: "v", name: "ছাতা", label: "কালো", image: "", category: "ছাতা", stock: 4, lowAt: 5, price: 100, visible: true, sold: 0 };
   it("shows the stock that will result, and does not allow removing more than there is", async () => {
@@ -49,7 +81,7 @@ describe("StockButton", () => {
     expect(save()).toBeDisabled();
     type("কয়টি", "3");
     fireEvent.click(save());
-    await waitFor(() => expect(h.adjustStock).toHaveBeenCalledWith({ productId: "p", variantId: "v", mode: "remove", qty: "3", seen: 4, reason: "damage", note: "" }));
+    await waitFor(() => expect(h.adjustStock).toHaveBeenCalledWith({ productId: "p", variantId: "v", mode: "remove", qty: "3", seen: 4, reason: "damage", note: "", key: expect.any(String) }));
   });
 });
 

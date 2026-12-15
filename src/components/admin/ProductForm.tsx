@@ -10,6 +10,7 @@ import { FormField, inputClass } from "@/components/ui/FormField";
 import { deleteProduct, saveProduct } from "@/lib/admin/actions/catalog";
 import { useAction } from "@/lib/hooks/useAction";
 import { cn } from "@/lib/utils/cn";
+import { uuid } from "@/lib/utils/uuid";
 import type { ProductForm as Values } from "@/lib/validation/product";
 import { Panel } from "./AdminPage";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -18,7 +19,7 @@ import { Switch } from "./Switch";
 import { newVariant, VariantEditor } from "./VariantEditor";
 
 export const EMPTY_PRODUCT: Values = {
-  id: null, name: "", slug: "", categoryId: "", description: "", images: [], variantType: null, basePrice: "", compareAtPrice: "", stock: "", seenStock: 0,
+  id: null, newId: null, version: null, name: "", slug: "", categoryId: "", description: "", images: [], variantType: null, basePrice: "", compareAtPrice: "", stock: "", seenStock: 0,
   lowAt: "5", isFeatured: false, isNew: true, isVisible: true, variants: [],
 };
 const TYPES = [[null, "একটাই, কোনো অপশন নেই"], ["size", "সাইজ বা পরিমাণ আছে"], ["color", "রং আছে"]] as const;
@@ -27,6 +28,9 @@ export function ProductForm({ initial, categories, offer }: { initial: Values; c
   const router = useRouter();
   const { run, busy } = useAction();
   const [v, setV] = useState(initial);
+  const [newId] = useState(uuid);
+  // The form stays on screen until the next page is ready; it must not be sent again.
+  const [saved, setSaved] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -37,8 +41,11 @@ export function ProductForm({ initial, categories, offer }: { initial: Values; c
   });
 
   const save = async () => {
-    const r = await run(() => saveProduct(v), v.id ? "পণ্য আপডেট হয়েছে" : "পণ্য যোগ হয়েছে");
-    if (r.ok) return router.push("/admin/products");
+    const r = await run(() => saveProduct({ ...v, newId: v.id ? null : newId }), v.id ? "পণ্য আপডেট হয়েছে" : "পণ্য যোগ হয়েছে");
+    if (r.ok) {
+      setSaved(true);
+      return router.push("/admin/products");
+    }
     setErrors(r.fields ?? {});
     requestAnimationFrame(() => document.querySelector("[aria-invalid=true], form [role=alert]")?.scrollIntoView({ block: "center", behavior: "smooth" }));
   };
@@ -113,7 +120,7 @@ export function ProductForm({ initial, categories, offer }: { initial: Values; c
           </div>
         </Panel>
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" variant="cta" disabled={busy || uploading} className="flex-1">{(busy || uploading) && <Loader2 className="h-4 w-4 animate-spin" />} {uploading ? "ছবি আপলোড হচ্ছে" : "সেভ করুন"}</Button>
+          <Button type="submit" variant="cta" disabled={busy || uploading || saved} className="flex-1">{(busy || uploading) && <Loader2 className="h-4 w-4 animate-spin" />} {uploading ? "ছবি আপলোড হচ্ছে" : "সেভ করুন"}</Button>
           <Link href="/admin/products" className="text-muted hover:text-ink px-3 py-2 text-sm">থাক</Link>
           {v.id && <button type="button" aria-label="পণ্য মুছুন" onClick={() => setRemoving(true)} className="rounded-xl p-2.5 text-rose-600 hover:bg-rose-50"><Trash2 className="h-5 w-5" /></button>}
         </div>

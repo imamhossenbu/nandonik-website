@@ -24,7 +24,7 @@ function deviceData() {
   const { addresses, defaultId } = useAddressStore.getState();
   const profile = useProfileStore.getState().profile;
   return {
-    orders: useOrdersStore.getState().orders.slice(0, 20).map((o) => ({ orderNumber: o.orderNumber, phone: o.phone })),
+    orders: useOrdersStore.getState().orders.slice(0, 20).map((o) => o.id),
     addresses: addresses
       .map(({ id, ...a }) => ({ ...a, upazila: a.upazila ?? "", makeDefault: id === defaultId }))
       .sort((a, b) => Number(b.makeDefault) - Number(a.makeDefault)),

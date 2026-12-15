@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOrder } from "../../components/orders/fixtures";
 
-const h = vi.hoisted(() => ({ rpc: vi.fn(), mail: vi.fn(), limit: vi.fn(), updateTag: vi.fn(), found: [] as unknown[], user: null as null | { id: string; email: string } }));
+const h = vi.hoisted(() => ({ rpc: vi.fn(), mail: vi.fn(), limit: vi.fn(), in: vi.fn(), updateTag: vi.fn(), found: [] as unknown[], user: null as null | { id: string; email: string } }));
 vi.mock("next/cache", () => ({ updateTag: h.updateTag }));
 vi.mock("next/server", () => ({ after: (fn: () => Promise<void>) => fn() }));
 vi.mock("@/lib/email/send", () => ({ sendMail: h.mail }));
@@ -12,7 +12,7 @@ vi.mock("@/lib/supabase/server", () => ({ serverClient: vi.fn() }));
 vi.mock("@/lib/supabase/admin", () => ({
   adminClient: () => ({
     rpc: h.rpc,
-    from: (t: string) => ({ select: () => ({ single: async () => ({ data: { alert_email: "owner@example.com" } }), in: async () => ({ data: t === "orders" ? h.found : [], error: null }) }) }),
+    from: (t: string) => ({ select: () => ({ single: async () => ({ data: { alert_email: "owner@example.com" } }), in: async (...a: unknown[]) => (h.in(...a), { data: t === "orders" ? h.found : [], error: null }) }) }),
   }),
 }));
 
@@ -86,17 +86,21 @@ describe("trackOrder", () => {
 });
 
 describe("loadDeviceOrders", () => {
-  it("returns only orders whose mobile matches", async () => {
-    h.found = [
-      { id: "a", order_number: "NDK-111111", phone: "01712345678", images: [], order_items: [], order_status_history: [] },
-      { id: "b", order_number: "NDK-222222", phone: "01899999999", images: [], order_items: [], order_status_history: [] },
-    ];
-    const r = await loadDeviceOrders([{ orderNumber: "NDK-111111", phone: "01712345678" }, { orderNumber: "NDK-222222", phone: "01712345678" }]);
-    expect(r.map((o) => o.id)).toEqual(["a"]);
+  const id = "6f1c1e5e-6d1e-4c38-9a0c-0d0f5c3c2b11";
+  it("finds an order by its secret id, also after the shop corrected the mobile", async () => {
+    h.found = [{ id, order_number: "NDK-111111", phone: "01899999999", images: [], order_items: [], order_status_history: [] }];
+    expect((await loadDeviceOrders([id])).map((o) => o.phone)).toEqual(["01899999999"]);
+    expect(h.in).toHaveBeenCalledWith("id", [id]);
+  });
+
+  it("does not look up order numbers, which can be guessed", async () => {
+    expect(await loadDeviceOrders(["NDK-111111"])).toEqual([]);
+    expect(h.in).not.toHaveBeenCalled();
   });
 
   it("stops after too many lookups", async () => {
     h.limit.mockResolvedValue(false);
-    expect(await loadDeviceOrders([{ orderNumber: "NDK-111111", phone: "01712345678" }])).toEqual([]);
+    expect(await loadDeviceOrders([id])).toEqual([]);
+    expect(h.in).not.toHaveBeenCalled();
   });
 });

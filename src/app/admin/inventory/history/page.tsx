@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AdminPage, PageSkeleton, panel } from "@/components/admin/AdminPage";
+import { AdminPage, panel } from "@/components/admin/AdminPage";
 import { DataList } from "@/components/admin/DataList";
 import { Filters } from "@/components/admin/Filters";
 import { Pager } from "@/components/admin/Pager";
+import { HistoryBones } from "@/components/admin/PageBones";
 import { listMoves, type MoveReason, type StockMove } from "@/lib/admin/catalog";
 import { linkWith, one, toPage } from "@/lib/admin/search";
 import { cn } from "@/lib/utils/cn";
@@ -69,5 +70,5 @@ async function History({ searchParams }: { searchParams: PageProps<"/admin/inven
 }
 
 export default function StockHistoryPage({ searchParams }: PageProps<"/admin/inventory/history">) {
-  return <Suspense fallback={<PageSkeleton />}><History searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<HistoryBones />}><History searchParams={searchParams} /></Suspense>;
 }

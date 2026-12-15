@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AdminPage, PageSkeleton } from "@/components/admin/AdminPage";
+import { AdminPage } from "@/components/admin/AdminPage";
 import { OfferForm } from "@/components/admin/OfferForm";
+import { OfferFormBones } from "@/components/admin/PageBones";
 import { listAllProducts } from "@/lib/admin/catalog";
 import { one } from "@/lib/admin/search";
 
@@ -16,5 +17,5 @@ async function New({ searchParams }: { searchParams: PageProps<"/admin/offers/ne
 }
 
 export default function NewOfferPage({ searchParams }: PageProps<"/admin/offers/new">) {
-  return <Suspense fallback={<PageSkeleton />}><AdminPage title="অফার দিন" back={{ href: "/admin/offers", label: "সব অফার" }}><New searchParams={searchParams} /></AdminPage></Suspense>;
+  return <Suspense fallback={<OfferFormBones />}><AdminPage title="অফার দিন" back={{ href: "/admin/offers", label: "সব অফার" }}><New searchParams={searchParams} /></AdminPage></Suspense>;
 }

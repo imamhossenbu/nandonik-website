@@ -1,11 +1,10 @@
 "use client";
 
 import { Toaster } from "react-hot-toast";
-import { SkeletonTheme } from "react-loading-skeleton";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <SkeletonTheme baseColor="#e6f1f7" highlightColor="#f8fbfd" borderRadius="0.75rem">
+    <>
       {children}
       <Toaster
         position="top-center"
@@ -16,6 +15,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
           error: { iconTheme: { primary: "#f87171", secondary: "#fff" } },
         }}
       />
-    </SkeletonTheme>
+    </>
   );
 }

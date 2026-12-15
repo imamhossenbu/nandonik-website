@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AdminPage, PageSkeleton, panel } from "@/components/admin/AdminPage";
+import { AdminPage, panel } from "@/components/admin/AdminPage";
 import { DataList } from "@/components/admin/DataList";
 import { DetailsLink } from "@/components/admin/DetailsLink";
 import { Filters, type FilterField } from "@/components/admin/Filters";
@@ -11,6 +11,7 @@ import { StatusPill } from "@/components/admin/StatusPill";
 import { Tabs } from "@/components/admin/Tabs";
 import { STATUS_BADGE } from "@/components/orders/status";
 import { Thumb } from "@/components/admin/Thumb";
+import { OrdersBones } from "@/components/admin/PageBones";
 import { DISTRICT_EN, DISTRICTS } from "@/data/districts";
 import { getTopTotal, listOrders, NO_ORDER_FILTER, STATUSES, type OrderFilter } from "@/lib/admin/orders";
 import { linkWith, one, toPage } from "@/lib/admin/search";
@@ -91,5 +92,5 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/orders
 }
 
 export default function AdminOrdersPage({ searchParams }: PageProps<"/admin/orders">) {
-  return <Suspense fallback={<PageSkeleton />}><Orders searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<OrdersBones />}><Orders searchParams={searchParams} /></Suspense>;
 }

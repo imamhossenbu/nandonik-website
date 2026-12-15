@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Plus } from "lucide-react";
-import { AdminPage, PageSkeleton, panel } from "@/components/admin/AdminPage";
+import { AdminPage, panel } from "@/components/admin/AdminPage";
 import { DataList } from "@/components/admin/DataList";
 import { EndOffer } from "@/components/admin/EndOffer";
 import { OFFER_STATE, OfferPill, offerText } from "@/components/admin/OfferPill";
@@ -10,6 +10,7 @@ import { Pager } from "@/components/admin/Pager";
 import { Tabs } from "@/components/admin/Tabs";
 import { Thumb } from "@/components/admin/Thumb";
 import { buttonClasses } from "@/components/ui/Button";
+import { OffersBones } from "@/components/admin/PageBones";
 import { listAllProducts, type AdminOffer, type AdminProduct, type OfferState } from "@/lib/admin/catalog";
 import { linkWith, one, PER_PAGE, toPage } from "@/lib/admin/search";
 import { formatDate, formatPrice } from "@/lib/utils/format";
@@ -69,5 +70,5 @@ async function Offers({ searchParams }: { searchParams: PageProps<"/admin/offers
 }
 
 export default function AdminOffersPage({ searchParams }: PageProps<"/admin/offers">) {
-  return <Suspense fallback={<PageSkeleton />}><Offers searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<OffersBones />}><Offers searchParams={searchParams} /></Suspense>;
 }

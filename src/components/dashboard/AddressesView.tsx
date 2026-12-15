@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, MapPin, MapPinned, Pencil, Phone, Plus, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
-import Skeleton from "react-loading-skeleton";
+import { AddressesBones } from "./DashboardBones";
 import { Button } from "@/components/ui/Button";
 import { deleteAddress, saveAddress, setDefaultAddress } from "@/lib/actions/account";
 import type { ActionResult } from "@/lib/action-result";
@@ -29,7 +29,7 @@ export function AddressesView() {
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<Editing>(null);
 
-  if (!hydrated || !ready) return <Skeleton count={2} height={140} className="mb-4" borderRadius="1rem" />;
+  if (!hydrated || !ready) return <AddressesBones />;
 
   const profile = useProfileStore.getState().profile;
   const blank: AddressFormInput = { label: "বাসা", name: profile?.name ?? "", phone: profile?.phone ?? "", district: "", upazila: "", address: "", makeDefault: addresses.length === 0 };
@@ -96,7 +96,7 @@ export function AddressesView() {
                 layout
                 key={a.id}
                 data-testid="address-card"
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0.35, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
                 className={cn("relative flex flex-col rounded-xl bg-white p-5 ring-1 transition", isDefault ? "ring-2 ring-cta" : "ring-black/5 hover:ring-black/15")}

@@ -33,13 +33,3 @@ export function Panel({ title, action, className, children }: { title?: string; 
     </section>
   );
 }
-
-export function PageSkeleton() {
-  return (
-    <div aria-busy="true" className="animate-pulse space-y-5">
-      <div className="h-8 w-48 rounded-lg bg-black/5" />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className={cn(panel, "h-28")} />)}</div>
-      <div className={cn(panel, "h-80")} />
-    </div>
-  );
-}

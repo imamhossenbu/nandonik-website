@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/admin/AdminPage";
 import { CategoryManager } from "@/components/admin/CategoryManager";
+import { CategoriesBones } from "@/components/admin/PageBones";
 import { listCategories } from "@/lib/admin/catalog";
 
 export const metadata: Metadata = { title: "ক্যাটাগরি" };
@@ -11,5 +11,5 @@ async function Categories() {
 }
 
 export default function AdminCategoriesPage() {
-  return <Suspense fallback={<PageSkeleton />}><Categories /></Suspense>;
+  return <Suspense fallback={<CategoriesBones />}><Categories /></Suspense>;
 }

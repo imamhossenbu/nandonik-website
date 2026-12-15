@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag, Trash2 } from "lucide-react";
-import Skeleton from "react-loading-skeleton";
 import toast from "react-hot-toast";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { CartBones } from "./CartBones";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { formatPrice } from "@/lib/utils/format";
@@ -18,7 +18,7 @@ export function CartPageView() {
   const updateQty = useCartStore((s) => s.updateQty);
   const removeItem = useCartStore((s) => s.removeItem);
 
-  if (!hydrated) return <Skeleton height={96} count={3} className="mb-3" borderRadius="1rem" />;
+  if (!hydrated) return <CartBones />;
   if (items.length === 0) {
     return <EmptyState icon={ShoppingBag} title="আপনার কার্ট খালি" description="পছন্দের পণ্য কার্টে যোগ করুন।" actionHref="/shop" actionLabel="শপিং করুন" />;
   }

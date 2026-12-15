@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowRight, ExternalLink } from "lucide-react";
-import { AdminPage, PageSkeleton } from "@/components/admin/AdminPage";
+import { AdminPage } from "@/components/admin/AdminPage";
 import { SectionEditor } from "@/components/admin/home/SectionEditor";
 import { buttonClasses } from "@/components/ui/Button";
+import { SectionBones } from "@/components/admin/PageBones";
 import { getContentForAdmin, getPickers } from "@/lib/admin/content";
 import { isSection, SECTIONS, type SectionKey } from "@/lib/content/fields";
 
@@ -39,5 +40,5 @@ async function Section({ params }: { params: PageProps<"/admin/home/[section]">[
 }
 
 export default function AdminHomeSectionPage({ params }: PageProps<"/admin/home/[section]">) {
-  return <Suspense fallback={<PageSkeleton />}><Section params={params} /></Suspense>;
+  return <Suspense fallback={<SectionBones />}><Section params={params} /></Suspense>;
 }

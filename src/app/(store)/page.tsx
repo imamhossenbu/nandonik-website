@@ -13,6 +13,7 @@ import { ProductSection } from "@/components/home/ProductSection";
 import { SectionHeading } from "@/components/home/SectionHeading";
 import { TrustRow } from "@/components/home/TrustRow";
 import { ProductGridSkeleton } from "@/components/product/ProductGrid";
+import { Bone } from "@/components/ui/Bone";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { STORE } from "@/config/store";
@@ -57,7 +58,7 @@ function section(key: string, c: SiteContent): React.ReactNode {
       );
     case "offers": return <Reveal><Suspense fallback={<ProductGridSkeleton count={4} />}><Offers content={c.offers} /></Suspense></Reveal>;
     case "steps": return <Reveal><HowItWorks content={c.steps} /></Reveal>;
-    case "spotlight": return <Reveal><Suspense fallback={<div className="bg-surface aspect-[4/3] animate-pulse rounded-2xl lg:aspect-[21/9]" />}><Spotlight content={c.spotlight} /></Suspense></Reveal>;
+    case "spotlight": return <Reveal><Suspense fallback={<Bone className="aspect-[4/3] h-auto rounded-2xl lg:aspect-[21/9]" />}><Spotlight content={c.spotlight} /></Suspense></Reveal>;
     case "newest":
       return (
         <Reveal>
@@ -65,7 +66,7 @@ function section(key: string, c: SiteContent): React.ReactNode {
           <Suspense fallback={<ProductGridSkeleton count={4} />}><ProductSection load={getNewProducts} limit={Number(c.newest.count)} /></Suspense>
         </Reveal>
       );
-    case "reviews": return <Suspense fallback={<div className="bg-navy/90 h-96 animate-pulse rounded-2xl" />}><Reviews content={c.reviews} /></Suspense>;
+    case "reviews": return <Suspense fallback={<Bone className="h-96 rounded-2xl" />}><Reviews content={c.reviews} /></Suspense>;
     case "story": return <Reveal><BrandStory content={c.story} /></Reveal>;
     case "faq": return <Reveal><HomeFaq content={c.faq} /></Reveal>;
     case "newsletter": return <Reveal><Newsletter content={c.newsletter} /></Reveal>;

@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import Skeleton from "react-loading-skeleton";
 import { SectionHeading } from "@/components/home/SectionHeading";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { averageOf, summaryId } from "@/lib/reviews";
 import { ProductReviews } from "@/components/product/ProductReviews";
 import { ProductRail } from "@/components/home/ProductRail";
 import { TrustRow } from "@/components/home/TrustRow";
+import { ProductBones } from "@/components/product/ProductBones";
 import { ProductGridSkeleton } from "@/components/product/ProductGrid";
 import { Container } from "@/components/ui/Container";
 import { getCategories } from "@/lib/api/categories";
@@ -72,25 +72,10 @@ async function Detail({ params }: { params: PageProps<"/product/[slug]">["params
   );
 }
 
-function DetailSkeleton() {
-  return (
-    <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
-      <Skeleton className="block aspect-[4/5]" borderRadius="1rem" />
-      <div className="space-y-4">
-        <Skeleton width="30%" />
-        <Skeleton height={36} />
-        <Skeleton width="40%" height={32} />
-        <Skeleton height={44} count={2} borderRadius={9999} />
-        <Skeleton height={120} borderRadius="1rem" />
-      </div>
-    </div>
-  );
-}
-
 export default function ProductPage({ params }: PageProps<"/product/[slug]">) {
   return (
     <Container className="pt-6 pb-24 md:pb-8">
-      <Suspense fallback={<DetailSkeleton />}>
+      <Suspense fallback={<ProductBones />}>
         <Detail params={params} />
       </Suspense>
     </Container>

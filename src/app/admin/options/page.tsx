@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AdminPage, PageSkeleton } from "@/components/admin/AdminPage";
+import { AdminPage } from "@/components/admin/AdminPage";
 import { OptionSetManager } from "@/components/admin/OptionSetManager";
+import { OptionsBones } from "@/components/admin/PageBones";
 import { listOptionSets } from "@/lib/admin/options";
 
 export const metadata: Metadata = { title: "সাইজ ও রং" };
@@ -11,5 +12,5 @@ async function Options() {
 }
 
 export default function AdminOptionsPage() {
-  return <Suspense fallback={<PageSkeleton />}><AdminPage title="সাইজ ও রং"><Options /></AdminPage></Suspense>;
+  return <Suspense fallback={<OptionsBones />}><AdminPage title="সাইজ ও রং"><Options /></AdminPage></Suspense>;
 }

@@ -1,6 +1,5 @@
 import { PackageSearch } from "lucide-react";
-import Skeleton from "react-loading-skeleton";
-import { ProductGrid, ProductGridSkeleton } from "@/components/product/ProductGrid";
+import { ProductGrid } from "@/components/product/ProductGrid";
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
@@ -29,7 +28,7 @@ interface Props {
 
 export const SHOP_PAGE = 12;
 
-function PageHeader({ title, subtitle }: { title: string; subtitle?: React.ReactNode }) {
+export function PageHeader({ title, subtitle }: { title: React.ReactNode; subtitle?: React.ReactNode }) {
   return (
     <div className="bg-brand-gradient border-b border-gold/15">
       <Container className="py-8 sm:py-10">
@@ -78,26 +77,6 @@ export function ShopView({ title, subtitle, products, categories, facets, basePa
               </>
             )}
           </PendingGrid>
-        </section>
-      </Container>
-    </>
-  );
-}
-
-export function ShopViewSkeleton({ title }: { title?: string }) {
-  return (
-    <>
-      <PageHeader title={title ?? ""} subtitle={title ? undefined : <Skeleton width={160} />} />
-      <Container className="mt-6 grid gap-8 lg:grid-cols-[264px_1fr]">
-        <aside className="hidden lg:block">
-          <Skeleton height={320} borderRadius="1rem" />
-        </aside>
-        <section>
-          <div className="mb-5 flex justify-between">
-            <Skeleton width={70} />
-            <Skeleton width={160} height={40} borderRadius={9999} />
-          </div>
-          <ProductGridSkeleton count={8} />
         </section>
       </Container>
     </>

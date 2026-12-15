@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AdminPage, PageSkeleton } from "@/components/admin/AdminPage";
+import { AdminPage } from "@/components/admin/AdminPage";
 import { LetterForm } from "@/components/admin/LetterForm";
+import { LetterBones } from "@/components/admin/PageBones";
 import { getReach, mailProducts } from "@/lib/admin/campaigns";
 import { requireAdmin } from "@/lib/auth/session";
 
@@ -13,5 +14,5 @@ async function New() {
 }
 
 export default function NewLetterPage() {
-  return <Suspense fallback={<PageSkeleton />}><AdminPage title="নতুন ইমেইল" back={{ href: "/admin/newsletter", label: "নিউজলেটার" }}><New /></AdminPage></Suspense>;
+  return <Suspense fallback={<LetterBones />}><AdminPage title="নতুন ইমেইল" back={{ href: "/admin/newsletter", label: "নিউজলেটার" }}><New /></AdminPage></Suspense>;
 }

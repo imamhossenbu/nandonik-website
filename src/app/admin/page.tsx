@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Banknote, Clock3, PackageMinus, ReceiptText } from "lucide-react";
-import { AdminPage, PageSkeleton, Panel, panel } from "@/components/admin/AdminPage";
+import { AdminPage, Panel, panel } from "@/components/admin/AdminPage";
 import { DataList } from "@/components/admin/DataList";
 import { DetailsLink } from "@/components/admin/DetailsLink";
 import { QuickConfirm } from "@/components/admin/OrderActions";
@@ -11,6 +11,7 @@ import { PeriodPicker } from "@/components/admin/PeriodPicker";
 import { SalesChart } from "@/components/admin/SalesChart";
 import { StatCard } from "@/components/admin/StatCard";
 import { StatusPill } from "@/components/admin/StatusPill";
+import { DashboardBones } from "@/components/admin/PageBones";
 import { getDashboard, getLatestOrders } from "@/lib/admin/stats";
 import { toPeriod } from "@/lib/admin/period";
 import { one } from "@/lib/admin/search";
@@ -122,7 +123,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
 
 export default function AdminDashboardPage({ searchParams }: PageProps<"/admin">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<DashboardBones />}>
       <Dashboard searchParams={searchParams} />
     </Suspense>
   );

@@ -8,9 +8,9 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
-import Skeleton from "react-loading-skeleton";
 import { PasswordInput } from "@/components/account/PasswordInput";
 import { BirthDatePicker } from "@/components/ui/BirthDatePicker";
+import { ProfileBones } from "./DashboardBones";
 import { Button } from "@/components/ui/Button";
 import { FormField, inputClass } from "@/components/ui/FormField";
 import { saveAvatar, saveProfile } from "@/lib/actions/account";
@@ -236,9 +236,9 @@ function PasswordForm() {
 export function ProfileView() {
   const hydrated = useHydrated();
   const known = useSessionStore((s) => s.status !== "unknown");
-  if (!hydrated || !known) return <Skeleton count={4} height={64} className="mb-3" borderRadius="1rem" />;
+  if (!hydrated || !known) return <ProfileBones />;
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+    <motion.div initial={{ opacity: 0.35, y: 4 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
       <PhotoCard />
       <DetailsForm />
       <PasswordForm />

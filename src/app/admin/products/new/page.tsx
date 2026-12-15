@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AdminPage, PageSkeleton } from "@/components/admin/AdminPage";
+import { AdminPage } from "@/components/admin/AdminPage";
 import { NewProductForm } from "@/components/admin/NewProductForm";
+import { ProductFormBones } from "@/components/admin/PageBones";
 import { getProductForm, listCategories } from "@/lib/admin/catalog";
 import { listOptionSets } from "@/lib/admin/options";
 import { one } from "@/lib/admin/search";
@@ -22,7 +23,7 @@ async function New({ searchParams }: { searchParams: PageProps<"/admin/products/
 
 export default function NewProductPage({ searchParams }: PageProps<"/admin/products/new">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<ProductFormBones isNew />}>
       <AdminPage title="নতুন পণ্য" back={{ href: "/admin/products", label: "সব পণ্য" }}><New searchParams={searchParams} /></AdminPage>
     </Suspense>
   );

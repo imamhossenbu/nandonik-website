@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogResults } from "@/components/shop/CatalogResults";
-import { ShopViewSkeleton } from "@/components/shop/ShopView";
+import { ShopViewSkeleton } from "@/components/shop/ShopBones";
 import { getCategories, getCategoryBySlug } from "@/lib/api/categories";
 
 export async function generateStaticParams() {
@@ -25,7 +25,7 @@ async function Listing({ params }: { params: PageProps<"/category/[slug]">["para
 
 export default function CategoryPage({ params }: PageProps<"/category/[slug]">) {
   return (
-    <Suspense fallback={<ShopViewSkeleton />}>
+    <Suspense fallback={<ShopViewSkeleton lockCategory />}>
       <Listing params={params} />
     </Suspense>
   );

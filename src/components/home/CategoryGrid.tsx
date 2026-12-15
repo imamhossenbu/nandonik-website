@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { Bone } from "@/components/ui/Bone";
 import { getCategories } from "@/lib/api/categories";
 import { getProducts } from "@/lib/api/products";
 import { getDisplayPrice } from "@/lib/utils/catalog";
@@ -81,7 +82,7 @@ export function CategoryGridSkeleton() {
   return (
     <div className={gridCls} aria-hidden>
       {TILE.map((cls, i) => (
-        <div key={i} className={cn("animate-pulse rounded-xl bg-gray-200/70", cls)} />
+        <div key={i} className={cn("relative overflow-hidden rounded-xl", cls)}><Bone className="absolute inset-0 h-full" /><div className="absolute bottom-5 left-5 space-y-2"><span className="block h-5 w-20 rounded-md bg-white/70" /><span className="block h-3 w-32 rounded-md bg-white/60" /></div></div>
       ))}
     </div>
   );

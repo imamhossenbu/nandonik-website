@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Download, MailPlus } from "lucide-react";
-import { AdminPage, PageSkeleton, Panel, panel } from "@/components/admin/AdminPage";
+import { AdminPage, Panel, panel } from "@/components/admin/AdminPage";
 import { DataList } from "@/components/admin/DataList";
 import { DetailsLink } from "@/components/admin/DetailsLink";
 import { Filters } from "@/components/admin/Filters";
 import { Pager } from "@/components/admin/Pager";
 import { SubscriberActions } from "@/components/admin/SubscriberActions";
 import { ButtonLink, buttonClasses } from "@/components/ui/Button";
+import { NewsletterBones } from "@/components/admin/PageBones";
 import { listCampaigns, type Campaign } from "@/lib/admin/campaigns";
 import { listSubscribers } from "@/lib/admin/newsletter";
 import { one, toPage } from "@/lib/admin/search";
@@ -80,5 +81,5 @@ async function Newsletter({ searchParams }: { searchParams: PageProps<"/admin/ne
 }
 
 export default function AdminNewsletterPage({ searchParams }: PageProps<"/admin/newsletter">) {
-  return <Suspense fallback={<PageSkeleton />}><Newsletter searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<NewsletterBones />}><Newsletter searchParams={searchParams} /></Suspense>;
 }

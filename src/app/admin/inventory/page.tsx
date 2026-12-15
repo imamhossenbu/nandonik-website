@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Banknote, Boxes, History, PackageMinus, PackageX } from "lucide-react";
-import { AdminPage, PageSkeleton, panel } from "@/components/admin/AdminPage";
+import { AdminPage, panel } from "@/components/admin/AdminPage";
 import { DataList } from "@/components/admin/DataList";
 import { Filters } from "@/components/admin/Filters";
 import { Pager } from "@/components/admin/Pager";
@@ -11,6 +11,7 @@ import { StockButton } from "@/components/admin/StockButton";
 import { Tabs } from "@/components/admin/Tabs";
 import { Thumb } from "@/components/admin/Thumb";
 import { buttonClasses } from "@/components/ui/Button";
+import { InventoryBones } from "@/components/admin/PageBones";
 import { getInventory, type StockRow, type StockView } from "@/lib/admin/catalog";
 import { linkWith, one, toPage } from "@/lib/admin/search";
 import { cn } from "@/lib/utils/cn";
@@ -84,5 +85,5 @@ async function Inventory({ searchParams }: { searchParams: PageProps<"/admin/inv
 }
 
 export default function InventoryPage({ searchParams }: PageProps<"/admin/inventory">) {
-  return <Suspense fallback={<PageSkeleton />}><Inventory searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<InventoryBones />}><Inventory searchParams={searchParams} /></Suspense>;
 }

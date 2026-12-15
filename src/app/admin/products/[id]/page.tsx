@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Copy, ExternalLink, History } from "lucide-react";
-import { AdminPage, PageSkeleton } from "@/components/admin/AdminPage";
+import { AdminPage } from "@/components/admin/AdminPage";
 import { OfferPill, offerText } from "@/components/admin/OfferPill";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { buttonClasses } from "@/components/ui/Button";
+import { ProductFormBones } from "@/components/admin/PageBones";
 import { getProductForm, listCategories } from "@/lib/admin/catalog";
 import { listOptionSets } from "@/lib/admin/options";
 import { formatDate } from "@/lib/utils/format";
@@ -47,5 +48,5 @@ async function Edit({ params }: { params: PageProps<"/admin/products/[id]">["par
 }
 
 export default function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
-  return <Suspense fallback={<PageSkeleton />}><Edit params={params} /></Suspense>;
+  return <Suspense fallback={<ProductFormBones />}><Edit params={params} /></Suspense>;
 }

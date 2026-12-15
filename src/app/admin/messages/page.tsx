@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Phone } from "lucide-react";
-import { AdminPage, PageSkeleton, panel } from "@/components/admin/AdminPage";
+import { AdminPage, panel } from "@/components/admin/AdminPage";
 import { Filters } from "@/components/admin/Filters";
 import { Pager } from "@/components/admin/Pager";
 import { ReadToggle } from "@/components/admin/ReadToggle";
 import { Tabs } from "@/components/admin/Tabs";
 import { WhatsAppIcon } from "@/components/ui/BrandIcons";
+import { MessagesBones } from "@/components/admin/PageBones";
 import { listMessages } from "@/lib/admin/messages";
 import { linkWith, one, toPage } from "@/lib/admin/search";
 import { cn } from "@/lib/utils/cn";
@@ -56,5 +57,5 @@ async function Messages({ searchParams }: { searchParams: PageProps<"/admin/mess
 }
 
 export default function AdminMessagesPage({ searchParams }: PageProps<"/admin/messages">) {
-  return <Suspense fallback={<PageSkeleton />}><Messages searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<MessagesBones />}><Messages searchParams={searchParams} /></Suspense>;
 }

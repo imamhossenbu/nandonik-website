@@ -5,9 +5,9 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CalendarDays, CircleCheckBig, Heart, MapPin, PackageOpen, PackageSearch, ShoppingBag, Truck, UserRound, Wallet } from "lucide-react";
 import { useMemo } from "react";
-import Skeleton from "react-loading-skeleton";
 import { OrderTimeline } from "@/components/orders/OrderTimeline";
 import { STATUS_BADGE } from "@/components/orders/status";
+import { OverviewBones } from "./DashboardBones";
 import { ButtonLink } from "@/components/ui/Button";
 import { useShop } from "@/lib/shop-data";
 import { useFreshOrders } from "@/lib/hooks/useFreshOrders";
@@ -25,7 +25,7 @@ const card = "rounded-2xl bg-white p-5 ring-1 ring-navy/8 sm:p-6";
 function StatCard({ icon: Icon, label, value, testId, tone, delay }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string; testId: string; tone: string; delay: number }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0.35, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 0.4 }}
       className="rounded-xl bg-white p-4 ring-1 ring-navy/8 transition hover:-translate-y-0.5 hover:shadow-soft sm:p-5"
@@ -96,13 +96,7 @@ export function Overview() {
   const wished = useMemo(() => products.filter((p) => wishIds.includes(p.id)), [products, wishIds]);
 
   if (!hydrated || (loading && rawOrders.length === 0)) {
-    return (
-      <div className="space-y-5">
-        <Skeleton height={150} borderRadius="1rem" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} height={120} borderRadius="1rem" />)}</div>
-        <Skeleton height={260} borderRadius="1rem" />
-      </div>
-    );
+    return <OverviewBones />;
   }
 
   const active = orders.find((o) => isActiveStatus(o.status));
@@ -112,7 +106,7 @@ export function Overview() {
     <div className="space-y-5 sm:space-y-6">
       {/* Welcome */}
       <motion.section
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0.35, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
         className="relative overflow-hidden rounded-2xl bg-surface p-6 ring-1 ring-gold/20 sm:p-8"
       >
@@ -137,7 +131,7 @@ export function Overview() {
       </div>
 
       {orders.length === 0 ? (
-        <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className={cn(card, "flex flex-col items-center gap-3 py-12 text-center")}>
+        <motion.section initial={{ opacity: 0.35, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className={cn(card, "flex flex-col items-center gap-3 py-12 text-center")}>
           <span className="bg-brand-gradient grid h-16 w-16 place-items-center rounded-full ring-1 ring-gold/30"><PackageOpen className="text-navy h-8 w-8" strokeWidth={1.6} /></span>
           <p className="text-navy text-lg font-bold">{failed ? "অর্ডারগুলো আনা যায়নি" : "এখনো কোনো অর্ডার নেই"}</p>
           <p className="max-w-sm text-sm text-gray-600">{failed ? "ইন্টারনেট সংযোগ দেখে পেজটি আবার খুলুন।" : "প্রথম অর্ডারটি করুন — এরপর এখানেই দেখবেন অর্ডার কোথায় আছে, কত খরচ হলো আর কী কী কিনলেন।"}</p>
@@ -145,9 +139,9 @@ export function Overview() {
         </motion.section>
       ) : (
         <>
-          <div className="grid gap-5 sm:gap-6 xl:grid-cols-[1.6fr_1fr]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 sm:gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             {/* Active order */}
-            <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className={card} data-testid="active-order">
+            <motion.section initial={{ opacity: 0.35, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className={card} data-testid="active-order">
               {active ? (
                 <>
                   <CardTitle title="চলমান অর্ডার" href="/dashboard/orders" linkLabel="বিস্তারিত" />
@@ -168,15 +162,15 @@ export function Overview() {
             </motion.section>
 
             {/* Spending */}
-            <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className={card}>
+            <motion.section initial={{ opacity: 0.35, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className={card}>
               <CardTitle title="মাসিক খরচ" />
               <SpendingChart data={months} />
             </motion.section>
           </div>
 
-          <div className="grid gap-5 sm:gap-6 xl:grid-cols-[1.6fr_1fr]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 sm:gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             {/* Recent orders */}
-            <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className={card} data-testid="recent-orders">
+            <motion.section initial={{ opacity: 0.35, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className={card} data-testid="recent-orders">
               <CardTitle title="সাম্প্রতিক অর্ডার" href="/dashboard/orders" />
               <ul className="divide-y divide-navy/6">
                 {orders.slice(0, 4).map((o) => (
@@ -201,7 +195,7 @@ export function Overview() {
 
             <div className="space-y-5 sm:space-y-6">
               {/* What they buy */}
-              <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className={card}>
+              <motion.section initial={{ opacity: 0.35, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className={card}>
                 <CardTitle title="যা বেশি কেনেন" />
                 {cats.length === 0 ? (
                   <p className="text-sm text-gray-600">এখনো কোনো কেনাকাটা সম্পন্ন হয়নি।</p>
@@ -229,7 +223,7 @@ export function Overview() {
 
               {/* Delivery address */}
               {address && (
-                <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className={card}>
+                <motion.section initial={{ opacity: 0.35, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className={card}>
                   <CardTitle title="ডেলিভারি ঠিকানা" href="/dashboard/addresses" linkLabel="বদলান" />
                   <p className="flex gap-2 text-sm text-gray-700">
                     <MapPin className="text-gold mt-0.5 h-4 w-4 shrink-0" />
@@ -244,7 +238,7 @@ export function Overview() {
 
       {/* Wishlist preview */}
       {wished.length > 0 && (
-        <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className={card}>
+        <motion.section initial={{ opacity: 0.35, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className={card}>
           <CardTitle title="উইশলিস্ট" href="/dashboard/wishlist" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {wished.slice(0, 4).map((p) => (

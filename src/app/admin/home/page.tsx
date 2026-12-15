@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronRight, ExternalLink } from "lucide-react";
-import { AdminPage, PageSkeleton, panel } from "@/components/admin/AdminPage";
+import { AdminPage, panel } from "@/components/admin/AdminPage";
 import { HomeManager } from "@/components/admin/home/HomeManager";
 import { buttonClasses } from "@/components/ui/Button";
+import { HomeBones } from "@/components/admin/PageBones";
 import { getContentForAdmin } from "@/lib/admin/content";
 import { ELSEWHERE, SECTIONS } from "@/lib/content/fields";
 import { cn } from "@/lib/utils/cn";
@@ -35,5 +36,5 @@ async function Home() {
 }
 
 export default function AdminHomePage() {
-  return <Suspense fallback={<PageSkeleton />}><Home /></Suspense>;
+  return <Suspense fallback={<HomeBones />}><Home /></Suspense>;
 }

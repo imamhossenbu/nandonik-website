@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AdminPage, PageSkeleton, panel } from "@/components/admin/AdminPage";
+import { AdminPage, panel } from "@/components/admin/AdminPage";
 import { Filters } from "@/components/admin/Filters";
 import { OfferPill } from "@/components/admin/OfferPill";
 import { Pager } from "@/components/admin/Pager";
@@ -9,6 +9,7 @@ import { ReviewActions } from "@/components/admin/ReviewActions";
 import { Tabs } from "@/components/admin/Tabs";
 import { Thumb } from "@/components/admin/Thumb";
 import { Stars } from "@/components/ui/Stars";
+import { ReviewsBones } from "@/components/admin/PageBones";
 import { listReviews, REVIEW_STATUSES, type ReviewStatus } from "@/lib/admin/reviews";
 import { linkWith, one, toPage } from "@/lib/admin/search";
 import { formatDate } from "@/lib/utils/format";
@@ -66,5 +67,5 @@ async function Reviews({ searchParams }: { searchParams: PageProps<"/admin/revie
 }
 
 export default function AdminReviewsPage({ searchParams }: PageProps<"/admin/reviews">) {
-  return <Suspense fallback={<PageSkeleton />}><Reviews searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<ReviewsBones />}><Reviews searchParams={searchParams} /></Suspense>;
 }

@@ -94,20 +94,25 @@ button:not(:disabled), [role="button"], [role="option"] { cursor: pointer; }
 }
 .animate-rise { animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-@keyframes row-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* Starts half visible: it takes the place of a skeleton, so it must not go through an empty page. */
+@keyframes row-in { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .animate-row { animation: row-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes pop-in { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
 .animate-pop { animation: pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes bar-in { from { transform: scaleY(0); } to { transform: none; } }
 .animate-bar { animation: bar-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; transform-origin: bottom; }
-/* Each block of an admin page follows the one above it. */
-.stagger > * { animation: row-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.stagger > :nth-child(2) { animation-delay: 50ms; }
-.stagger > :nth-child(3) { animation-delay: 100ms; }
-.stagger > :nth-child(n + 4) { animation-delay: 150ms; }
+/* The title stays still, because the skeleton already showed it. */
+.stagger > :not(header) { animation: row-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* Skeletons (components/ui/Bone.tsx): one light passes over each shape. */
+.bone { position: relative; overflow: hidden; background: #e4e7ec; }
+.bone::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent); animation: bone 1.5s ease-in-out infinite; }
+@keyframes bone { to { transform: translateX(100%); } }
+.bone-line { display: flex; align-items: center; }
+.bone-line::before { content: "\200b"; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-page-in, .animate-rise, .animate-row, .animate-pop, .animate-bar, .stagger > * { animation: none; }
+  .animate-page-in, .animate-rise, .animate-row, .animate-pop, .animate-bar, .stagger > *, .bone::after { animation: none; }
 }
 
 /* Review wall (CustomerReviews): seamless loops over a duplicated list; pause on hover. */

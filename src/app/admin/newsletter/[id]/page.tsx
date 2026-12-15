@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AdminPage, PageSkeleton, Panel } from "@/components/admin/AdminPage";
+import { AdminPage, Panel } from "@/components/admin/AdminPage";
 import { CampaignSender } from "@/components/admin/CampaignSender";
+import { CampaignBones } from "@/components/admin/PageBones";
 import { getCampaign, mailProducts } from "@/lib/admin/campaigns";
 import { newsletterMail } from "@/lib/email/templates";
 import { siteUrl } from "@/lib/site-url";
@@ -36,5 +37,5 @@ async function Sent({ params, searchParams }: PageProps<"/admin/newsletter/[id]"
 }
 
 export default function CampaignPage(props: PageProps<"/admin/newsletter/[id]">) {
-  return <Suspense fallback={<PageSkeleton />}><Sent {...props} /></Suspense>;
+  return <Suspense fallback={<CampaignBones />}><Sent {...props} /></Suspense>;
 }

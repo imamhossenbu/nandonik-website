@@ -34,7 +34,7 @@ const ZONE_TEXT = {
 function Section({ step, title, icon: Icon, children, delay = 0 }: { step: number; title: string; icon: React.ComponentType<{ className?: string }>; children: React.ReactNode; delay?: number }) {
   return (
     <motion.section
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0.35, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
       className="rounded-2xl bg-white p-5 ring-1 ring-navy/8 shadow-soft sm:p-7"
@@ -237,7 +237,7 @@ export function CheckoutForm() {
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0.35, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
         className="space-y-4 lg:sticky lg:top-24 lg:self-start"

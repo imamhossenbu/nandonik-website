@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMemo, useRef, useState } from "react";
-import Skeleton from "react-loading-skeleton";
 import { CalendarDays, ChevronDown, CloudOff, PackageOpen, PackageSearch, ShoppingBag, Truck, Wallet } from "lucide-react";
+import { OrdersBones } from "./OrdersBones";
 import { ButtonLink } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { useFreshOrders } from "@/lib/hooks/useFreshOrders";
@@ -48,7 +48,7 @@ function OrderCard({ order, index }: { order: Order; index: number }) {
     <motion.article
       layout
       data-testid="order-card"
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0.35, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.35, delay: Math.min(index, 6) * 0.05, ease: [0.22, 1, 0.36, 1] }}
@@ -131,12 +131,7 @@ export function OrdersDashboard() {
   }, [orders]);
 
   if (!hydrated || (loading && raw.length === 0)) {
-    return (
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} height={80} borderRadius="1rem" />)}</div>
-        <Skeleton height={110} borderRadius="1rem" count={2} className="mb-3" />
-      </div>
-    );
+    return <OrdersBones />;
   }
 
   if (failed && orders.length === 0) {
@@ -151,7 +146,7 @@ export function OrdersDashboard() {
 
   if (orders.length === 0) {
     return (
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-4 rounded-2xl bg-white px-6 py-14 text-center ring-1 ring-navy/8">
+      <motion.div initial={{ opacity: 0.35, y: 4 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-4 rounded-2xl bg-white px-6 py-14 text-center ring-1 ring-navy/8">
         <span className="bg-brand-gradient grid h-20 w-20 place-items-center rounded-full ring-1 ring-gold/30"><PackageOpen className="text-navy h-9 w-9" strokeWidth={1.6} /></span>
         <div>
           <p className="text-navy text-lg font-bold">এখনো কোনো অর্ডার নেই</p>

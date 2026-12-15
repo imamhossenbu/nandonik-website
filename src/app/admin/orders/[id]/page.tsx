@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BadgeCheck, MapPin, MessageSquareText, PackageOpen, Phone, PhoneCall, Printer, Truck, XCircle } from "lucide-react";
-import { AdminPage, PageSkeleton, Panel, panel } from "@/components/admin/AdminPage";
+import { AdminPage, Panel, panel } from "@/components/admin/AdminPage";
 import { CopyButton } from "@/components/admin/CopyButton";
 import { OrderActions } from "@/components/admin/OrderActions";
 import { OrderEditor } from "@/components/admin/OrderEditor";
@@ -13,6 +13,7 @@ import { StatusPill } from "@/components/admin/StatusPill";
 import { OrderTimeline } from "@/components/orders/OrderTimeline";
 import { WhatsAppIcon } from "@/components/ui/BrandIcons";
 import { buttonClasses } from "@/components/ui/Button";
+import { OrderBones } from "@/components/admin/PageBones";
 import { courierText } from "@/lib/admin/courier";
 import { getOrderForAdmin } from "@/lib/admin/orders";
 import { cn } from "@/lib/utils/cn";
@@ -129,5 +130,5 @@ async function OrderView({ params }: { params: PageProps<"/admin/orders/[id]">["
 }
 
 export default function AdminOrderPage({ params }: PageProps<"/admin/orders/[id]">) {
-  return <Suspense fallback={<PageSkeleton />}><OrderView params={params} /></Suspense>;
+  return <Suspense fallback={<OrderBones />}><OrderView params={params} /></Suspense>;
 }

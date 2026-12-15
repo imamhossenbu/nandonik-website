@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { Check, Package, PackageSearch, PhoneCall, UserRound } from "lucide-react";
-import Skeleton from "react-loading-skeleton";
+import { SuccessBones } from "./CheckoutBones";
 import { ButtonLink } from "@/components/ui/Button";
 import { getLastOrder } from "@/lib/api/orders";
 import { formatPrice } from "@/lib/utils/format";
@@ -26,7 +26,7 @@ export function OrderSuccess() {
     setOrder(last);
   }, [router]);
 
-  if (!order) return <Skeleton height={420} borderRadius="1rem" />;
+  if (!order) return <SuccessBones />;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 text-center">

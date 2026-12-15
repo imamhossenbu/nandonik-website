@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Anek_Bangla, Inter } from "next/font/google";
-import "react-loading-skeleton/dist/skeleton.css";
 import { Providers } from "@/components/layout/Providers";
 import "./globals.css";
 

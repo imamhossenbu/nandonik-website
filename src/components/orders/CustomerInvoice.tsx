@@ -7,6 +7,8 @@ import { useFreshOrders } from "@/lib/hooks/useFreshOrders";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { useShop } from "@/lib/shop-data";
 import { useOrdersStore } from "@/store/orders";
+import { Loading } from "@/components/ui/Bone";
+import { InvoiceBones } from "./InvoiceBones";
 import { InvoiceSheet } from "./InvoiceSheet";
 import { PrintButton } from "./PrintButton";
 
@@ -17,7 +19,7 @@ export function CustomerInvoice() {
   const { loading } = useFreshOrders();
   const { settings } = useShop();
   const order = useOrdersStore((s) => s.orders.find((o) => o.orderNumber === number));
-  if (!hydrated || (loading && !order)) return <div aria-busy="true" className="bg-surface h-[60vh] animate-pulse rounded-2xl" />;
+  if (!hydrated || (loading && !order)) return <Loading><InvoiceBones /></Loading>;
   if (!order) {
     return (
       <div className="bg-surface rounded-2xl px-6 py-16 text-center">

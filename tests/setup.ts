@@ -5,7 +5,7 @@ import { afterEach, vi } from "vitest";
 // The catalogue and settings come from the database; tests use the starting data instead.
 vi.mock("@/lib/api/catalog", async () => {
   const { SHOP } = await import("./fixtures/shop");
-  return { getCatalog: async () => ({ products: SHOP.products, categories: SHOP.categories }), getSettings: async () => SHOP.settings };
+  return { getCatalog: async () => ({ products: SHOP.products, categories: SHOP.categories, changesAt: null }), getSettings: async () => SHOP.settings };
 });
 vi.mock("@/lib/shop-data", async () => {
   const { SHOP } = await import("./fixtures/shop");

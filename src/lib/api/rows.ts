@@ -1,3 +1,4 @@
+import { offerRuns, salePrice, type OfferColumns } from "@/lib/utils/offer";
 import type { Category, Order, OrderStatus, Product, StoreSettings, VariantType } from "@/types";
 
 /** Database rows → the shapes the site uses. */
@@ -16,7 +17,7 @@ export interface VariantRow {
   position: number;
 }
 
-export interface ProductRow {
+export interface ProductRow extends OfferColumns {
   id: string;
   name: string;
   slug: string;
@@ -31,6 +32,8 @@ export interface ProductRow {
   is_new: boolean;
   is_visible: boolean;
   created_at: string;
+  low_at: number;
+  offer_countdown: boolean;
   product_variants: VariantRow[];
 }
 
@@ -53,7 +56,14 @@ export interface SettingsRow {
   delivery_outside: number;
 }
 
-export function toProduct(r: ProductRow): Product {
+/** `at` decides whether a timed offer is running. During an offer the regular price becomes the old price. */
+export function toProduct(r: ProductRow, at: number): Product {
+  const running = offerRuns(r, at);
+  const prices = (price: number, old: number | null) => {
+    const now = salePrice(price, r, at);
+    return { price: now, compareAtPrice: old ?? (now < price ? price : undefined) };
+  };
+  const base = prices(r.base_price, r.compare_at_price);
   return {
     id: r.id,
     name: r.name,
@@ -61,8 +71,9 @@ export function toProduct(r: ProductRow): Product {
     categoryId: r.category_id,
     description: r.description,
     images: r.images.length > 0 ? r.images : [NO_IMAGE],
-    basePrice: r.base_price,
-    compareAtPrice: r.compare_at_price ?? undefined,
+    basePrice: base.price,
+    compareAtPrice: base.compareAtPrice,
+    ...(running && { offer: { endsAt: r.offer_ends!, countdown: r.offer_countdown } }),
     variantType: r.variant_type as VariantType,
     variants: [...r.product_variants]
       .sort((a, b) => a.position - b.position)
@@ -71,8 +82,7 @@ export function toProduct(r: ProductRow): Product {
         productId: v.product_id,
         label: v.label,
         colorHex: v.color_hex ?? undefined,
-        price: v.price,
-        compareAtPrice: v.compare_at_price ?? undefined,
+        ...prices(v.price, v.compare_at_price),
         stock: v.stock,
         image: v.image ?? undefined,
       })),

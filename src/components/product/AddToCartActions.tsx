@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Zap, ShoppingBag } from "lucide-react";
 import toast from "react-hot-toast";
+import { OfferCountdown } from "@/components/home/OfferCountdown";
 import { Button } from "@/components/ui/Button";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { discountPercent, formatNumber, formatPrice } from "@/lib/utils/format";
@@ -64,6 +65,7 @@ export function AddToCartActions({ product, onVariantChange }: Props) {
           {off && <span className="rounded-full bg-[#bf4800]/10 px-2.5 py-1 text-sm font-semibold text-[#bf4800]">-{formatNumber(off)}%</span>}
         </div>
         {savings > 0 && <p className="mt-1.5 text-sm font-medium text-emerald-700">আপনি {formatPrice(savings)} সাশ্রয় করছেন</p>}
+        {product.offer?.countdown && <div className="bg-surface mt-4 w-fit rounded-2xl p-3"><OfferCountdown endsAt={product.offer.endsAt} /></div>}
       </div>
 
       <VariantPicker

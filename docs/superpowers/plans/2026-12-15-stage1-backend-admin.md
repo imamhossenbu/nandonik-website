@@ -149,3 +149,14 @@
 - [ ] Confirm no secret is in the browser bundle or git history: search `.next/static` and `git log -p` for each secret value, printing only match counts.
 - [ ] Run unit and database tests, type check, lint and build; all clean.
 - [ ] Remove test users, orders and uploads. Write launch steps: change the exposed keys, set env values on the host, set the site URL, make the first admin, then retire GitHub Pages with the owner's go-ahead. Commit.
+
+## Added tasks (owner's request, 15 December 2026; done between Task 7 and Task 8)
+
+### Task 7b: Inventory
+- [ ] DB tests: an order, its cancellation, an edit and a manual change each leave one history row with the right reason, amount left and order number; stock cannot go below 0; browsers cannot read the history unless admin. Then `0005`, `/admin/inventory`, actions `adjustStock`.
+
+### Task 7c: Offers
+- [ ] DB tests: price before, during and after the offer; a stale price is reported; taka off can never reach 0; site price equals database price for the same input. Component tests: countdown shown only when switched on; ends by itself. Then `/admin/offers`, product card, product page, home page.
+
+### Task 7d: Invoice for the customer, save as PDF
+- [ ] Another customer's invoice is a 404. Same invoice component for both.

@@ -223,3 +223,13 @@ Building can start without these; testing with real data needs the first.
 SQL and function layout, caching, library choices for the chart, component
 breakdown, admin spacing and empty states, invoice layout, test setup (Docker is
 not installed; PostgreSQL 16 is), and exact Bangla wording.
+
+## Added on request, 15 December 2026
+
+**Inventory.** Every change of stock is written to a history by the database itself (order, returned by cancelling, restock, damage, correction, product edit), with the amount left, who did it and a note. `/admin/inventory` shows each product or variant with its stock, units in total, value at selling price, low and sold-out counts; the owner adds, removes or sets a count there and sees the history. Each product has its own "warn me at" number (5 unless changed). Not included: purchase cost, suppliers, several warehouses.
+
+**Offers.** A product can have one timed offer: percent off or taka off, start, end, and whether the site shows a countdown. It applies to every variant, on the current selling price. The regular price is shown struck through. An order is priced by the database's clock, so an offer can never be used before it starts or after it ends. `/admin/offers` starts an offer for one or many products and lists running, upcoming and ended ones. The home page offer section puts timed offers first; the countdown is on the product card, the product page and the home page.
+
+**Invoice.** The admin prints or saves an order's invoice as PDF; a signed-in customer can do the same for their own order.
+
+**Hero.** Keeps moving while the mouse is over it and, with the header, fits one screen from 768 px up.

@@ -1,39 +1,47 @@
 "use client";
 
 import { Clock } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useNow } from "@/lib/hooks/useNow";
 import { formatNumber } from "@/lib/utils/format";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Live countdown to the owner's offer end date; renders nothing before mount or after the end. */
+function useTimeLeft(endsAt: string) {
+  const now = useNow();
+  const left = now === null ? 0 : Date.parse(endsAt) - now;
+  if (!(left > 0)) return null;
+  const s = Math.floor(left / 1000);
+  return { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 };
+}
+
+/** Days, hours, minutes and seconds in boxes. Nothing before the page is live, or after the end. */
 export function OfferCountdown({ endsAt }: { endsAt: string }) {
-  const end = new Date(endsAt).getTime();
-  const [now, setNow] = useState<number | null>(null);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is only read on the client
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-
-  if (now === null || !(end > now)) return null;
-  let s = Math.floor((end - now) / 1000);
-  const d = Math.floor(s / 86400);
-  s -= d * 86400;
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-
+  const t = useTimeLeft(endsAt);
+  if (!t) return null;
+  const parts = [[formatNumber(t.d), "দিন"], [pad(t.h), "ঘণ্টা"], [pad(t.m), "মিনিট"], [pad(t.s), "সেকেন্ড"]];
   return (
-    <p data-testid="offer-countdown" className="text-ink inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[15px] font-medium ring-1 ring-black/5">
-      <Clock className="h-4 w-4 text-[#bf4800]" />
-      অফার শেষ হতে
-      <span className="font-latin font-semibold tabular-nums">
-        {d > 0 && <>{formatNumber(d)}দিন </>}
-        {pad(h)}:{pad(m)}:{pad(sec)}
-      </span>
-    </p>
+    <div>
+      <p className="text-ink mb-2 flex items-center gap-1.5 text-sm font-medium"><Clock className="h-4 w-4 text-[#bf4800]" /> অফার শেষ হতে বাকি</p>
+      <div role="timer" aria-live="off" className="flex gap-1.5">
+        {parts.map(([n, label]) => (
+          <span key={label} className="flex w-14 flex-col items-center rounded-xl bg-white py-1.5 ring-1 ring-black/5">
+            <span className="font-latin text-lg leading-6 font-bold text-[#bf4800] tabular-nums">{n}</span>
+            <span className="text-muted text-[11px] leading-4">{label}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** One line for a product card. */
+export function OfferTimeLeft({ endsAt }: { endsAt: string }) {
+  const t = useTimeLeft(endsAt);
+  if (!t) return null;
+  return (
+    <span role="timer" aria-live="off" aria-label="অফার শেষ হতে বাকি" className="flex items-center gap-1 font-semibold whitespace-nowrap text-[#bf4800]">
+      <Clock className="h-3.5 w-3.5" />
+      <span className="font-latin tabular-nums">{t.d > 0 && `${formatNumber(t.d)}দিন `}{pad(t.h)}:{pad(t.m)}:{pad(t.s)}</span>
+    </span>
   );
 }

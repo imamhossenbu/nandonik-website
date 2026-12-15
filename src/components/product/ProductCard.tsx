@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Flame, ShoppingBag } from "lucide-react";
 import toast from "react-hot-toast";
+import { OfferTimeLeft } from "@/components/home/OfferCountdown";
 import { useShop } from "@/lib/shop-data";
 import { cn } from "@/lib/utils/cn";
 import { getDisplayPrice, getMaxDiscount, getTotalStock } from "@/lib/utils/catalog";
@@ -144,7 +145,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           {savings > 0 && <span className="text-[13px] leading-none text-gray-500 line-through">{formatPrice(compareAtPrice!)}</span>}
         </div>
         <div className="mt-2 flex h-4 items-center text-xs">
-          {savings > 0 && <span className="truncate font-semibold text-emerald-600">{formatPrice(savings)} সাশ্রয়</span>}
+          {product.offer?.countdown && !soldOut ? <OfferTimeLeft endsAt={product.offer.endsAt} /> : savings > 0 && <span className="truncate font-semibold text-emerald-600">{formatPrice(savings)} সাশ্রয়</span>}
         </div>
       </div>
     </motion.article>

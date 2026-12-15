@@ -9,6 +9,7 @@ import { FloatingChat, FloatingChatFallback } from "./FloatingChat";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { MobileBottomNav, MobileBottomNavFallback } from "./MobileBottomNav";
+import { OfferClock } from "./OfferClock";
 import { TopStrip } from "./TopStrip";
 
 /** Reads cookies, so it streams in after the page. */
@@ -24,9 +25,10 @@ async function Visitor() {
 
 /** Header, footer, cart and shop data around every customer-facing page. The admin has its own frame. */
 export async function StoreShell({ children }: { children: React.ReactNode }) {
-  const [catalog, settings] = await Promise.all([getCatalog(), getSettings()]);
+  const [{ products, categories, changesAt }, settings] = await Promise.all([getCatalog(), getSettings()]);
   return (
-    <ShopDataProvider value={{ ...catalog, settings }}>
+    <ShopDataProvider value={{ products, categories, settings }}>
+      <OfferClock changesAt={changesAt} />
       <TopStrip />
       <Header />
       <main className="flex flex-1 flex-col pb-20 lg:pb-0">{children}</main>

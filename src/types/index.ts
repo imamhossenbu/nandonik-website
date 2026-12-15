@@ -33,6 +33,8 @@ export interface Product {
   stock: number;
   isFeatured: boolean;
   isNew: boolean;
+  /** Set only while a timed offer is running; the prices above already include it. */
+  offer?: { endsAt: string; countdown: boolean };
   createdAt: string;
 }
 

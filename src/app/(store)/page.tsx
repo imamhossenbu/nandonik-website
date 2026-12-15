@@ -21,7 +21,7 @@ import { getCategories } from "@/lib/api/categories";
 import { getNewProducts, getProducts } from "@/lib/api/products";
 
 async function Offers() {
-  return <OfferSection products={await getProducts()} endsAt={STORE.offer.endsAt} />;
+  return <OfferSection products={await getProducts()} />;
 }
 
 async function Spotlight() {

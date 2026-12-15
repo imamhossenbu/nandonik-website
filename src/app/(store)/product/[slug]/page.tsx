@@ -9,18 +9,19 @@ import { ProductRail } from "@/components/home/ProductRail";
 import { TrustRow } from "@/components/home/TrustRow";
 import { ProductGridSkeleton } from "@/components/product/ProductGrid";
 import { Container } from "@/components/ui/Container";
-import { CATEGORIES } from "@/data/categories";
-import { PRODUCTS } from "@/data/products";
-import { getProductBySlug, getRelatedProducts } from "@/lib/api/products";
+import { getCategories } from "@/lib/api/categories";
+import { getProductBySlug, getProducts, getRelatedProducts } from "@/lib/api/products";
 import type { Product } from "@/types";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  const slugs = (await getProducts()).map((p) => ({ slug: p.slug }));
+  // Next.js needs at least one path to prerender, even for an empty shop.
+  return slugs.length > 0 ? slugs : [{ slug: "none" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const product = PRODUCTS.find((p) => p.slug === slug);
+  const product = await getProductBySlug(slug);
   return { title: product ? `${product.name} — নান্দনিক` : "নান্দনিক" };
 }
 
@@ -34,7 +35,7 @@ async function Detail({ params }: { params: PageProps<"/product/[slug]">["params
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
-  const category = CATEGORIES.find((c) => c.id === product.categoryId) ?? null;
+  const category = (await getCategories()).find((c) => c.id === product.categoryId) ?? null;
 
   return (
     <>

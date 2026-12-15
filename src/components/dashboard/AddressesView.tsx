@@ -2,33 +2,31 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, MapPin, MapPinned, Pencil, Phone, Plus, Star, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import Skeleton from "react-loading-skeleton";
 import { Button } from "@/components/ui/Button";
+import { deleteAddress, saveAddress, setDefaultAddress } from "@/lib/actions/account";
+import type { ActionResult } from "@/lib/action-result";
+import type { AddressBook } from "@/lib/api/account";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { cn } from "@/lib/utils/cn";
 import { formatNumber } from "@/lib/utils/format";
 import type { AddressFormInput, AddressFormValues } from "@/lib/validation/profile";
-import { ensureAddressBook, useAddressStore, type SavedAddress } from "@/store/addresses";
+import { useAddressStore, type SavedAddress } from "@/store/addresses";
 import { useProfileStore } from "@/store/profile";
+import { useSessionStore } from "@/store/session";
 import { AddressForm } from "./AddressForm";
 
 type Editing = { mode: "new" } | { mode: "edit"; address: SavedAddress } | null;
 
 export function AddressesView() {
   const hydrated = useHydrated();
-  // Import old profile/order addresses the first time (before the first paint after hydration).
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    ensureAddressBook();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the stores are only readable on the client
-    setReady(true);
-  }, []);
+  const ready = useSessionStore((s) => s.status !== "unknown");
 
   const addresses = useAddressStore((s) => s.addresses);
   const defaultId = useAddressStore((s) => s.defaultId) ?? addresses[0]?.id;
-  const { add, update, remove, setDefault } = useAddressStore.getState();
+  const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<Editing>(null);
 
   if (!hydrated || !ready) return <Skeleton count={2} height={140} className="mb-4" borderRadius="1rem" />;
@@ -36,17 +34,23 @@ export function AddressesView() {
   const profile = useProfileStore.getState().profile;
   const blank: AddressFormInput = { label: "বাসা", name: profile?.name ?? "", phone: profile?.phone ?? "", district: "", upazila: "", address: "", makeDefault: addresses.length === 0 };
 
-  const save = (v: AddressFormValues) => {
-    const { makeDefault, ...a } = v;
-    if (editing?.mode === "edit") {
-      update(editing.address.id, a);
-      if (makeDefault) setDefault(editing.address.id);
-      toast.success("ঠিকানা আপডেট হয়েছে");
-    } else {
-      add(a, { makeDefault });
-      toast.success("নতুন ঠিকানা যোগ হয়েছে");
+  /** Runs a change on the server and shows the address book it returns. */
+  const change = async (action: () => Promise<ActionResult<AddressBook>>, message: string) => {
+    setBusy(true);
+    const r = await action().catch(() => ({ ok: false as const, error: "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন" }));
+    setBusy(false);
+    if (!r.ok) {
+      toast.error(r.error);
+      return false;
     }
-    setEditing(null);
+    useAddressStore.setState({ addresses: r.data.addresses, defaultId: r.data.defaultId });
+    toast.success(message);
+    return true;
+  };
+
+  const save = async (v: AddressFormValues) => {
+    const id = editing?.mode === "edit" ? editing.address.id : undefined;
+    if (await change(() => saveAddress(v, id), id ? "ঠিকানা আপডেট হয়েছে" : "নতুন ঠিকানা যোগ হয়েছে")) setEditing(null);
   };
 
   const form = editing && (
@@ -123,10 +127,8 @@ export function AddressesView() {
                   ) : (
                     <button
                       type="button"
-                      onClick={() => {
-                        setDefault(a.id);
-                        toast.success("ডিফল্ট ঠিকানা বদলানো হয়েছে");
-                      }}
+                      disabled={busy}
+                      onClick={() => change(() => setDefaultAddress(a.id), "ডিফল্ট ঠিকানা বদলানো হয়েছে")}
                       className="text-cta hover:bg-surface mr-auto rounded-lg px-2.5 py-1.5 font-medium transition"
                     >
                       ডিফল্ট করুন
@@ -138,10 +140,9 @@ export function AddressesView() {
                   <button
                     type="button"
                     aria-label={`${a.label} ঠিকানা মুছুন`}
-                    onClick={() => {
-                      if (editing?.mode === "edit" && editing.address.id === a.id) setEditing(null);
-                      remove(a.id);
-                      toast.success("ঠিকানা মুছে ফেলা হয়েছে");
+                    disabled={busy}
+                    onClick={async () => {
+                      if ((await change(() => deleteAddress(a.id), "ঠিকানা মুছে ফেলা হয়েছে")) && editing?.mode === "edit" && editing.address.id === a.id) setEditing(null);
                     }}
                     className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-rose-600 transition hover:bg-rose-50"
                   >

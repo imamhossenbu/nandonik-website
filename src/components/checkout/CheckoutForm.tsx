@@ -11,15 +11,18 @@ import toast from "react-hot-toast";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FormField, inputClass } from "@/components/ui/FormField";
-import { STORE } from "@/config/store";
+import { useShop } from "@/lib/shop-data";
+import { saveAddress } from "@/lib/actions/account";
 import { createOrder } from "@/lib/api/orders";
 import { getDeliveryCharge, getDeliveryZone } from "@/lib/utils/delivery";
 import { formatPrice } from "@/lib/utils/format";
 import { checkoutSchema, type CheckoutInput, type CheckoutValues } from "@/lib/validation/checkout";
 import { cartSubtotal, useCartStore } from "@/store/cart";
 import { cn } from "@/lib/utils/cn";
+import { useSessionStore } from "@/store/session";
 import { defaultAddress, ensureAddressBook, useAddressStore, type SavedAddress } from "@/store/addresses";
 import { useProfileStore } from "@/store/profile";
+import { CartChanges, cartChanges, type CartChange } from "./CartChanges";
 import { LocationPicker } from "./LocationPicker";
 import { OrderSummary } from "./OrderSummary";
 
@@ -50,6 +53,7 @@ function Section({ step, title, icon: Icon, children, delay = 0 }: { step: numbe
 
 export function CheckoutForm() {
   const router = useRouter();
+  const charges = useShop().settings.deliveryCharge;
   const cartItems = useCartStore((s) => s.items);
   // Snapshot of the ordered lines: the cart is cleared before navigation finishes,
   // and the summary must keep showing what was ordered until the success page loads.
@@ -57,6 +61,10 @@ export function CheckoutForm() {
   const items = placed ?? cartItems;
   const clear = useCartStore((s) => s.clear);
   const submitting = useRef(false);
+  // What the server found different from the customer's screen; shown until the next attempt.
+  const [changes, setChanges] = useState<CartChange[]>([]);
+  const blocked = items.some((i) => changes.some((c) => c.gone && c.productId === i.productId && c.variantId === i.variantId));
+  const guest = useSessionStore((s) => s.status !== "member");
 
   const { register, handleSubmit, control, formState, setValue } = useForm<CheckoutInput, unknown, CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
@@ -91,10 +99,28 @@ export function CheckoutForm() {
     if (submitting.current) return;
     submitting.current = true;
     try {
-      await createOrder({ ...values, note: values.note || undefined, items });
+      const result = await createOrder({ ...values, note: values.note || undefined, items });
+      if (!result.ok) {
+        submitting.current = false;
+        if (result.reason === "error") {
+          toast.error(result.error);
+          return;
+        }
+        setChanges(cartChanges(items, result.lines));
+        useCartStore.getState().applyChanges(result.lines);
+        return;
+      }
       const profiles = useProfileStore.getState();
       if (!profiles.profile) profiles.save({ name: values.customerName, phone: values.phone });
-      useAddressStore.getState().remember({ label: "বাসা", name: values.customerName, phone: values.phone, district: values.district, upazila: values.upazila, address: values.address });
+      const before = useAddressStore.getState().addresses.length;
+      const address = { label: "বাসা", name: values.customerName, phone: values.phone, district: values.district, upazila: values.upazila, address: values.address };
+      useAddressStore.getState().remember(address);
+      if (!guest && useAddressStore.getState().addresses.length > before) {
+        // The order is already placed, so a failure here only means the address is not saved.
+        saveAddress({ ...address, makeDefault: false })
+          .then((r) => r.ok && useAddressStore.setState(r.data))
+          .catch(() => {});
+      }
       setPlaced(items);
       clear();
       router.push("/order/success");
@@ -105,14 +131,14 @@ export function CheckoutForm() {
   };
 
   const zone = district ? getDeliveryZone(district) : null;
-  const deliveryCharge = district ? getDeliveryCharge(district) : null;
+  const deliveryCharge = district ? getDeliveryCharge(district, charges) : null;
   const busy = formState.isSubmitting || placed !== null;
 
   return (
     <form noValidate onSubmit={(e) => handleSubmit(onSubmit)(e)} className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-8">
       <div className="min-w-0 space-y-5">
         <Section step={1} title="যোগাযোগের তথ্য" icon={User}>
-          <p className="text-muted -mt-2 text-sm">অ্যাকাউন্ট খোলা লাগবে না — গেস্ট হিসেবেই অর্ডার করতে পারবেন।</p>
+          {guest && <p className="text-muted -mt-2 text-sm">অ্যাকাউন্ট খোলা লাগবে না — গেস্ট হিসেবেই অর্ডার করতে পারবেন।</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField id="customerName" label="আপনার নাম" icon={User} error={errors.customerName?.message}>
               <input id="customerName" autoComplete="name" placeholder="যেমন: রহিম উদ্দিন" aria-invalid={!!errors.customerName} className={inputClass(true)} {...register("customerName")} />
@@ -145,9 +171,9 @@ export function CheckoutForm() {
                   <span className="text-muted mt-1 line-clamp-2 block text-xs">{a.address}, {a.upazila ? `${a.upazila}, ` : ""}{a.district}</span>
                 </button>
               ))}
-              <Link href="/dashboard/addresses" className="text-cta grid w-36 shrink-0 place-items-center rounded-xl border border-dashed border-hairline p-3.5 text-center text-sm font-medium hover:bg-surface">
+              {!guest && <Link href="/dashboard/addresses" className="text-cta grid w-36 shrink-0 place-items-center rounded-xl border border-dashed border-hairline p-3.5 text-center text-sm font-medium hover:bg-surface">
                 ঠিকানা ম্যানেজ করুন
-              </Link>
+              </Link>}
             </div>
           )}
           <LocationPicker
@@ -181,7 +207,7 @@ export function CheckoutForm() {
                     <p className="text-navy font-semibold">{ZONE_TEXT[zone].label}</p>
                     <p className="text-gray-600">{ZONE_TEXT[zone].days}</p>
                   </div>
-                  <span className="text-navy text-base font-bold">{formatPrice(STORE.deliveryCharge[zone])}</span>
+                  <span className="text-navy text-base font-bold">{formatPrice(charges[zone])}</span>
                 </motion.div>
               </motion.div>
             )}
@@ -216,8 +242,9 @@ export function CheckoutForm() {
         transition={{ duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
         className="space-y-4 lg:sticky lg:top-24 lg:self-start"
       >
+        {changes.length > 0 && <CartChanges changes={changes} inCart={items} onRemove={(c) => useCartStore.getState().removeItem(c.productId, c.variantId)} />}
         <OrderSummary items={items} subtotal={cartSubtotal(items)} deliveryCharge={deliveryCharge} zone={zone} />
-        <Button type="submit" variant="cta" size="lg" className="w-full" disabled={busy}>
+        <Button type="submit" variant="cta" size="lg" className="w-full" disabled={busy || blocked}>
           {busy ? (
             <>
               <Loader2 className="h-5 w-5 animate-spin" /> অর্ডার হচ্ছে…

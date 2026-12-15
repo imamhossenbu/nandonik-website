@@ -16,7 +16,7 @@ import { Faq } from "@/components/info/Faq";
 import { PageHero } from "@/components/info/PageHero";
 import { RevealStack } from "@/components/ui/RevealStack";
 import { Container } from "@/components/ui/Container";
-import { STORE } from "@/config/store";
+import { getSettings } from "@/lib/api/catalog";
 
 export const metadata: Metadata = { title: "রিটার্ন পলিসি — নান্দনিক" };
 
@@ -38,11 +38,11 @@ const HIGHLIGHTS = [
   },
 ];
 
-const STEPS = [
+const steps = (phone: string) => [
   {
     icon: MessageCircle,
     title: "আমাদের জানান",
-    text: `ফোন (${STORE.phone}) বা যোগাযোগ পেজ থেকে অর্ডার নম্বর সহ সমস্যাটি জানান।`,
+    text: `ফোন${phone && ` (${phone})`} বা যোগাযোগ পেজ থেকে অর্ডার নম্বর সহ সমস্যাটি জানান।`,
   },
   {
     icon: Camera,
@@ -112,7 +112,8 @@ const FAQ = [
   },
 ];
 
-export default function ReturnPolicyPage() {
+export default async function ReturnPolicyPage() {
+  const { phone } = await getSettings();
   return (
     <>
       <PageHero
@@ -148,7 +149,7 @@ export default function ReturnPolicyPage() {
               aria-label="রিটার্নের ধাপ"
               className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
             >
-              {STEPS.map(({ icon: Icon, title, text }, i) => (
+              {steps(phone).map(({ icon: Icon, title, text }, i) => (
                 <li
                   key={title}
                   className="relative rounded-2xl bg-white p-6 ring-1 ring-navy/8"

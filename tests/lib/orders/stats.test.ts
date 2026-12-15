@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SHOP } from "../../fixtures/shop";
 import { categoryBreakdown, getOrderStats, monthlySpending, savedAddresses } from "@/lib/orders/stats";
 import { makeOrder } from "../../components/orders/fixtures";
 
@@ -22,7 +23,7 @@ describe("order stats", () => {
   });
 
   it("breaks purchases down by category, largest first", () => {
-    const b = categoryBreakdown(orders);
+    const b = categoryBreakdown(orders, SHOP);
     expect(b.map((x) => [x.name, x.qty])).toEqual([["আতর", 2], ["মধু", 1]]);
   });
 

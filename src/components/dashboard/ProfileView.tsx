@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { Calendar, Camera, Info, KeyRound, Lock, Mail, MapPin, Phone, Save, Trash2, User, UserRound } from "lucide-react";
+import { Calendar, Camera, Info, KeyRound, Loader2, Lock, Mail, MapPin, Phone, Save, Trash2, User, UserRound } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -13,13 +13,17 @@ import { PasswordInput } from "@/components/account/PasswordInput";
 import { BirthDatePicker } from "@/components/ui/BirthDatePicker";
 import { Button } from "@/components/ui/Button";
 import { FormField, inputClass } from "@/components/ui/FormField";
+import { saveAvatar, saveProfile } from "@/lib/actions/account";
+import { changePassword } from "@/lib/auth/actions";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { cn } from "@/lib/utils/cn";
 import { resizeImage } from "@/lib/utils/image";
 import { passwordSchema, profileSchema, type PasswordValues, type ProfileInput, type ProfileValues } from "@/lib/validation/profile";
 import { useProfileStore } from "@/store/profile";
+import { useSessionStore } from "@/store/session";
 
 const card = "rounded-2xl bg-white p-5 ring-1 ring-black/5 sm:p-7";
+const OFFLINE = "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন";
 const MAX_BYTES = 5 * 1024 * 1024;
 const GENDERS = [
   { value: "male", label: "পুরুষ" },
@@ -47,6 +51,17 @@ function PhotoCard() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const store = async (photo: Blob | null) => {
+    const form = new FormData();
+    if (photo) form.set("file", new File([photo], "avatar", { type: photo.type }));
+    setBusy(true);
+    const r = await saveAvatar(form).catch(() => ({ ok: false as const, error: OFFLINE }));
+    setBusy(false);
+    if (!r.ok) return setError(r.error);
+    setAvatar(r.data.url);
+    toast.success(photo ? "প্রোফাইল ছবি আপডেট হয়েছে" : "ছবি সরানো হয়েছে");
+  };
+
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return setError("JPG, PNG বা WebP ছবি দিন");
@@ -54,8 +69,7 @@ function PhotoCard() {
     setError(null);
     setBusy(true);
     try {
-      setAvatar(await resizeImage(file, 256));
-      toast.success("প্রোফাইল ছবি আপডেট হয়েছে");
+      await store(await resizeImage(file, 256));
     } catch {
       setError("ছবিটি পড়া যায়নি, অন্য একটি দিন");
     } finally {
@@ -78,7 +92,7 @@ function PhotoCard() {
         </div>
         <div className="flex-1 text-center sm:text-left">
           <p className="text-ink font-semibold">প্রোফাইল ছবি</p>
-          <p className="text-muted text-sm">JPG, PNG বা WebP · সর্বোচ্চ 5MB · ছোট করে শুধু এই ডিভাইসে রাখা হয়</p>
+          <p className="text-muted text-sm">JPG, PNG বা WebP · সর্বোচ্চ 5MB</p>
           <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
             <label htmlFor="avatar" className={cn("bg-ink inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white hover:bg-black", busy && "pointer-events-none opacity-60")}>
               <Camera className="h-4 w-4" /> {avatar ? "ছবি বদলান" : "ছবি আপলোড করুন"}
@@ -93,7 +107,7 @@ function PhotoCard() {
               onChange={(e) => onFile(e.target.files?.[0])}
             />
             {avatar && (
-              <Button type="button" variant="ghost" size="sm" className="text-rose-600 hover:bg-rose-50" onClick={() => setAvatar(null)}>
+              <Button type="button" variant="ghost" size="sm" className="text-rose-600 hover:bg-rose-50" disabled={busy} onClick={() => store(null)}>
                 <Trash2 className="h-4 w-4" /> ছবি সরান
               </Button>
             )}
@@ -105,24 +119,27 @@ function PhotoCard() {
   );
 }
 
-function DetailsForm({ onCleared }: { onCleared: () => void }) {
+function DetailsForm() {
+  const email = useSessionStore((s) => s.email);
   const save = useProfileStore((s) => s.save);
-  const clear = useProfileStore((s) => s.clear);
-  const hasProfile = useProfileStore((s) => s.profile !== null);
 
   const { register, handleSubmit, control, formState, setValue } = useForm<ProfileInput, unknown, ProfileValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: (() => {
       const p = useProfileStore.getState().profile;
-      return { name: p?.name ?? "", phone: p?.phone ?? "", email: p?.email ?? "", gender: p?.gender ?? "", birthDate: p?.birthDate ?? "" };
+      return { name: p?.name ?? "", phone: p?.phone ?? "", email: "", gender: p?.gender ?? "", birthDate: p?.birthDate ?? "" };
     })(),
   });
   const gender = useWatch({ control, name: "gender" });
   const errors = formState.errors;
 
-  const onSubmit = (v: ProfileValues) => {
-    const old = useProfileStore.getState().profile;
-    save({ ...old, name: v.name.trim(), phone: v.phone, email: v.email.trim(), gender: v.gender, birthDate: v.birthDate });
+  const onSubmit = async (v: ProfileValues) => {
+    const r = await saveProfile(v).catch(() => ({ ok: false as const, error: OFFLINE }));
+    if (!r.ok) {
+      toast.error(r.error);
+      return;
+    }
+    save({ name: v.name, phone: v.phone, email, gender: v.gender, birthDate: v.birthDate });
     toast.success("প্রোফাইল সেভ হয়েছে");
   };
 
@@ -137,8 +154,8 @@ function DetailsForm({ onCleared }: { onCleared: () => void }) {
           <FormField id="phone" label="মোবাইল নম্বর" icon={Phone} error={errors.phone?.message}>
             <input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="যেমন: 01712345678" aria-invalid={!!errors.phone} className={inputClass(true)} {...register("phone")} />
           </FormField>
-          <FormField id="email" label="ইমেইল" optional icon={Mail} error={errors.email?.message}>
-            <input id="email" type="email" autoComplete="email" placeholder="যেমন: rahim@gmail.com" aria-invalid={!!errors.email} className={inputClass(true)} {...register("email")} />
+          <FormField id="email" label="ইমেইল" icon={Mail} hint="এই ইমেইল দিয়ে লগইন করেন, তাই এখানে বদলানো যায় না">
+            <input id="email" type="email" readOnly value={email} className={inputClass(true, "bg-surface text-muted")} />
           </FormField>
           <FormField id="birthDate" label="জন্মতারিখ" optional icon={Calendar}>
             <Controller control={control} name="birthDate" render={({ field }) => <BirthDatePicker id="birthDate" value={field.value ?? ""} onChange={field.onChange} />} />
@@ -165,23 +182,9 @@ function DetailsForm({ onCleared }: { onCleared: () => void }) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <Button type="submit" variant="navy">
-            <Save className="h-4 w-4" /> সেভ করুন
+          <Button type="submit" variant="navy" disabled={formState.isSubmitting}>
+            {formState.isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} সেভ করুন
           </Button>
-          {hasProfile && (
-            <Button
-              type="button"
-              variant="ghost"
-              className="text-rose-600 hover:bg-rose-50"
-              onClick={() => {
-                clear();
-                toast.success("তথ্য মুছে ফেলা হয়েছে");
-                onCleared();
-              }}
-            >
-              <Trash2 className="h-4 w-4" /> তথ্য মুছে ফেলুন
-            </Button>
-          )}
         </div>
       </form>
     </section>
@@ -189,15 +192,21 @@ function DetailsForm({ onCleared }: { onCleared: () => void }) {
 }
 
 function PasswordForm() {
-  const { register, handleSubmit, formState, reset } = useForm<PasswordValues>({
+  const { register, handleSubmit, formState, reset, setError } = useForm<PasswordValues>({
     resolver: zodResolver(passwordSchema),
     defaultValues: { current: "", next: "", confirm: "" },
   });
   const errors = formState.errors;
 
-  const onSubmit = () => {
-    // Phase 1 has no real accounts; phase 2 sends this to the auth server.
-    toast("অ্যাকাউন্ট চালু হলে এখান থেকে পাসওয়ার্ড বদলানো যাবে — এখনো কিছু বদলানো হয়নি।", { icon: "ℹ️" });
+  const onSubmit = async (v: PasswordValues) => {
+    const r = await changePassword({ current: v.current, next: v.next }).catch(() => ({ ok: false as const, error: OFFLINE, fields: undefined }));
+    if (!r.ok) {
+      if (r.fields?.current) setError("current", { message: r.fields.current });
+      else if (r.fields?.next) setError("next", { message: r.fields.next });
+      else toast.error(r.error);
+      return;
+    }
+    toast.success("পাসওয়ার্ড বদলানো হয়েছে");
     reset();
   };
 
@@ -216,7 +225,7 @@ function PasswordForm() {
             <PasswordInput id="pw-confirm" autoComplete="new-password" invalid={!!errors.confirm} {...register("confirm")} />
           </FormField>
         </div>
-        <Button type="submit" variant="outline">
+        <Button type="submit" variant="outline" disabled={formState.isSubmitting}>
           <KeyRound className="h-4 w-4" /> পাসওয়ার্ড বদলান
         </Button>
       </form>
@@ -226,17 +235,17 @@ function PasswordForm() {
 
 export function ProfileView() {
   const hydrated = useHydrated();
-  const [formKey, setFormKey] = useState(0);
-  if (!hydrated) return <Skeleton count={4} height={64} className="mb-3" borderRadius="1rem" />;
+  const known = useSessionStore((s) => s.status !== "unknown");
+  if (!hydrated || !known) return <Skeleton count={4} height={64} className="mb-3" borderRadius="1rem" />;
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
       <PhotoCard />
-      <DetailsForm key={formKey} onCleared={() => setFormKey((k) => k + 1)} />
+      <DetailsForm />
       <PasswordForm />
       <p className="bg-surface text-muted flex gap-2.5 rounded-xl p-4 text-sm">
         <Info className="text-ink mt-0.5 h-4 w-4 shrink-0" />
         <span>
-          এই তথ্য এখন শুধু আপনার এই ডিভাইসে থাকে। ডেলিভারির ঠিকানা রাখুন{" "}
+          তথ্যগুলো আপনার অ্যাকাউন্টে থাকে, যেকোনো ডিভাইস থেকে দেখতে পাবেন। ডেলিভারির ঠিকানা রাখুন{" "}
           <Link href="/dashboard/addresses" className="text-cta inline-flex items-center gap-1 font-medium hover:underline">
             <MapPin className="h-3.5 w-3.5" /> ঠিকানা বইয়ে
           </Link>

@@ -8,6 +8,7 @@ import { useHydrated } from "@/lib/hooks/useHydrated";
 import { formatNumber } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 import { cartCount, useCartStore } from "@/store/cart";
+import { useSessionStore } from "@/store/session";
 import { useUiStore } from "@/store/ui";
 
 const tab = "relative flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors";
@@ -19,6 +20,7 @@ function Dot({ on }: { on: boolean }) {
 function Nav({ pathname }: { pathname: string | null }) {
   const hydrated = useHydrated();
   const count = useCartStore((s) => cartCount(s.items));
+  const member = useSessionStore((s) => s.status === "member");
   const openCart = useUiStore((s) => s.openCart);
   const openMenu = useUiStore((s) => s.openMenu);
   const menuOpen = useUiStore((s) => s.menuOpen);
@@ -27,7 +29,7 @@ function Nav({ pathname }: { pathname: string | null }) {
 
   const home = on("/");
   const shop = on("/shop", "/category", "/search", "/product");
-  const account = on("/dashboard", "/account");
+  const account = on("/dashboard", "/account", "/orders", "/order/");
 
   return (
     <nav aria-label="মোবাইল নেভিগেশন" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/85 backdrop-blur-xl backdrop-saturate-150 lg:hidden">
@@ -57,7 +59,7 @@ function Nav({ pathname }: { pathname: string | null }) {
           </span>
           কার্ট
         </button>
-        <Link href="/dashboard" aria-current={account ? "page" : undefined} className={cn(tab, tone(account))}>
+        <Link href={member ? "/dashboard" : "/account"} aria-current={account ? "page" : undefined} className={cn(tab, tone(account))}>
           <Dot on={account} />
           <UserRound className="h-6 w-6" strokeWidth={account ? 2.2 : 1.6} />
           অ্যাকাউন্ট

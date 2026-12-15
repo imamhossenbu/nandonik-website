@@ -3,13 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: push, prefetch: vi.fn() }) }));
-vi.mock("@/lib/utils/delay", () => ({ delay: () => new Promise((r) => setTimeout(r, 20)) }));
+const server = vi.hoisted(() => ({ placeOrder: vi.fn(), saveAddress: vi.fn() }));
+vi.mock("@/lib/actions/orders", () => ({ placeOrder: server.placeOrder }));
+vi.mock("@/lib/actions/account", () => ({ saveAddress: server.saveAddress }));
 
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { useCartStore } from "@/store/cart";
 import { defaultAddress, useAddressStore } from "@/store/addresses";
 import { useOrdersStore } from "@/store/orders";
 import { useProfileStore } from "@/store/profile";
+import { makeOrder } from "../orders/fixtures";
 
 const line = { productId: "p1", variantId: "v1", slug: "p1", name: "মিশক আম্বার আতর", variantLabel: "6ml", image: "/products/attar-rose.jpg", price: 650, stock: 5 };
 
@@ -60,6 +63,7 @@ describe("CheckoutForm", () => {
     useOrdersStore.setState({ orders: [] });
     useAddressStore.setState({ addresses: [], defaultId: null, seeded: false });
     push.mockReset();
+    server.placeOrder.mockReset().mockImplementation(() => new Promise((r) => setTimeout(() => r({ ok: true, order: makeOrder() }), 20)));
     sessionStorage.clear();
   });
 
@@ -151,5 +155,46 @@ describe("CheckoutForm", () => {
     expect(useProfileStore.getState().profile).toMatchObject({ name: "রহিম উদ্দিন", phone: "01712345678" });
     expect(useAddressStore.getState().addresses).toHaveLength(1);
     expect(defaultAddress(useAddressStore.getState())).toMatchObject({ name: "রহিম উদ্দিন", district: "ঢাকা", upazila: "ধানমন্ডি" });
+  });
+
+  it("shows a changed price and waits for a second confirmation", async () => {
+    server.placeOrder.mockResolvedValueOnce({ ok: false, reason: "changed", lines: [{ productId: "p1", variantId: "v1", price: 700, stock: 5, available: true }] });
+    useCartStore.getState().addItem(line, 1);
+    render(<CheckoutForm />);
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: /অর্ডার কনফার্ম/ }));
+    const notice = await screen.findByTestId("cart-changes");
+    expect(notice).toHaveTextContent("মিশক আম্বার আতর");
+    expect(notice).toHaveTextContent("৳650");
+    expect(notice).toHaveTextContent("৳700");
+    expect(screen.getByTestId("order-total")).toHaveTextContent("৳760");
+    expect(push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /অর্ডার কনফার্ম/ }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/order/success"));
+    expect(server.placeOrder.mock.calls[1][0].items[0].seenPrice).toBe(700);
+  });
+
+  it("lowers the quantity to what is left", async () => {
+    server.placeOrder.mockResolvedValueOnce({ ok: false, reason: "changed", lines: [{ productId: "p1", variantId: "v1", price: 650, stock: 2, available: true }] });
+    useCartStore.getState().addItem(line, 4);
+    render(<CheckoutForm />);
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: /অর্ডার কনফার্ম/ }));
+    expect(await screen.findByTestId("cart-changes")).toHaveTextContent("2টি");
+    expect(useCartStore.getState().items[0].qty).toBe(2);
+  });
+
+  it("names a product that is no longer sold and lets the customer remove it", async () => {
+    server.placeOrder.mockResolvedValueOnce({ ok: false, reason: "changed", lines: [{ productId: "old", variantId: null, price: null, stock: null, available: false }] });
+    useCartStore.getState().addItem(line, 1);
+    useCartStore.getState().addItem({ ...line, productId: "old", variantId: null, variantLabel: undefined, name: "পুরোনো পণ্য" }, 1);
+    render(<CheckoutForm />);
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: /অর্ডার কনফার্ম/ }));
+    expect(await screen.findByTestId("cart-changes")).toHaveTextContent("পুরোনো পণ্য");
+    expect(screen.getByRole("button", { name: /অর্ডার কনফার্ম/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "পুরোনো পণ্য বাদ দিন" }));
+    expect(useCartStore.getState().items.map((i) => i.productId)).toEqual(["p1"]);
+    expect(screen.getByRole("button", { name: /অর্ডার কনফার্ম/ })).toBeEnabled();
   });
 });

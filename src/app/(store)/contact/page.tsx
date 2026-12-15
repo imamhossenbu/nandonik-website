@@ -6,19 +6,21 @@ import { PageHero } from "@/components/info/PageHero";
 import { RevealStack } from "@/components/ui/RevealStack";
 import { Container } from "@/components/ui/Container";
 import { FacebookIcon, MessengerIcon, WhatsAppIcon } from "@/components/ui/BrandIcons";
-import { STORE } from "@/config/store";
+import { getSettings } from "@/lib/api/catalog";
 import { socialLinks } from "@/lib/social";
+
+import type { StoreSettings } from "@/types";
 
 export const metadata: Metadata = { title: "যোগাযোগ — নান্দনিক" };
 
-const FAQ = [
+const faq = (charges: StoreSettings["deliveryCharge"]) => [
   {
     q: "অর্ডার করার পর কতদিনে পাব?",
     a: "ঢাকার ভেতরে 1–2 দিন এবং ঢাকার বাইরে 2–4 দিনের মধ্যে ডেলিভারি দেওয়া হয়।",
   },
   {
     q: "ডেলিভারি চার্জ কত?",
-    a: `ঢাকার ভেতরে ৳${STORE.deliveryCharge.inside_dhaka} এবং ঢাকার বাইরে ৳${STORE.deliveryCharge.outside_dhaka}।`,
+    a: `ঢাকার ভেতরে ৳${charges.inside_dhaka} এবং ঢাকার বাইরে ৳${charges.outside_dhaka}।`,
   },
   {
     q: "অগ্রিম টাকা দিতে হবে?",
@@ -30,26 +32,17 @@ const FAQ = [
   },
 ];
 
-export default function ContactPage() {
-  const social = socialLinks();
+export default async function ContactPage() {
+  const settings = await getSettings();
+  const social = socialLinks(settings, settings.phone);
   const wa = social.whatsapp() ?? undefined;
   const cards = [
-    {
-      icon: Phone,
-      label: "ফোন করুন",
-      value: STORE.phone,
-      href: `tel:${STORE.phone}`,
-    },
-    { icon: WhatsAppIcon, label: "WhatsApp", value: STORE.social.whatsapp, href: wa },
+    ...(settings.phone ? [{ icon: Phone, label: "ফোন করুন", value: settings.phone, href: `tel:${settings.phone}` }] : []),
+    ...(wa ? [{ icon: WhatsAppIcon, label: "WhatsApp", value: settings.whatsapp, href: wa }] : []),
     ...(social.messenger ? [{ icon: MessengerIcon, label: "Messenger", value: "ফেসবুক পেজে মেসেজ দিন", href: social.messenger }] : []),
     ...(social.facebook ? [{ icon: FacebookIcon, label: "Facebook পেজ", value: "নতুন পণ্য আর অফারের খবর", href: social.facebook }] : []),
-    {
-      icon: Mail,
-      label: "ইমেইল",
-      value: STORE.email,
-      href: `mailto:${STORE.email}`,
-    },
-    { icon: MapPin, label: "ঠিকানা", value: STORE.address },
+    ...(settings.email ? [{ icon: Mail, label: "ইমেইল", value: settings.email, href: `mailto:${settings.email}` }] : []),
+    ...(settings.address ? [{ icon: MapPin, label: "ঠিকানা", value: settings.address, href: undefined }] : []),
   ];
 
   return (
@@ -112,7 +105,7 @@ export default function ContactPage() {
             <ContactForm />
           </div>
 
-          <Faq items={FAQ} />
+          <Faq items={faq(settings.deliveryCharge)} />
         </RevealStack>
       </Container>
     </>

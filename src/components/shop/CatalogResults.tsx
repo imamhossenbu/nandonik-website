@@ -5,8 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { SearchBar } from "@/components/layout/SearchBar";
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { CATEGORIES } from "@/data/categories";
-import { facetsFor, productsFor } from "@/lib/api/products";
+import { useShop } from "@/lib/shop-data";
+import { facetsFor, productsFor } from "@/lib/utils/listing";
 import { parseProductQuery } from "@/lib/utils/catalog";
 import { ShopView } from "./ShopView";
 
@@ -14,23 +14,25 @@ type Props = { kind: "shop" } | { kind: "search" } | { kind: "category"; slug: s
 
 /**
  * Shop, search and category listings. Filters are read from the URL in the browser,
- * so these pages also work as plain files on a static host (GitHub Pages).
+ * so changing one shows its result at once.
  */
 export function CatalogResults(props: Props) {
   const sp = useSearchParams();
+  const shop = useShop();
+  const { categories } = shop;
   const current = parseProductQuery(Object.fromEntries(sp.entries()));
 
   if (props.kind === "category") {
-    const category = CATEGORIES.find((c) => c.slug === props.slug);
+    const category = categories.find((c) => c.slug === props.slug);
     if (!category) return null;
     const { category: _ignored, ...rest } = current;
     void _ignored;
     return (
       <ShopView
         title={category.name}
-        products={productsFor({ ...rest, category: category.slug })}
-        categories={CATEGORIES}
-        facets={facetsFor({ category: category.slug })}
+        products={productsFor(shop, { ...rest, category: category.slug })}
+        categories={categories}
+        facets={facetsFor(shop, { category: category.slug })}
         basePath={`/category/${category.slug}`}
         current={rest}
         lockCategory
@@ -50,9 +52,9 @@ export function CatalogResults(props: Props) {
   return (
     <ShopView
       title={props.kind === "search" ? `“${current.q}” এর ফলাফল` : "সব পণ্য"}
-      products={productsFor(current)}
-      categories={CATEGORIES}
-      facets={facetsFor({ q: current.q, category: current.category })}
+      products={productsFor(shop, current)}
+      categories={categories}
+      facets={facetsFor(shop, { q: current.q, category: current.category })}
       basePath={props.kind === "search" ? "/search" : "/shop"}
       current={current}
     />

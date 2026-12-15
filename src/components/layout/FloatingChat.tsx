@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MessengerIcon, WhatsAppIcon } from "@/components/ui/BrandIcons";
 import { socialLinks } from "@/lib/social";
+import { useShop } from "@/lib/shop-data";
 import { cn } from "@/lib/utils/cn";
 
 interface Links {
@@ -95,13 +96,16 @@ export function FloatingChatView({ pathname, links }: { pathname: string | null;
   );
 }
 
-const s = socialLinks();
-const LINKS: Links = { whatsapp: s.whatsapp("আসসালামু আলাইকুম, নান্দনিক থেকে একটা বিষয়ে জানতে চাই।"), messenger: s.messenger, call: s.call };
+function useLinks(): Links {
+  const { settings } = useShop();
+  const s = socialLinks(settings, settings.phone);
+  return { whatsapp: s.whatsapp("আসসালামু আলাইকুম, নান্দনিক থেকে একটা বিষয়ে জানতে চাই।"), messenger: s.messenger, call: s.call };
+}
 
 export function FloatingChat() {
-  return <FloatingChatView pathname={usePathname()} links={LINKS} />;
+  return <FloatingChatView pathname={usePathname()} links={useLinks()} />;
 }
 
 export function FloatingChatFallback() {
-  return <FloatingChatView pathname={null} links={LINKS} />;
+  return <FloatingChatView pathname={null} links={useLinks()} />;
 }

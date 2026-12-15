@@ -1,3 +1,4 @@
+import type { Order } from "@/types";
 import type { Mail } from "./send";
 
 const FONT = "'Anek Bangla','Noto Sans Bengali','Hind Siliguri',-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
@@ -59,4 +60,26 @@ export function existingAccountMail(to: string): Mail {
   const text = "এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে, তাই নতুন করে খুলতে হবে না। ওয়েবসাইটে লগইন করুন। পাসওয়ার্ড মনে না থাকলে “পাসওয়ার্ড ভুলে গেছেন?” চাপুন।";
   const ignore = "আপনি চেষ্টা না করে থাকলে কিছু করতে হবে না, আপনার অ্যাকাউন্ট নিরাপদ আছে।";
   return { to, subject: title, text: `${title}\n\n${text}\n\n${ignore}`, html: layout({ preview: text, title, body: p(text) + p(ignore, "#6b7a8c") }) };
+}
+
+const money = (n: number) => `৳${n.toLocaleString("en-IN")}`;
+
+/** Tells the owner about a new order. Everything the customer typed is escaped. */
+export function newOrderMail(to: string, o: Order): Mail {
+  const title = "নতুন অর্ডার এসেছে";
+  const where = [o.address, o.upazila, o.district].filter(Boolean).join(", ");
+  const lines = o.items.map((i) => ({ name: i.name + (i.variantLabel ? ` (${i.variantLabel})` : ""), qty: i.qty, sum: money(i.price * i.qty) }));
+  const row = (a: string, b: string, strong = false) =>
+    `<tr><td style="padding:8px 0;font-size:15px;line-height:1.5;border-bottom:1px solid #edf1f5;${strong ? "font-weight:700;" : ""}">${a}</td><td align="right" style="padding:8px 0 8px 12px;font-size:15px;white-space:nowrap;border-bottom:1px solid #edf1f5;${strong ? "font-weight:700;" : ""}">${b}</td></tr>`;
+  const body =
+    p(`<strong style="font-size:18px;color:#1e3a5f">${escapeHtml(o.orderNumber)}</strong>`) +
+    p(`${escapeHtml(o.customerName)}<br><a href="tel:${escapeHtml(o.phone)}" style="color:#1e3a5f;font-weight:700">${escapeHtml(o.phone)}</a><br>${escapeHtml(where)}${o.note ? `<br>নোট: ${escapeHtml(o.note)}` : ""}`) +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;color:#1e3a5f">${lines.map((l) => row(`${escapeHtml(l.name)} × ${l.qty}`, l.sum)).join("")}${row("ডেলিভারি", money(o.deliveryCharge))}${row("মোট", money(o.total), true)}</table>` +
+    p("অ্যাডমিন প্যানেল থেকে অর্ডারটি কনফার্ম করুন।", "#6b7a8c");
+  return {
+    to,
+    subject: `${o.orderNumber} · ${money(o.total)} — ${title}`,
+    text: `${title}: ${o.orderNumber}\n\n${o.customerName}\n${o.phone}\n${where}\n${o.note ? `নোট: ${o.note}\n` : ""}\n${lines.map((l) => `${l.name} × ${l.qty} = ${l.sum}`).join("\n")}\nডেলিভারি: ${money(o.deliveryCharge)}\nমোট: ${money(o.total)}`,
+    html: layout({ preview: `${escapeHtml(o.customerName)} · ${money(o.total)}`, title, body }),
+  };
 }

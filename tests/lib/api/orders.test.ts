@@ -1,68 +1,45 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { makeOrder } from "../../components/orders/fixtures";
 
-vi.mock("@/lib/utils/delay", () => ({ delay: () => Promise.resolve() }));
+const h = vi.hoisted(() => ({ placeOrder: vi.fn() }));
+vi.mock("@/lib/actions/orders", () => h);
 
-import { createOrder, getLastOrder, getMyOrders, trackOrder } from "@/lib/api/orders";
+import { createOrder, getLastOrder } from "@/lib/api/orders";
 import { useOrdersStore } from "@/store/orders";
 import type { CartItem } from "@/types";
 
-const item = (price: number, qty: number, id: string): CartItem => ({ productId: id, variantId: null, slug: id, name: id, image: "/x.jpg", price, stock: 10, qty });
-const input = { customerName: "রহিম", phone: "01712345678", district: "ঢাকা", address: "ধানমন্ডি ঢাকা ১২০৫", items: [item(600, 2, "a"), item(350, 1, "b")] };
+const item = (over: Partial<CartItem> = {}): CartItem => ({ productId: "a", variantId: null, slug: "a", name: "a", image: "/x.jpg", price: 600, stock: 10, qty: 2, ...over });
+const input = { customerName: "রহিম", phone: "01712345678", district: "ঢাকা", upazila: "ধানমন্ডি", address: "ধানমন্ডি ঢাকা ১২০৫", items: [item()] };
+const keyOf = (n: number) => h.placeOrder.mock.calls[n][0].checkoutKey;
 
-describe("createOrder", () => {
-  beforeEach(() => {
-    sessionStorage.clear();
-    useOrdersStore.setState({ orders: [] });
-  });
-
-  it("totals inside Dhaka", async () => {
-    const o = await createOrder(input);
-    expect(o).toMatchObject({ subtotal: 1550, deliveryCharge: 60, total: 1610, deliveryZone: "inside_dhaka", status: "pending" });
-    expect(o.orderNumber).toMatch(/^NDK-\d{6}$/);
-  });
-
-  it("charges 120 outside Dhaka", async () => {
-    const o = await createOrder({ ...input, district: "রাজশাহী" });
-    expect(o.deliveryCharge).toBe(120);
-    expect(o.total).toBe(1670);
-  });
-
-  it("refuses an empty order", async () => {
-    await expect(createOrder({ ...input, items: [] })).rejects.toThrow();
-  });
-
-  it("remembers the last order for the success page", async () => {
-    const o = await createOrder(input);
-    expect(getLastOrder()?.orderNumber).toBe(o.orderNumber);
-  });
+beforeEach(() => {
+  vi.resetAllMocks();
+  sessionStorage.clear();
+  useOrdersStore.setState({ orders: [] });
 });
 
-describe("order history and tracking", () => {
-  beforeEach(() => useOrdersStore.setState({ orders: [] }));
-
-  it("starts every order as received, with a timestamped history", async () => {
-    const o = await createOrder(input);
-    expect(o.statusHistory).toEqual([{ status: "pending", at: o.createdAt }]);
+describe("createOrder", () => {
+  it("sends the price the customer saw and keeps the order on this device", async () => {
+    h.placeOrder.mockResolvedValue({ ok: true, order: makeOrder({ id: "x" }) });
+    await createOrder(input);
+    expect(h.placeOrder.mock.calls[0][0].items).toEqual([{ productId: "a", variantId: null, qty: 2, seenPrice: 600 }]);
+    expect(getLastOrder()?.id).toBe("x");
+    expect(useOrdersStore.getState().orders.map((o) => o.id)).toEqual(["x"]);
   });
 
-  it("keeps placed orders on this device, newest first", async () => {
-    const a = await createOrder(input);
-    const b = await createOrder({ ...input, district: "খুলনা" });
-    const mine = await getMyOrders();
-    expect(mine.map((o) => o.orderNumber)).toEqual([b.orderNumber, a.orderNumber]);
+  it("retries a failed attempt under the same key, so it cannot become two orders", async () => {
+    h.placeOrder.mockRejectedValueOnce(new Error("network")).mockResolvedValue({ ok: true, order: makeOrder() });
+    await expect(createOrder(input)).rejects.toThrow();
+    await createOrder(input);
+    expect(keyOf(1)).toBe(keyOf(0));
+    await createOrder(input);
+    expect(keyOf(2)).not.toBe(keyOf(0));
   });
 
-  it("finds an order by number and phone, forgiving case, spaces and Bangla digits", async () => {
-    const o = await createOrder(input);
-    const found = await trackOrder(` ${o.orderNumber.toLowerCase()} `, "+880 1712-345678");
-    expect(found?.id).toBe(o.id);
-    const bn = o.orderNumber.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
-    expect((await trackOrder(bn, "01712345678"))?.id).toBe(o.id);
-  });
-
-  it("does not reveal an order to the wrong phone number", async () => {
-    const o = await createOrder(input);
-    expect(await trackOrder(o.orderNumber, "01999999999")).toBeNull();
-    expect(await trackOrder("NDK-000000", "01712345678")).toBeNull();
+  it("uses a new key when the order itself changed", async () => {
+    h.placeOrder.mockResolvedValue({ ok: false, reason: "error", error: "x" });
+    await createOrder(input);
+    await createOrder({ ...input, items: [item({ qty: 3 })] });
+    expect(keyOf(1)).not.toBe(keyOf(0));
   });
 });

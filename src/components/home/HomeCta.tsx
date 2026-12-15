@@ -11,7 +11,7 @@ export function HomeCta() {
         <ButtonLink href="/shop" variant="cta" size="lg">
           <ShoppingBag className="h-5 w-5" /> এখনই শপিং করুন
         </ButtonLink>
-        <ButtonLink href="/dashboard/track" variant="outline" size="lg">
+        <ButtonLink href="/order/track" variant="outline" size="lg">
           <PackageSearch className="h-5 w-5" /> অর্ডার ট্র্যাক করুন
         </ButtonLink>
       </div>

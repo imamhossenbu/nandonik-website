@@ -6,17 +6,17 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Search, SearchX, TrendingUp, X } from "lucide-react";
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
-import { CATEGORIES } from "@/data/categories";
+import { useShop } from "@/lib/shop-data";
 import { getSearchSuggestions, POPULAR_SEARCHES } from "@/lib/api/search";
 import { getDisplayPrice } from "@/lib/utils/catalog";
 import { cn } from "@/lib/utils/cn";
 import { formatNumber, formatPrice } from "@/lib/utils/format";
 
-const catName = new Map(CATEGORIES.map((c) => [c.id, c.name]));
-
 /** Header/search-page search box with instant Bangla · English · Banglish suggestions. */
 export function SearchBar({ className, autoFocus, defaultValue = "" }: { className?: string; autoFocus?: boolean; defaultValue?: string }) {
   const router = useRouter();
+  const shop = useShop();
+  const catName = (id: string) => shop.categories.find((c) => c.id === id)?.name;
   const [value, setValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -25,7 +25,7 @@ export function SearchBar({ className, autoFocus, defaultValue = "" }: { classNa
   const listId = useId();
 
   const query = useDeferredValue(value.trim());
-  const result = useMemo(() => (query ? getSearchSuggestions(query) : null), [query]);
+  const result = useMemo(() => (query ? getSearchSuggestions(shop, query) : null), [shop, query]);
   const items = result?.products ?? [];
 
   useEffect(() => {
@@ -177,7 +177,7 @@ export function SearchBar({ className, autoFocus, defaultValue = "" }: { classNa
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-navy truncate text-sm font-semibold">{p.name}</p>
-                          <p className="text-xs text-gray-600">{catName.get(p.categoryId)}</p>
+                          <p className="text-xs text-gray-600">{catName(p.categoryId)}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-navy text-sm font-bold">{formatPrice(price)}</p>

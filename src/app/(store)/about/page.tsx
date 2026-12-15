@@ -15,13 +15,13 @@ import { ButtonLink } from "@/components/ui/Button";
 import { RevealStack } from "@/components/ui/RevealStack";
 import { Container } from "@/components/ui/Container";
 import { STORE } from "@/config/store";
-import { CATEGORIES } from "@/data/categories";
+import { getCategories } from "@/lib/api/categories";
 
 export const metadata: Metadata = { title: "আমাদের সম্পর্কে — নান্দনিক" };
 
-const STATS = [
+const stats = (categoryCount: number) => [
   { value: "64", label: "জেলায় ডেলিভারি" },
-  { value: `${CATEGORIES.length}`, label: "পণ্যের ক্যাটাগরি" },
+  { value: `${categoryCount}`, label: "পণ্যের ক্যাটাগরি" },
   { value: "7 দিন", label: "সহজ রিটার্ন" },
   { value: "100%", label: "ক্যাশ অন ডেলিভারি" },
 ];
@@ -59,7 +59,8 @@ const SOURCING: Record<string, string> = {
     "রিচার্জেবল, নিঃশব্দ মিনি ফ্যান — চার্জ ও বাতাস পরীক্ষা করে তবেই পাঠানো হয়।",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const categories = await getCategories();
   return (
     <>
       <PageHero
@@ -88,7 +89,7 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              {CATEGORIES.map((c, i) => (
+              {categories.map((c, i) => (
                 <div
                   key={c.id}
                   className={`relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-navy/8 ${i % 2 ? "mt-8" : ""}`}
@@ -110,7 +111,7 @@ export default function AboutPage() {
 
           <section className="bg-navy relative overflow-hidden rounded-2xl px-6 py-10 sm:px-12">
             <dl className="relative grid grid-cols-2 gap-8 text-center lg:grid-cols-4">
-              {STATS.map((s) => (
+              {stats(categories.length).map((s) => (
                 <div key={s.label}>
                   <dt className="sr-only">{s.label}</dt>
                   <dd className="text-gold text-4xl font-bold sm:text-5xl">
@@ -159,7 +160,7 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
-              {CATEGORIES.map((c) => (
+              {categories.map((c) => (
                 <Link
                   key={c.id}
                   href={`/category/${c.slug}`}

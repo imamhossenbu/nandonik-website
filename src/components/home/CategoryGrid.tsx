@@ -32,7 +32,8 @@ const TILE = [
   "col-span-1 aspect-square lg:aspect-auto",
   "col-span-2 aspect-[16/9] lg:col-span-1 lg:aspect-auto",
 ];
-const gridCls = "grid grid-cols-2 gap-3 sm:gap-4 lg:h-[560px] lg:grid-cols-4 lg:grid-rows-2";
+const EXTRA_TILE = "col-span-1 aspect-square lg:aspect-auto";
+const gridCls = "grid grid-cols-2 gap-3 sm:gap-4 lg:auto-rows-[272px] lg:grid-cols-4";
 
 export async function CategoryGrid() {
   const [categories, products] = await Promise.all([getCategories(), getProducts()]);
@@ -46,7 +47,7 @@ export async function CategoryGrid() {
           <Link
             key={c.id}
             href={`/category/${c.slug}`}
-            className={cn("group bg-surface relative overflow-hidden rounded-xl", TILE[i % TILE.length])}
+            className={cn("group bg-surface relative overflow-hidden rounded-xl", TILE[i] ?? EXTRA_TILE)}
           >
             <Image
               src={c.image}

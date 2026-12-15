@@ -1,19 +1,26 @@
+"use client";
+
 import Link from "next/link";
 import { Mail, MapPin, Phone, ShieldCheck, Truck } from "lucide-react";
 import { STORE } from "@/config/store";
 import { FacebookIcon, MessengerIcon, WhatsAppIcon } from "@/components/ui/BrandIcons";
-import { CATEGORIES } from "@/data/categories";
+import { useShop } from "@/lib/shop-data";
 import { socialLinks } from "@/lib/social";
+import type { StoreSettings } from "@/types";
 import { Logo } from "./Logo";
 
-const links = socialLinks();
-const SOCIAL = [
+function socialItems(settings: StoreSettings) {
+  const links = socialLinks(settings, settings.phone);
+  return [
   links.facebook && { href: links.facebook, label: "Facebook পেজ", icon: FacebookIcon },
-  links.messenger && { href: links.messenger, label: "Messenger-এ মেসেজ দিন", icon: MessengerIcon },
+    links.messenger && { href: links.messenger, label: "Messenger-এ মেসেজ দিন", icon: MessengerIcon },
   links.hasWhatsapp && { href: links.whatsapp()!, label: "WhatsApp-এ মেসেজ দিন", icon: WhatsAppIcon },
 ].filter(Boolean) as { href: string; label: string; icon: React.ComponentType<{ className?: string }> }[];
+}
 
 export function Footer() {
+  const { categories, settings } = useShop();
+  const social = socialItems(settings);
   return (
     <footer className="bg-navy mt-16 text-white/80">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
@@ -28,7 +35,7 @@ export function Footer() {
         <div>
           <h3 className="mb-3 font-semibold text-white">ক্যাটাগরি</h3>
           <ul className="space-y-2 text-sm">
-            {CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <li key={c.id}><Link className="hover:text-gold" href={`/category/${c.slug}`}>{c.name}</Link></li>
             ))}
             <li><Link className="hover:text-gold" href="/shop">সব পণ্য</Link></li>
@@ -40,23 +47,23 @@ export function Footer() {
             <li><Link className="hover:text-gold" href="/about">আমাদের সম্পর্কে</Link></li>
             <li><Link className="hover:text-gold" href="/return-policy">রিটার্ন পলিসি</Link></li>
             <li><Link className="hover:text-gold" href="/contact">যোগাযোগ</Link></li>
-            <li><Link className="hover:text-gold" href="/dashboard/orders">আমার অর্ডার</Link></li>
+            <li><Link className="hover:text-gold" href="/orders">আমার অর্ডার</Link></li>
             <li><Link className="hover:text-gold" href="/order/track">অর্ডার ট্র্যাক করুন</Link></li>
-            <li><Link className="hover:text-gold" href="/dashboard">আমার ড্যাশবোর্ড</Link></li>
+            <li><Link className="hover:text-gold" href="/account">আমার অ্যাকাউন্ট</Link></li>
           </ul>
         </div>
         <div>
           <h3 className="mb-3 font-semibold text-white">যোগাযোগ</h3>
           <ul className="space-y-2.5 text-sm">
-            <li className="flex items-center gap-2"><Phone className="text-gold h-4 w-4" />{STORE.phone}</li>
-            <li className="flex items-center gap-2"><Mail className="text-gold h-4 w-4" />{STORE.email}</li>
-            <li className="flex items-center gap-2"><MapPin className="text-gold h-4 w-4" />{STORE.address}</li>
+            {settings.phone && <li className="flex items-center gap-2"><Phone className="text-gold h-4 w-4" />{settings.phone}</li>}
+            {settings.email && <li className="flex items-center gap-2"><Mail className="text-gold h-4 w-4" />{settings.email}</li>}
+            {settings.address && <li className="flex items-center gap-2"><MapPin className="text-gold h-4 w-4" />{settings.address}</li>}
           </ul>
-          {SOCIAL.length > 0 && (
+          {social.length > 0 && (
             <div className="mt-5">
               <p className="mb-2.5 text-sm font-semibold text-white">আমাদের সাথে যুক্ত থাকুন</p>
               <div className="flex gap-2.5">
-                {SOCIAL.map(({ href, label, icon: Icon }) => (
+                {social.map(({ href, label, icon: Icon }) => (
                   <a
                     key={label}
                     href={href}

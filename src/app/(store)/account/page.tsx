@@ -82,13 +82,13 @@ export default function AccountPage() {
           </div>
         </section>
         <Link
-          href="/dashboard"
+          href="/orders"
           className="group mx-auto mt-6 flex max-w-5xl items-center gap-4 rounded-2xl bg-white p-5 ring-1 ring-navy/8 transition hover:-translate-y-0.5 hover:shadow-soft"
         >
           <span className="bg-gold-light text-navy grid h-12 w-12 shrink-0 place-items-center rounded-xl"><PackageSearch className="h-6 w-6" /></span>
           <span className="flex-1">
-            <span className="text-navy block font-bold">আমার ড্যাশবোর্ড</span>
-            <span className="text-sm text-gray-600">লগইন ছাড়াই অর্ডার, খরচ, ঠিকানা আর উইশলিস্ট — সব এক জায়গায় দেখুন</span>
+            <span className="text-navy block font-bold">আমার অর্ডার</span>
+            <span className="text-sm text-gray-600">লগইন ছাড়াই এই ডিভাইস থেকে করা অর্ডারগুলো এখন কোথায় আছে দেখুন</span>
           </span>
           <ArrowRight className="text-gold h-5 w-5 transition-transform group-hover:translate-x-1" />
         </Link>

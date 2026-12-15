@@ -11,7 +11,7 @@ interface OrdersState {
   add: (order: Order) => void;
 }
 
-/** Phase 1: orders placed on this device. Phase 2 reads them from Supabase for the signed-in customer. */
+/** A guest's orders from this device, or a copy of the signed-in customer's orders. */
 export const useOrdersStore = create<OrdersState>()(
   persist(
     (set) => ({

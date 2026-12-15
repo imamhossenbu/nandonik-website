@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Flame, ShoppingBag } from "lucide-react";
 import toast from "react-hot-toast";
-import { CATEGORIES } from "@/data/categories";
+import { useShop } from "@/lib/shop-data";
 import { cn } from "@/lib/utils/cn";
 import { getDisplayPrice, getMaxDiscount, getTotalStock } from "@/lib/utils/catalog";
 import { formatNumber, formatPrice } from "@/lib/utils/format";
@@ -25,13 +25,14 @@ const actionCls =
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const addItem = useCartStore((s) => s.addItem);
+  const { categories } = useShop();
   const { price, compareAtPrice } = getDisplayPrice(product);
   const off = getMaxDiscount(product);
   const stock = getTotalStock(product);
   const soldOut = stock === 0;
   const href = `/product/${product.slug}`;
   const hasVariants = product.variants.length > 0;
-  const category = CATEGORIES.find((c) => c.id === product.categoryId)?.name;
+  const category = categories.find((c) => c.id === product.categoryId)?.name;
   const savings = compareAtPrice && compareAtPrice > price ? compareAtPrice - price : 0;
   const [photo, hoverPhoto] = product.images;
 

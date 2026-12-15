@@ -1,12 +1,28 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNext } from "@/lib/utils/next-path";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
-/** Keeps a signed-in visitor's session fresh. Permission checks happen in pages and actions, not here. */
+/** Pages that only make sense signed in, or only signed out. Anything that protects data is checked in pages and actions. */
+function destination({ pathname, searchParams }: URL, signedIn: boolean): string | null {
+  if (signedIn) {
+    if (pathname === "/account") return safeNext(searchParams.get("next"));
+    return pathname === "/orders" ? "/dashboard/orders" : null;
+  }
+  const members = pathname === "/dashboard" || (pathname.startsWith("/dashboard/") && pathname !== "/dashboard/track");
+  return members ? `/account?next=${encodeURIComponent(pathname)}` : null;
+}
+
+/** Keeps a signed-in visitor's session fresh and sends visitors to the page that fits them. */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+  // A redirect would lose the data a form action carries.
+  const move = (signedIn: boolean) => (request.method === "GET" ? destination(request.nextUrl, signedIn) : null);
   // Guests have nothing to refresh.
-  if (!request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) return response;
+  if (!request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) {
+    const to = move(false);
+    return to ? NextResponse.redirect(new URL(to, request.url)) : response;
+  }
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     cookies: {
@@ -18,8 +34,12 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getClaims();
-  return response;
+  const { data } = await supabase.auth.getClaims();
+  const to = move(!!data?.claims);
+  if (!to) return response;
+  const redirect = NextResponse.redirect(new URL(to, request.url));
+  for (const c of response.cookies.getAll()) redirect.cookies.set(c);
+  return redirect;
 }
 
 export const config = { matcher: ["/((?!_next/static|_next/image|.*\\.(?:png|jpg|jpeg|webp|svg|ico)$).*)"] };

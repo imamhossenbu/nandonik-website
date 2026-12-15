@@ -9,7 +9,8 @@ import Skeleton from "react-loading-skeleton";
 import { OrderTimeline } from "@/components/orders/OrderTimeline";
 import { STATUS_BADGE } from "@/components/orders/status";
 import { ButtonLink } from "@/components/ui/Button";
-import { PRODUCTS } from "@/data/products";
+import { useShop } from "@/lib/shop-data";
+import { useFreshOrders } from "@/lib/hooks/useFreshOrders";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { categoryBreakdown, getOrderStats, isActiveStatus, monthlySpending } from "@/lib/orders/stats";
 import { cn } from "@/lib/utils/cn";
@@ -80,6 +81,8 @@ function SpendingChart({ data }: { data: { key: string; label: string; total: nu
 
 export function Overview() {
   const hydrated = useHydrated();
+  const { products, categories } = useShop();
+  const { loading, failed } = useFreshOrders();
   const rawOrders = useOrdersStore((s) => s.orders);
   const profile = useProfileStore((s) => s.profile);
   const address = useAddressStore((s) => defaultAddress(s));
@@ -89,10 +92,10 @@ export function Overview() {
   const stats = useMemo(() => getOrderStats(orders), [orders]);
   // The clock is read only on the client: the prerendered shell shows a skeleton instead.
   const months = useMemo(() => (hydrated ? monthlySpending(orders, new Date(), 6) : []), [orders, hydrated]);
-  const cats = useMemo(() => categoryBreakdown(orders), [orders]);
-  const wished = useMemo(() => PRODUCTS.filter((p) => wishIds.includes(p.id)), [wishIds]);
+  const cats = useMemo(() => categoryBreakdown(orders, { products, categories }), [orders, products, categories]);
+  const wished = useMemo(() => products.filter((p) => wishIds.includes(p.id)), [products, wishIds]);
 
-  if (!hydrated) {
+  if (!hydrated || (loading && rawOrders.length === 0)) {
     return (
       <div className="space-y-5">
         <Skeleton height={150} borderRadius="1rem" />
@@ -136,8 +139,8 @@ export function Overview() {
       {orders.length === 0 ? (
         <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className={cn(card, "flex flex-col items-center gap-3 py-12 text-center")}>
           <span className="bg-brand-gradient grid h-16 w-16 place-items-center rounded-full ring-1 ring-gold/30"><PackageOpen className="text-navy h-8 w-8" strokeWidth={1.6} /></span>
-          <p className="text-navy text-lg font-bold">এখনো কোনো অর্ডার নেই</p>
-          <p className="max-w-sm text-sm text-gray-600">প্রথম অর্ডারটি করুন — এরপর এখানেই দেখবেন অর্ডার কোথায় আছে, কত খরচ হলো আর কী কী কিনলেন।</p>
+          <p className="text-navy text-lg font-bold">{failed ? "অর্ডারগুলো আনা যায়নি" : "এখনো কোনো অর্ডার নেই"}</p>
+          <p className="max-w-sm text-sm text-gray-600">{failed ? "ইন্টারনেট সংযোগ দেখে পেজটি আবার খুলুন।" : "প্রথম অর্ডারটি করুন — এরপর এখানেই দেখবেন অর্ডার কোথায় আছে, কত খরচ হলো আর কী কী কিনলেন।"}</p>
           <ButtonLink href="/shop" variant="cta"><ShoppingBag className="h-4 w-4" /> শপিং শুরু করুন</ButtonLink>
         </motion.section>
       ) : (

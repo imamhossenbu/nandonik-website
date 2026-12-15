@@ -5,11 +5,10 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
 import { useState } from "react";
-import { PRODUCTS } from "@/data/products";
+import { useShop } from "@/lib/shop-data";
 import type { Review } from "@/data/reviews";
 import { cn } from "@/lib/utils/cn";
 
-const productImage = new Map(PRODUCTS.map((p) => [p.slug, p.images[0]]));
 
 function Stars({ rating, className }: { rating: number; className?: string }) {
   return (
@@ -53,7 +52,8 @@ function WallCard({
   r: Review;
   as?: "article" | "div";
 }) {
-  const img = productImage.get(r.productSlug);
+  const { products } = useShop();
+  const img = products.find((p) => p.slug === r.productSlug)?.images[0];
   return (
     <Tag className="rounded-xl bg-white p-4 text-left text-navy shadow-soft">
       <div className="flex items-center justify-between gap-2">
@@ -143,12 +143,13 @@ function LoopColumn({
 }
 
 export function CustomerReviews({ reviews }: { reviews: Review[] }) {
+  const { products } = useShop();
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const hasSamples = reviews.some((r) => r.sample);
   const r = reviews[index];
-  const img = productImage.get(r.productSlug);
+  const img = products.find((p) => p.slug === r.productSlug)?.images[0];
   const go = (d: number) =>
     setIndex((i) => (i + d + reviews.length) % reviews.length);
   const colA = reviews.filter((_, i) => i % 2 === 0);

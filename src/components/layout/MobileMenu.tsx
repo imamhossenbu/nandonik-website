@@ -4,26 +4,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, Heart, Home, Info, LayoutGrid, Menu, Package, PackageSearch, Phone, RotateCcw, UserRound, X } from "lucide-react";
+import { ChevronRight, Home, Info, LayoutGrid, LogIn, LogOut, Menu, Phone, RotateCcw, ShieldCheck, X } from "lucide-react";
 import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { FacebookIcon, MessengerIcon, WhatsAppIcon } from "@/components/ui/BrandIcons";
-import { STORE } from "@/config/store";
 import { socialLinks } from "@/lib/social";
-import { CATEGORIES } from "@/data/categories";
+import { useShop } from "@/lib/shop-data";
 import { useDialogFocus } from "@/lib/hooks/useDialogFocus";
 import { cn } from "@/lib/utils/cn";
+import { useLogout } from "@/lib/hooks/useLogout";
+import { useSessionStore } from "@/store/session";
 import { useUiStore } from "@/store/ui";
+import type { StoreSettings } from "@/types";
+import { GUEST_LINKS, MEMBER_LINKS } from "./account-links";
 
 const MAIN = [
   { href: "/", label: "হোম", icon: Home },
   { href: "/shop", label: "সব পণ্য", icon: LayoutGrid },
-];
-const ACCOUNT = [
-  { href: "/dashboard", label: "আমার ড্যাশবোর্ড", icon: UserRound },
-  { href: "/dashboard/orders", label: "আমার অর্ডার", icon: Package },
-  { href: "/dashboard/track", label: "অর্ডার ট্র্যাক", icon: PackageSearch },
-  { href: "/dashboard/wishlist", label: "উইশলিস্ট", icon: Heart },
 ];
 const HELP = [
   { href: "/contact", label: "যোগাযোগ", icon: Phone },
@@ -34,12 +31,14 @@ const HELP = [
 const isActive = (href: string, pathname: string | null) =>
   !!pathname && (href === "/" || href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(href + "/"));
 
-const social = socialLinks();
-const CHAT = [
+function chatLinks(settings: StoreSettings) {
+  const social = socialLinks(settings, settings.phone);
+  return [
   social.hasWhatsapp && { href: social.whatsapp()!, label: "WhatsApp", icon: WhatsAppIcon, cls: "bg-[#25D366]" },
   social.messenger && { href: social.messenger, label: "Messenger", icon: MessengerIcon, cls: "bg-[#0866FF]" },
   social.facebook && { href: social.facebook, label: "Facebook", icon: FacebookIcon, cls: "bg-[#1877F2]" },
 ].filter(Boolean) as { href: string; label: string; icon: React.ComponentType<{ className?: string }>; cls: string }[];
+}
 
 function Row({ href, label, icon: Icon, pathname, onPick }: { href: string; label: string; icon: React.ComponentType<{ className?: string }>; pathname: string | null; onPick: () => void }) {
   const active = isActive(href, pathname);
@@ -60,6 +59,16 @@ function Row({ href, label, icon: Icon, pathname, onPick }: { href: string; labe
 
 function Panel({ onClose }: { onClose: () => void }) {
   const pathname = usePathname();
+  const { categories, settings } = useShop();
+  const { status, isAdmin } = useSessionStore();
+  const member = status === "member";
+  const { logout, busy } = useLogout();
+  const account = [
+    ...(member ? MEMBER_LINKS : GUEST_LINKS),
+    ...(isAdmin ? [{ href: "/admin", label: "অ্যাডমিন প্যানেল", icon: ShieldCheck }] : []),
+    ...(member ? [] : [{ href: "/account", label: "লগইন / রেজিস্টার", icon: LogIn }]),
+  ];
+  const chat = chatLinks(settings);
   const panel = useRef<HTMLElement>(null);
   useDialogFocus(true, panel, onClose);
 
@@ -90,7 +99,7 @@ function Panel({ onClose }: { onClose: () => void }) {
 
           <p className="mt-4 mb-1 px-3 text-xs font-semibold text-gray-500">ক্যাটাগরি</p>
           <ul>
-            {CATEGORIES.map((c) => {
+            {categories.map((c) => {
               const href = `/category/${c.slug}`;
               const active = isActive(href, pathname);
               return (
@@ -113,22 +122,39 @@ function Panel({ onClose }: { onClose: () => void }) {
           </ul>
 
           <p className="mt-4 mb-1 px-3 text-xs font-semibold text-gray-500">আমার অ্যাকাউন্ট</p>
-          <ul>{ACCOUNT.map((l) => <Row key={l.href} {...l} pathname={pathname} onPick={onClose} />)}</ul>
+          <ul>
+            {account.map((l) => <Row key={l.href} {...l} pathname={pathname} onPick={onClose} />)}
+            {member && (
+              <li>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={async () => {
+                    await logout();
+                    onClose();
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-[15px] text-gray-700 transition-colors hover:bg-navy/5"
+                >
+                  <LogOut className="h-5 w-5 text-gray-500" /> লগআউট
+                </button>
+              </li>
+            )}
+          </ul>
 
           <p className="mt-4 mb-1 px-3 text-xs font-semibold text-gray-500">সাহায্য</p>
           <ul>{HELP.map((l) => <Row key={l.href} {...l} pathname={pathname} onPick={onClose} />)}</ul>
         </nav>
 
         <div className="border-t border-navy/10 px-6 py-4">
-          <a href={`tel:${STORE.phone}`} className="text-navy flex items-center gap-3 text-sm">
+          {settings.phone && <a href={`tel:${settings.phone}`} className="text-navy flex items-center gap-3 text-sm">
             <Phone className="h-4 w-4" />
             <span>
-              অর্ডার করতে কল করুন <strong className="font-latin block text-base">{STORE.phone}</strong>
+              অর্ডার করতে কল করুন <strong className="font-latin block text-base">{settings.phone}</strong>
             </span>
-          </a>
-          {CHAT.length > 0 && (
+          </a>}
+          {chat.length > 0 && (
             <div className="mt-3 flex gap-2">
-              {CHAT.map(({ href, label, icon: Icon, cls }) => (
+              {chat.map(({ href, label, icon: Icon, cls }) => (
                 <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-medium text-white ${cls}`}>
                   <Icon className="h-4.5 w-4.5" /> {label}
                 </a>

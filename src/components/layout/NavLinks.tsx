@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { CATEGORIES } from "@/data/categories";
+import { useShop } from "@/lib/shop-data";
 import { cn } from "@/lib/utils/cn";
 
-const LINKS = [
+const MAIN = [
   { href: "/", label: "হোম" },
   { href: "/shop", label: "শপ" },
-  ...CATEGORIES.map((c) => ({ href: `/category/${c.slug}`, label: c.name })),
 ];
+/** More than this does not fit beside the search box; the rest are on the shop page. */
+const MAX_CATEGORIES = 5;
 
 function isActive(href: string, pathname: string | null) {
   if (!pathname) return false;
@@ -20,9 +21,11 @@ function isActive(href: string, pathname: string | null) {
 }
 
 export function NavLinksView({ pathname }: { pathname: string | null }) {
+  const { categories } = useShop();
+  const links = [...MAIN, ...categories.slice(0, MAX_CATEGORIES).map((c) => ({ href: `/category/${c.slug}`, label: c.name }))];
   return (
     <nav aria-label="প্রধান মেনু" className="hidden shrink-0 items-center gap-0.5 text-[15px] font-medium lg:flex xl:gap-1">
-      {LINKS.map((l) => {
+      {links.map((l) => {
         const active = isActive(l.href, pathname);
         return (
           <Link

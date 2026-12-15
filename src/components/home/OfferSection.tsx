@@ -1,7 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { CATEGORIES } from "@/data/categories";
+import { useShop } from "@/lib/shop-data";
 import { getDisplayPrice, getMaxDiscount, getTotalStock } from "@/lib/utils/catalog";
 import { formatNumber, formatPrice } from "@/lib/utils/format";
 import type { Product } from "@/types";
@@ -17,12 +19,13 @@ export function offerDeals(products: Product[]): Product[] {
 
 /** The real "special offer": the owner's banner, the biggest deal, then the rest of the discounted products. */
 export function OfferSection({ products, endsAt }: { products: Product[]; endsAt: string | null }) {
+  const { categories } = useShop();
   const deals = offerDeals(products);
   if (deals.length === 0) return null;
   const [top, ...rest] = deals;
   const { price, compareAtPrice } = getDisplayPrice(top);
   const off = getMaxDiscount(top);
-  const category = CATEGORIES.find((c) => c.id === top.categoryId);
+  const category = categories.find((c) => c.id === top.categoryId);
 
   return (
     <section>

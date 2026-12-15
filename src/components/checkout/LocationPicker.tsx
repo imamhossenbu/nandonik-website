@@ -7,6 +7,7 @@ import { FormField } from "@/components/ui/FormField";
 import { DISTRICTS, DISTRICT_EN } from "@/data/districts";
 import { UPAZILAS } from "@/data/upazilas";
 import { getDeliveryCharge } from "@/lib/utils/delivery";
+import { useShop } from "@/lib/shop-data";
 import { formatPrice } from "@/lib/utils/format";
 
 interface Props {
@@ -23,9 +24,10 @@ interface Props {
 
 /** District + upazila/thana pickers: searchable in Bangla or English, upazila limited to the chosen district. */
 export function LocationPicker({ district, upazila, onDistrictChange, onUpazilaChange, districtError, upazilaError, showCharges }: Props) {
+  const charges = useShop().settings.deliveryCharge;
   const districtOptions = useMemo<ComboOption[]>(
-    () => DISTRICTS.map((d) => ({ value: d, label: d, keywords: DISTRICT_EN[d], hint: showCharges ? formatPrice(getDeliveryCharge(d)) : undefined })),
-    [showCharges],
+    () => DISTRICTS.map((d) => ({ value: d, label: d, keywords: DISTRICT_EN[d], hint: showCharges ? formatPrice(getDeliveryCharge(d, charges)) : undefined })),
+    [showCharges, charges],
   );
   const upazilaOptions = useMemo<ComboOption[]>(
     () => (UPAZILAS[district] ?? []).map(([bn, en, kind]) => ({ value: bn, label: bn, keywords: en, hint: kind === "city" ? "সিটি" : undefined })),

@@ -1,7 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { Client } from "pg";
-import { STORE } from "../src/config/store";
 import { CATEGORIES } from "../src/data/categories";
 import { PRODUCTS } from "../src/data/products";
 import { dbConfig } from "./db-config";
@@ -50,7 +49,7 @@ async function seed(db: Client) {
       }
     }
     // The shop's phone, email and social links are placeholders in code, so they start empty here.
-    await db.query("update public.store_settings set address = $1 where address = ''", [STORE.address]);
+    await db.query("update public.store_settings set address = $1 where address = ''", ["ঢাকা, বাংলাদেশ"]);
     await db.query("commit");
   } catch (e) {
     await db.query("rollback");

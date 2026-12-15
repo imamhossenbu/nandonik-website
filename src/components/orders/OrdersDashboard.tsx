@@ -5,8 +5,9 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMemo, useState } from "react";
 import Skeleton from "react-loading-skeleton";
-import { CalendarDays, ChevronDown, PackageOpen, PackageSearch, ShoppingBag, Truck, Wallet } from "lucide-react";
+import { CalendarDays, ChevronDown, CloudOff, PackageOpen, PackageSearch, ShoppingBag, Truck, Wallet } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
+import { useFreshOrders } from "@/lib/hooks/useFreshOrders";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { cn } from "@/lib/utils/cn";
 import { formatDate, formatNumber, formatPrice } from "@/lib/utils/format";
@@ -110,6 +111,7 @@ function OrderCard({ order, index }: { order: Order; index: number }) {
 
 export function OrdersDashboard() {
   const hydrated = useHydrated();
+  const { loading, failed } = useFreshOrders();
   const raw = useOrdersStore((s) => s.orders);
   const [tab, setTab] = useState<TabKey>("all");
 
@@ -124,11 +126,21 @@ export function OrdersDashboard() {
     };
   }, [orders]);
 
-  if (!hydrated) {
+  if (!hydrated || (loading && raw.length === 0)) {
     return (
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} height={80} borderRadius="1rem" />)}</div>
         <Skeleton height={110} borderRadius="1rem" count={2} className="mb-3" />
+      </div>
+    );
+  }
+
+  if (failed && orders.length === 0) {
+    return (
+      <div role="alert" className="flex flex-col items-center gap-3 rounded-2xl bg-white px-6 py-14 text-center ring-1 ring-navy/8">
+        <CloudOff className="text-muted h-10 w-10" strokeWidth={1.6} />
+        <p className="text-navy text-lg font-bold">অর্ডারগুলো আনা যায়নি</p>
+        <p className="text-sm text-gray-600">ইন্টারনেট সংযোগ দেখে পেজটি আবার খুলুন।</p>
       </div>
     );
   }
@@ -139,7 +151,7 @@ export function OrdersDashboard() {
         <span className="bg-brand-gradient grid h-20 w-20 place-items-center rounded-full ring-1 ring-gold/30"><PackageOpen className="text-navy h-9 w-9" strokeWidth={1.6} /></span>
         <div>
           <p className="text-navy text-lg font-bold">এখনো কোনো অর্ডার নেই</p>
-          <p className="mt-1 max-w-sm text-sm text-gray-600">এই ডিভাইস থেকে অর্ডার করলে এখানে সব দেখতে পাবেন — কবে কী কিনলেন, অর্ডার এখন কোথায়।</p>
+          <p className="mt-1 max-w-sm text-sm text-gray-600">অর্ডার করলে এখানে সব দেখতে পাবেন — কবে কী কিনলেন, অর্ডার এখন কোথায়।</p>
         </div>
         <div className="flex flex-wrap justify-center gap-3">
           <ButtonLink href="/shop" variant="cta"><ShoppingBag className="h-4.5 w-4.5" /> শপিং শুরু করুন</ButtonLink>

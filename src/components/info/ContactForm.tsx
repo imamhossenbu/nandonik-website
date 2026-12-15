@@ -2,36 +2,30 @@
 
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { Loader2, MessageSquareText, Phone, Send, Tag, User } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/Button";
 import { Combobox } from "@/components/ui/Combobox";
 import { FormField, inputClass } from "@/components/ui/FormField";
-import { delay } from "@/lib/utils/delay";
-import { isValidBdPhone } from "@/lib/utils/phone";
-
-const schema = z.object({
-  name: z.string().trim().min(2, "নাম লিখুন"),
-  phone: z.string().refine(isValidBdPhone, "সঠিক মোবাইল নম্বর দিন"),
-  topic: z.string(),
-  message: z.string().trim().min(10, "বার্তা কমপক্ষে 10 অক্ষরের লিখুন").max(1000, "বার্তা 1000 অক্ষরের মধ্যে রাখুন"),
-});
-type Values = z.infer<typeof schema>;
+import { sendContactMessage } from "@/lib/actions/contact";
+import { contactSchema, type ContactInput } from "@/lib/validation/contact";
 
 const TOPICS = ["অর্ডার সংক্রান্ত", "ডেলিভারি", "রিটার্ন / রিফান্ড", "পণ্য সম্পর্কে প্রশ্ন", "অন্যান্য"];
 const TOPIC_OPTIONS = TOPICS.map((t) => ({ value: t, label: t }));
 
 export function ContactForm() {
-  const { register, handleSubmit, reset, control, formState } = useForm<Values>({
-    resolver: zodResolver(schema),
+  const { register, handleSubmit, reset, control, formState, setError } = useForm<ContactInput>({
+    resolver: zodResolver(contactSchema),
     defaultValues: { name: "", phone: "", topic: TOPICS[0], message: "" },
   });
   const { errors, isSubmitting } = formState;
 
-  // Phase 2 stores the message in Supabase; for now it is acknowledged only.
-  const onSubmit = async () => {
-    await delay(600);
+  const onSubmit = async (v: ContactInput) => {
+    const r = await sendContactMessage(v).catch(() => ({ ok: false as const, error: "বার্তা পাঠানো যায়নি, আবার চেষ্টা করুন" }));
+    if (!r.ok) {
+      setError("root", { message: r.error });
+      return;
+    }
     toast.success("বার্তা পাঠানো হয়েছে — শীঘ্রই আমরা যোগাযোগ করব");
     reset();
   };
@@ -60,6 +54,7 @@ export function ContactForm() {
       <FormField id="c-message" label="বার্তা" icon={MessageSquareText} iconTop error={errors.message?.message}>
         <textarea id="c-message" rows={5} placeholder="যেমন: আমার অর্ডার NDK-123456 কবে পৌঁছাবে?" aria-invalid={!!errors.message} className={inputClass(true, "resize-none")} {...register("message")} />
       </FormField>
+      {errors.root && <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700 ring-1 ring-rose-100">{errors.root.message}</p>}
       <Button type="submit" variant="navy" size="lg" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-4.5 w-4.5" />}
         বার্তা পাঠান

@@ -50,6 +50,11 @@ export interface CartItem {
   qty: number;
 }
 
+/** A line of a placed order. `id` is the line's own id in the database. */
+export interface OrderItem extends CartItem {
+  id?: string;
+}
+
 export interface OrderInput {
   customerName: string;
   phone: string;
@@ -58,10 +63,10 @@ export interface OrderInput {
   upazila?: string;
   address: string;
   note?: string;
-  items: CartItem[];
+  items: OrderItem[];
 }
 
-/** pending = received; the admin panel (phase 3) moves orders through the rest. */
+/** pending = received; the admin panel moves orders through the rest. */
 export type OrderStatus = "pending" | "confirmed" | "shipped" | "delivered" | "cancelled";
 
 export interface Order extends OrderInput {
@@ -71,7 +76,18 @@ export interface Order extends OrderInput {
   deliveryCharge: number;
   subtotal: number;
   total: number;
+  cancelReason?: string | null;
   status: OrderStatus;
   statusHistory: { status: OrderStatus; at: string }[];
   createdAt: string;
+}
+
+/** Shop details the owner edits in the admin. Empty text means "not set", and that item is hidden. */
+export interface StoreSettings {
+  phone: string;
+  email: string;
+  address: string;
+  whatsapp: string;
+  facebookPage: string;
+  deliveryCharge: Record<DeliveryZone, number>;
 }

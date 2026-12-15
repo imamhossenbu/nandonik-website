@@ -3,6 +3,27 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
+type Saved = { id: string; label: string; name: string; phone: string; district: string; upazila: string; address: string };
+// A small stand-in for the address actions: keeps one book and returns it, as the server does.
+const book = vi.hoisted(() => ({ addresses: [] as unknown[], defaultId: null as string | null }));
+const server = vi.hoisted(() => {
+  const reply = () => ({ ok: true, data: { addresses: [...book.addresses], defaultId: book.defaultId } });
+  return {
+    saveProfile: async () => ({ ok: true, data: null }),
+    saveAddress: async ({ makeDefault, ...a }: Record<string, unknown>, id?: string) => {
+      const key = id ?? `n${book.addresses.length}`;
+      book.addresses = id ? book.addresses.map((x) => ((x as Saved).id === id ? { ...a, id } : x)) : [...book.addresses, { ...a, id: key }];
+      if (makeDefault) book.defaultId = key;
+      return reply();
+    },
+    setDefaultAddress: async (id: string) => ((book.defaultId = id), reply()),
+    deleteAddress: async (id: string) => ((book.addresses = book.addresses.filter((x) => (x as Saved).id !== id)), reply()),
+  };
+});
+vi.mock("@/lib/actions/account", () => server);
+vi.mock("@/lib/auth/actions", () => ({}));
+vi.mock("@/lib/actions/orders", () => ({ loadMyOrders: async () => null, loadDeviceOrders: async () => [] }));
+
 import { AddressesView } from "@/components/dashboard/AddressesView";
 import { DashboardNavView } from "@/components/dashboard/DashboardNav";
 import { Overview } from "@/components/dashboard/Overview";
@@ -10,12 +31,14 @@ import { ProfileView } from "@/components/dashboard/ProfileView";
 import { useOrdersStore } from "@/store/orders";
 import { defaultAddress, useAddressStore } from "@/store/addresses";
 import { useProfileStore } from "@/store/profile";
+import { useSessionStore } from "@/store/session";
 import { useWishlistStore } from "@/store/wishlist";
 import { makeOrder } from "../orders/fixtures";
 
 const profile = { name: "করিম মিয়া", phone: "01812345678", district: "খুলনা", upazila: "দাকোপ", address: "বাড়ি 9, বাজার রোড" };
 
 beforeEach(() => {
+  useSessionStore.setState({ status: "guest" });
   useOrdersStore.setState({ orders: [] });
   useProfileStore.setState({ profile: null });
   useAddressStore.setState({ addresses: [], defaultId: null, seeded: false });
@@ -64,22 +87,26 @@ describe("Overview", () => {
 });
 
 describe("AddressesView", () => {
+  const start = (...list: Omit<Saved, "id">[]) => {
+    book.addresses = list.map((a, i) => ({ ...a, id: `s${i}` }));
+    book.defaultId = list.length ? "s0" : null;
+    useAddressStore.setState({ addresses: book.addresses as Saved[], defaultId: book.defaultId, seeded: true });
+  };
   const home = { label: "বাসা", name: "করিম মিয়া", phone: "01812345678", district: "খুলনা", upazila: "দাকোপ", address: "বাড়ি 9, বাজার রোড" };
   const office = { label: "অফিস", name: "করিম মিয়া", phone: "01812345678", district: "ঢাকা", upazila: "ধানমন্ডি", address: "রোড 5, বাড়ি 12" };
 
-  it("lists saved addresses and can make any one the default", () => {
-    useAddressStore.getState().add(home);
-    useAddressStore.getState().add(office);
+  it("lists saved addresses and can make any one the default", async () => {
+    start(home, office);
     render(<AddressesView />);
     const cards = screen.getAllByTestId("address-card");
     expect(cards).toHaveLength(2);
     expect(within(cards[0]).getByText("ডিফল্ট")).toBeInTheDocument();
     fireEvent.click(within(cards[1]).getByRole("button", { name: /ডিফল্ট করুন/ }));
-    expect(defaultAddress(useAddressStore.getState())).toMatchObject({ label: "অফিস", district: "ঢাকা" });
+    await waitFor(() => expect(defaultAddress(useAddressStore.getState())).toMatchObject({ label: "অফিস", district: "ঢাকা" }));
   });
 
   it("adds a new address with the form", async () => {
-    useAddressStore.getState().add(home);
+    start(home);
     render(<AddressesView />);
     fireEvent.click(screen.getByRole("button", { name: /নতুন ঠিকানা/ }));
     const form = screen.getByRole("form", { name: /ঠিকানা/ });
@@ -99,8 +126,7 @@ describe("AddressesView", () => {
   });
 
   it("edits and deletes an address", async () => {
-    useAddressStore.getState().add(home);
-    useAddressStore.getState().add(office);
+    start(home, office);
     render(<AddressesView />);
     const card = screen.getAllByTestId("address-card")[1];
     fireEvent.click(within(card).getByRole("button", { name: /এডিট/ }));
@@ -113,19 +139,10 @@ describe("AddressesView", () => {
     fireEvent.click(within(screen.getAllByTestId("address-card")[1]).getByRole("button", { name: /মুছুন/ }));
     await waitFor(() => expect(useAddressStore.getState().addresses).toHaveLength(1));
   });
-
-  it("imports addresses from past orders the first time", () => {
-    useOrdersStore.setState({ orders: [makeOrder({ id: "1", district: "বরিশাল", upazila: "বরিশাল সদর", address: "Rupatoli, Barishal" })] });
-    render(<AddressesView />);
-    const cards = screen.getAllByTestId("address-card");
-    expect(cards).toHaveLength(1);
-    expect(cards[0]).toHaveTextContent("Rupatoli, Barishal");
-    expect(within(cards[0]).getByText("ডিফল্ট")).toBeInTheDocument();
-  });
 });
 
 describe("ProfileView", () => {
-  it("saves the name and phone, and can forget them", async () => {
+  it("saves the name and phone", async () => {
     render(<ProfileView />);
     fireEvent.change(screen.getByLabelText("আপনার নাম"), { target: { value: "রহিম উদ্দিন" } });
     fireEvent.change(screen.getByLabelText("মোবাইল নম্বর"), { target: { value: "01712345678" } });
@@ -133,9 +150,6 @@ describe("ProfileView", () => {
     fireEvent.click(screen.getByRole("button", { name: /সেভ করুন/ }));
     await waitFor(() => expect(useProfileStore.getState().profile).toMatchObject({ name: "রহিম উদ্দিন", phone: "01712345678" }));
     expect(screen.getByRole("link", { name: /ঠিকানা/ })).toHaveAttribute("href", "/dashboard/addresses");
-
-    fireEvent.click(screen.getByRole("button", { name: /তথ্য মুছে ফেলুন/ }));
-    expect(useProfileStore.getState().profile).toBeNull();
   });
 
   it("validates the phone number", async () => {

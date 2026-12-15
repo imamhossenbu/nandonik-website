@@ -1,6 +1,16 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
+
+// The catalogue and settings come from the database; tests use the starting data instead.
+vi.mock("@/lib/api/catalog", async () => {
+  const { SHOP } = await import("./fixtures/shop");
+  return { getCatalog: async () => ({ products: SHOP.products, categories: SHOP.categories }), getSettings: async () => SHOP.settings };
+});
+vi.mock("@/lib/shop-data", async () => {
+  const { SHOP } = await import("./fixtures/shop");
+  return { useShop: () => SHOP, ShopDataProvider: ({ children }: { children: React.ReactNode }) => children };
+});
 
 afterEach(() => {
   cleanup();

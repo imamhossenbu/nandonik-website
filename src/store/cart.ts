@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import type { ChangedLine } from "@/lib/validation/order";
 import type { CartItem } from "@/types";
 
 export type AddResult = { ok: true } | { ok: false; reason: "out_of_stock" | "max_stock" };
@@ -11,6 +12,8 @@ interface CartState {
   addItem: (item: Omit<CartItem, "qty">, qty?: number) => AddResult;
   updateQty: (productId: string, variantId: string | null, qty: number) => AddResult;
   removeItem: (productId: string, variantId: string | null) => void;
+  /** Takes over the prices and stock the server reported. A line that cannot be bought keeps its quantity, with stock 0. */
+  applyChanges: (lines: ChangedLine[]) => void;
   clear: () => void;
 }
 
@@ -52,6 +55,16 @@ export const useCartStore = create<CartState>()(
 
       removeItem: (productId, variantId) =>
         set((s) => ({ items: s.items.filter((i) => !sameLine(i, productId, variantId)) })),
+
+      applyChanges: (lines) =>
+        set((s) => ({
+          items: s.items.map((i) => {
+            const change = lines.find((l) => sameLine(i, l.productId, l.variantId));
+            if (!change) return i;
+            const stock = change.available ? (change.stock ?? 0) : 0;
+            return { ...i, price: change.price ?? i.price, stock, qty: stock > 0 ? Math.min(i.qty, stock) : i.qty };
+          }),
+        })),
 
       clear: () => set({ items: [] }),
     }),

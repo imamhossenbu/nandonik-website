@@ -1,7 +1,7 @@
 # Nandonik — Supabase Backend and Admin Panel Design
 
 Date: 2026-12-15
-Status: Reviewed, awaiting owner approval
+Status: Approved by owner (stage 1), 2026-12-15
 Builds on: `2026-12-14-ecommerce-design.md` (phase 1 UI, finished)
 
 ## Intent
@@ -89,10 +89,10 @@ The owner chose Supabase and handed over the rest of the how; 1 is our call.
 ## Email sending
 
 Supabase's built-in sender only reaches project team members, at 2 emails an
-hour, so a real SMTP sender is required before launch. Start with a Gmail
-account and app password (no domain needed); move to a domain address later by
-changing settings only. After enabling SMTP, raise Supabase's default limit of
-30 emails an hour. Templates are Bangla, carry the code, and contain no link.
+hour, so the app sends its own mail: Supabase creates each code, and our server
+sends it through the owner's Gmail account. Moving to a domain address later
+means changing settings only. Emails are Bangla, carry the code, and contain no
+link. Sending is rate limited.
 
 ## Ordering rules
 

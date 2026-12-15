@@ -23,7 +23,7 @@ function lineInfo(item: CartItem, { products, categories }: ShopData) {
   const compareAt = v ? v.compareAtPrice : p?.compareAtPrice;
   return {
     category: categories.find((c) => c.id === p?.categoryId)?.name,
-    option: item.variantLabel ? `${p?.variantType === "color" ? "রং" : "সাইজ"}: ${item.variantLabel}` : undefined,
+    option: item.variantLabel ? `${p?.variantType === "both" ? "রং ও সাইজ" : p?.variantType === "color" ? "রং" : "সাইজ"}: ${item.variantLabel}` : undefined,
     compareAt: compareAt && compareAt > item.price ? compareAt : undefined,
     saved: compareAt && compareAt > item.price ? (compareAt - item.price) * item.qty : 0,
   };

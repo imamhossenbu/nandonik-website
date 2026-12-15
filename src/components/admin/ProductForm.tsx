@@ -11,23 +11,37 @@ import { Combobox } from "@/components/ui/Combobox";
 import { FormField, inputClass } from "@/components/ui/FormField";
 import { Segmented } from "@/components/ui/Segmented";
 import { deleteProduct, saveProduct } from "@/lib/admin/actions/catalog";
+import type { OptionSet } from "@/lib/admin/options";
 import { useAction } from "@/lib/hooks/useAction";
 import { uuid } from "@/lib/utils/uuid";
+import { switchType } from "@/lib/utils/variants";
 import type { ProductForm as Values } from "@/lib/validation/product";
 import { Panel } from "./AdminPage";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { Fresh, useFormSaved } from "./Fresh";
 import { ImageUploader } from "./ImageUploader";
 import { Switch } from "./Switch";
-import { newVariant, VariantEditor } from "./VariantEditor";
+import { VariantEditor } from "./VariantEditor";
 
 export const EMPTY_PRODUCT: Values = {
   id: null, newId: null, version: null, name: "", slug: "", categoryId: "", description: "", images: [], variantType: null, basePrice: "", compareAtPrice: "", stock: "", seenStock: 0,
   lowAt: "5", isFeatured: false, isNew: true, isVisible: true, variants: [],
 };
-const TYPES = [{ value: "none", label: "একটাই, কোনো অপশন নেই" }, { value: "size", label: "সাইজ বা পরিমাণ আছে" }, { value: "color", label: "রং আছে" }] as const;
+const TYPES = [{ value: "none", label: "অপশন নেই" }, { value: "size", label: "সাইজ বা পরিমাণ" }, { value: "color", label: "রং" }, { value: "both", label: "রং ও সাইজ দুটোই" }] as const;
 const HINTS = { name: "যেমন: প্রিমিয়াম মাস্ক আতর", slug: "red-umbrella", basePrice: "যেমন: 550", compareAtPrice: "যেমন: 700", stock: "যেমন: 20", lowAt: "যেমন: 5" };
 
-export function ProductForm({ initial, categories, offer }: { initial: Values; categories: { id: string; name: string }[]; offer?: React.ReactNode }) {
+interface Props {
+  initial: Values;
+  categories: { id: string; name: string }[];
+  /** The owner's lists of sizes and colours. */
+  sets?: OptionSet[];
+  offer?: React.ReactNode;
+}
+
+export const ProductForm = (props: Props) => <Fresh version={props.initial.version}><Form {...props} /></Fresh>;
+
+function Form({ initial, categories, sets = [], offer }: Props) {
+  const onSaved = useFormSaved();
   const router = useRouter();
   const { run, busy } = useAction();
   const [v, setV] = useState(initial);
@@ -37,6 +51,8 @@ export function ProductForm({ initial, categories, offer }: { initial: Values; c
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
+  // What each kind of option held, so trying another kind loses nothing.
+  const [held, setHeld] = useState<Partial<Record<string, Values["variants"]>>>({});
   const set = (change: Partial<Values>) => setV((x) => ({ ...x, ...change }));
   const box = (key: "name" | "slug" | "basePrice" | "compareAtPrice" | "stock" | "lowAt", numeric = true) => ({
     id: `p-${key}`, placeholder: HINTS[key], value: v[key], "aria-invalid": !!errors[key], className: inputClass(false), ...(numeric && { inputMode: "numeric" as const }),
@@ -47,6 +63,7 @@ export function ProductForm({ initial, categories, offer }: { initial: Values; c
     const r = await run(() => saveProduct({ ...v, newId: v.id ? null : newId }), v.id ? "পণ্য আপডেট হয়েছে" : "পণ্য যোগ হয়েছে");
     if (r.ok) {
       setSaved(true);
+      onSaved();
       return router.push("/admin/products");
     }
     setErrors(r.fields ?? {});
@@ -82,17 +99,24 @@ export function ProductForm({ initial, categories, offer }: { initial: Values; c
             options={TYPES}
             onChange={(picked) => {
               const type = picked === "none" ? null : picked;
-              set({ variantType: type, variants: type === null ? v.variants : v.variants.length ? v.variants.map((x) => ({ ...x, colorHex: type === "color" ? (x.colorHex ?? "#1f2937") : null })) : [{ ...newVariant(type), price: v.basePrice, compareAtPrice: v.compareAtPrice }] });
+              if (type === v.variantType) return;
+              if (v.variantType) setHeld({ ...held, [v.variantType]: v.variants });
+              setErrors({});
+              set({ variantType: type, variants: type === null ? [] : (held[type] ?? switchType(v.variants, type)) });
             }}
           />
-          {v.variantType ? (
-            <VariantEditor type={v.variantType} variants={v.variants} images={v.images} errors={errors} onChange={(variants) => set({ variants })} />
-          ) : (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              <FormField id="p-basePrice" label="দাম (৳)" error={errors.basePrice}><input {...box("basePrice")} /></FormField>
-              <FormField id="p-compareAtPrice" label="আগের দাম" optional error={errors.compareAtPrice} hint="দিলে কাটা দাম দেখাবে"><input {...box("compareAtPrice")} /></FormField>
-              <FormField id="p-stock" label="স্টক" error={errors.stock}><input {...box("stock")} /></FormField>
-            </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <FormField id="p-basePrice" label={v.variantType ? "সবগুলোর দাম (৳)" : "দাম (৳)"} error={errors.basePrice}><input {...box("basePrice")} /></FormField>
+            <FormField id="p-compareAtPrice" label="আগের দাম" optional error={errors.compareAtPrice} hint={v.variantType ? undefined : "দিলে কাটা দাম দেখাবে"}><input {...box("compareAtPrice")} /></FormField>
+            <FormField id="p-stock" label={v.variantType ? "প্রতিটির স্টক" : "স্টক"} error={errors.stock}><input {...box("stock")} /></FormField>
+          </div>
+          {v.variantType && (
+            <VariantEditor
+              key={v.variantType}
+              type={v.variantType} variants={v.variants} saved={initial.variants} images={v.images} sets={sets} errors={errors}
+              common={{ price: v.basePrice, compareAtPrice: v.compareAtPrice, stock: v.stock }}
+              onChange={(variants) => set({ variants })}
+            />
           )}
         </Panel>
       </div>

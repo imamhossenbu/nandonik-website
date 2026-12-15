@@ -9,6 +9,8 @@ export interface VariantRow {
   id: string;
   product_id: string;
   label: string;
+  color: string | null;
+  size: string | null;
   color_hex: string | null;
   price: number;
   compare_at_price: number | null;
@@ -82,6 +84,7 @@ export function toProduct(r: ProductRow, at: number): Product {
         id: v.id,
         productId: v.product_id,
         label: v.label,
+        ...(r.variant_type === "both" && { color: v.color ?? undefined, size: v.size ?? undefined }),
         colorHex: v.color_hex ?? undefined,
         ...prices(v.price, v.compare_at_price),
         stock: v.stock,

@@ -1,4 +1,4 @@
-export type VariantType = "size" | "color" | null;
+export type VariantType = "size" | "color" | "both" | null;
 
 export interface Category {
   id: string;
@@ -10,7 +10,11 @@ export interface Category {
 export interface ProductVariant {
   id: string;
   productId: string;
+  /** The full name, "কালো / M" when the product has both colours and sizes. */
   label: string;
+  /** The two parts of the name; only when the product has both. See `colorOf` and `sizeOf`. */
+  color?: string;
+  size?: string;
   colorHex?: string;
   price: number;
   compareAtPrice?: number;

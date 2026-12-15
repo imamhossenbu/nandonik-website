@@ -6,8 +6,8 @@ const row = {
   is_featured: false, is_new: true, is_visible: true, created_at: "2026-12-01T10:00:00Z", updated_at: "2026-12-01T10:00:00Z", low_at: 5,
   offer_kind: null, offer_value: null, offer_starts: null, offer_ends: null, offer_countdown: true,
   product_variants: [
-    { id: "v2", product_id: "p", label: "6ml", color_hex: null, price: 550, compare_at_price: 700, stock: 2, image: null, position: 1 },
-    { id: "v1", product_id: "p", label: "3ml", color_hex: null, price: 300, compare_at_price: null, stock: 5, image: null, position: 0 },
+    { id: "v2", product_id: "p", label: "6ml", color: null, size: null, color_hex: null, price: 550, compare_at_price: 700, stock: 2, image: null, position: 1 },
+    { id: "v1", product_id: "p", label: "3ml", color: null, size: null, color_hex: null, price: 300, compare_at_price: null, stock: 5, image: null, position: 0 },
   ],
 };
 

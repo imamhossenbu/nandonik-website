@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ saveProduct: vi.fn(), deleteProduct: vi.fn(), adjustStock: vi.fn(), saveOffer: vi.fn(), push: vi.fn() }));
+const h = vi.hoisted(() => ({ saveProduct: vi.fn(), deleteProduct: vi.fn(), adjustStock: vi.fn(), saveOffer: vi.fn(), addToOptionSet: vi.fn(), push: vi.fn() }));
 vi.mock("@/lib/admin/actions/catalog", () => h);
+vi.mock("@/lib/admin/actions/options", () => ({ addToOptionSet: h.addToOptionSet }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: h.push, refresh: vi.fn() }) }));
 
 import { EMPTY_PRODUCT, ProductForm } from "@/components/admin/ProductForm";
@@ -24,15 +25,58 @@ describe("ProductForm", () => {
     expect(screen.getByLabelText("নাম")).toHaveValue("লাল ছাতা");
     expect(h.push).not.toHaveBeenCalled();
   });
-  it("starts the first colour with the price already typed, and puts pictures in order with the arrows", async () => {
-    render(<ProductForm initial={{ ...EMPTY_PRODUCT, images: ["/a.jpg", "/b.jpg"] }} categories={categories} />);
+  const sets = [
+    { id: "s1", kind: "size" as const, name: "জামা", items: ["S", "M", "L"].map((name) => ({ name, hex: null })) },
+    { id: "c1", kind: "color" as const, name: "রং", items: [{ name: "কালো", hex: "#111827" }, { name: "সাদা", hex: "#ffffff" }] },
+  ];
+  const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+  const save = async () => { tap("সেভ করুন"); await waitFor(() => expect(h.push).toHaveBeenCalledWith("/admin/products")); return h.saveProduct.mock.calls[0][0]; };
+
+  it("starts a colour with the price already typed, and puts pictures in order with the arrows", async () => {
+    render(<ProductForm initial={{ ...EMPTY_PRODUCT, images: ["/a.jpg", "/b.jpg"] }} categories={categories} sets={sets} />);
     type("দাম (৳)", "500");
-    fireEvent.click(screen.getByRole("radio", { name: "রং আছে" }));
-    expect(screen.getByLabelText("দাম (৳)")).toHaveValue("500");
-    fireEvent.click(screen.getByRole("button", { name: "ছবি 2 আগে নিন" }));
-    fireEvent.click(screen.getByRole("button", { name: "সেভ করুন" }));
-    await waitFor(() => expect(h.push).toHaveBeenCalledWith("/admin/products"));
-    expect(h.saveProduct.mock.calls[0][0]).toMatchObject({ variantType: "color", images: ["/b.jpg", "/a.jpg"], variants: [{ price: "500" }] });
+    fireEvent.click(screen.getByRole("radio", { name: "রং" }));
+    tap("কালো");
+    expect(screen.getByLabelText("কালো: দাম")).toHaveValue("500");
+    tap("ছবি 2 আগে নিন");
+    expect(await save()).toMatchObject({ variantType: "color", images: ["/b.jpg", "/a.jpg"], variants: [{ color: "কালো", colorHex: "#111827", price: "500" }] });
+  });
+
+  it("makes all pairs from a few taps, with one price for all, and can leave one pair out", async () => {
+    render(<ProductForm initial={EMPTY_PRODUCT} categories={categories} sets={sets} />);
+    fireEvent.click(screen.getByRole("radio", { name: "রং ও সাইজ দুটোই" }));
+    tap("কালো"); tap("সাদা");
+    fireEvent.click(within(screen.getByRole("group", { name: "জামা" })).getByRole("button", { name: "সবগুলো" }));
+    expect(screen.getByText("6টি অপশন")).toBeInTheDocument();
+    type("সবগুলোর দাম (৳)", "550"); type("প্রতিটির স্টক", "20");
+    tap(/সবগুলোতে বসান/);
+    type("সাদা / L: দাম", "600");
+    tap("কালো / L মুছুন");
+    expect(screen.getByRole("button", { name: "কালো / L ফিরিয়ে আনুন" })).toBeInTheDocument();
+    const sent = await save();
+    expect(sent.variants.map((v: { color: string; size: string; price: string; stock: string }) => [v.color, v.size, v.price, v.stock].join())).toEqual(["কালো,S,550,20", "কালো,M,550,20", "সাদা,S,550,20", "সাদা,M,550,20", "সাদা,L,600,20"]);
+  });
+
+  it("adds several typed sizes at once, and offers to keep them in the list", async () => {
+    render(<ProductForm initial={EMPTY_PRODUCT} categories={categories} sets={sets} />);
+    fireEvent.click(screen.getByRole("radio", { name: "সাইজ বা পরিমাণ" }));
+    type("নতুন সাইজ", "XL, XXL");
+    fireEvent.keyDown(screen.getByLabelText("নতুন সাইজ"), { key: "Enter" });
+    expect(screen.getByText("2টি অপশন")).toBeInTheDocument();
+    tap(/তালিকায় রাখুন/);
+    await waitFor(() => expect(h.addToOptionSet).toHaveBeenCalledWith("s1", [{ name: "XL", hex: null }, { name: "XXL", hex: null }]));
+    expect(h.saveProduct).not.toHaveBeenCalled();
+  });
+
+  it("loses nothing when another kind is tried, and warns before a saved option is deleted", () => {
+    const row = { id: "v1", color: "", size: "S", colorHex: null, price: "500", compareAtPrice: "", stock: "7", seenStock: 7, image: null };
+    render(<ProductForm initial={{ ...EMPTY_PRODUCT, id: "p", variantType: "size", variants: [row, { ...row, id: "v2", size: "M" }] }} categories={categories} sets={sets} />);
+    expect(screen.queryByText(/মুছে যাবে/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "রং" }));
+    fireEvent.click(screen.getByRole("radio", { name: "সাইজ বা পরিমাণ" }));
+    expect(screen.getByLabelText("M: স্টক")).toHaveValue("7");
+    tap("M মুছুন");
+    expect(screen.getByText(/মুছে যাবে: M \(7টি\)/)).toBeInTheDocument();
   });
 });
 

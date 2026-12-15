@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { offerSchema, productSchema, settingsSchema } from "@/lib/validation/product";
+import { offerSchema, optionSetSchema, productSchema, settingsSchema } from "@/lib/validation/product";
 
-const variant = { id: null, label: "লাল", colorHex: "#aa0000", price: "200", compareAtPrice: "", stock: "3", seenStock: 0, image: null };
+const variant = { id: null, color: "লাল", size: "", colorHex: "#aa0000", price: "200", compareAtPrice: "", stock: "3", seenStock: 0, image: null };
 const input = {
   id: null, newId: null, version: null, name: "ছাতা", slug: "", categoryId: "c", description: "", images: ["/a.jpg"], variantType: null, basePrice: "৫৫০", compareAtPrice: "", stock: "10", seenStock: 0,
   lowAt: "5", isFeatured: false, isNew: false, isVisible: true, variants: [],
@@ -21,8 +21,17 @@ describe("product form", () => {
     expect(errors(productSchema, { ...input, variantType: "color", variants: [{ ...variant, compareAtPrice: "150" }] })).toEqual(["variants.0.compareAtPrice"]);
   });
   it("does not let two variants share a name, even with other spacing or case", () => {
-    const variants = [{ ...variant, label: "Red" }, { ...variant, label: " red " }];
+    const variants = [{ ...variant, color: "Red" }, { ...variant, color: " red " }];
     expect(errors(productSchema, { ...input, variantType: "color", variants })).toEqual(["variants.1.label"]);
+  });
+  it("names a pair of colour and size, and needs both", () => {
+    const pair = { ...variant, size: "M" };
+    const r = productSchema.parse({ ...input, variantType: "both", variants: [pair, { ...pair, size: "L" }] });
+    expect(r.variants[0]).toMatchObject({ label: "লাল / M", color: "লাল", size: "M", colorHex: "#aa0000" });
+    expect(productSchema.parse({ ...input, variantType: "color", variants: [pair] }).variants[0]).toMatchObject({ label: "লাল", color: null, size: null });
+    expect(errors(productSchema, { ...input, variantType: "both", variants: [variant] })).toEqual(["variants"]);
+    expect(errors(productSchema, { ...input, variantType: "size", variants: [variant] })).toEqual(["variants"]);
+    expect(errors(productSchema, { ...input, variantType: "color", variants: [{ ...variant, color: "লাল, নীল" }] })).toEqual(["variants.0.color"]);
   });
   it("needs a price only where one is used", () => {
     expect(errors(productSchema, { ...input, basePrice: "" })).toEqual(["basePrice"]);
@@ -62,5 +71,17 @@ describe("settings form", () => {
   });
   it("refuses a bad number, email or charge", () => {
     expect(errors(settingsSchema, { ...s, phone: "123", alertEmail: "x", inside: "" })).toEqual(["phone", "inside", "alertEmail"]);
+  });
+});
+
+describe("option set form", () => {
+  const set = { id: null, kind: "color" as const, name: "রং", items: [{ name: "কালো", hex: "#111111" }] };
+  it("needs a name, items, a colour for each colour, and no repeats", () => {
+    const bad = (v: object) => { const r = optionSetSchema.safeParse({ ...set, ...v }); return r.success ? [] : r.error.issues.map((i) => String(i.path[0])); };
+    expect(bad({})).toEqual([]);
+    expect(bad({ name: " " })).toEqual(["name"]);
+    expect(bad({ items: [] })).toEqual(["items"]);
+    expect(bad({ items: [{ name: "কালো", hex: null }] })).toEqual(["items"]);
+    expect(bad({ kind: "size", items: [{ name: "M", hex: null }, { name: "m", hex: null }] })).toEqual(["items"]);
   });
 });

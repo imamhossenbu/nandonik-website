@@ -1,5 +1,6 @@
 import { discountPercent, formatNumber } from "./format";
 import { searchProducts } from "./search";
+import { colorOf, shopColors, shopSizes, sizeOf } from "./variants";
 import type { Category, Product } from "@/types";
 
 export type SortKey = "newest" | "price_asc" | "price_desc" | "discount";
@@ -61,7 +62,13 @@ export function filterAndSortProducts(products: Product[], categories: Category[
   if (query.onSale) result = result.filter((p) => getMaxDiscount(p) > 0);
   if (query.options?.length) {
     const wanted = new Set(query.options);
-    result = result.filter((p) => p.variants.some((v) => wanted.has(v.label)));
+    // On a product with both, "কালো" and "M" mean a black one in M, not anything black or anything in M.
+    const asked = (names: string[]) => names.some((n) => wanted.has(n));
+    const anyColor = products.some((p) => asked(shopColors(p).map((c) => c.name)));
+    const anySize = products.some((p) => asked(shopSizes(p)));
+    const fits = (p: Product, v: Product["variants"][number]) =>
+      p.variantType === "both" ? (anyColor || anySize) && (!anyColor || wanted.has(colorOf(p, v) ?? "")) && (!anySize || wanted.has(sizeOf(p, v) ?? "")) : wanted.has(v.label);
+    result = result.filter((p) => p.variants.some((v) => fits(p, v)));
   }
 
   if (query.q?.trim()) {
@@ -107,22 +114,18 @@ export function getFacets(products: Product[], categories: Category[]): Facets {
   const sizes = new Map<string, number>();
   const colors = new Map<string, { label: string; colorHex?: string; count: number }>();
   for (const p of products) {
-    const seen = new Set<string>();
-    for (const v of p.variants) {
-      if (seen.has(v.label)) continue;
-      seen.add(v.label);
-      if (p.variantType === "size") sizes.set(v.label, (sizes.get(v.label) ?? 0) + 1);
-      if (p.variantType === "color") {
-        const c = colors.get(v.label) ?? { label: v.label, colorHex: v.colorHex, count: 0 };
-        c.count += 1;
-        colors.set(v.label, c);
-      }
+    for (const size of shopSizes(p)) sizes.set(size, (sizes.get(size) ?? 0) + 1);
+    for (const { name, hex } of shopColors(p)) {
+      const c = colors.get(name) ?? { label: name, colorHex: hex, count: 0 };
+      c.count += 1;
+      colors.set(name, c);
     }
   }
-  // "250g" < "500g" < "1kg"; "3ml" < "12ml"
-  const sizeValue = (l: string) => (parseFloat(l) || 0) * (/kg|l$/i.test(l.trim()) && !/ml$/i.test(l.trim()) ? 1000 : 1);
+  // "250g" < "500g" < "1kg"; "3ml" < "12ml"; "S" < "M" < "XL"
+  const letters = ["XS", "S", "M", "L", "XL", "XXL", "2XL", "XXXL", "3XL", "4XL", "5XL"];
+  const sizeValue = (l: string) => letters.includes(l.trim().toUpperCase()) ? letters.indexOf(l.trim().toUpperCase()) - letters.length : (parseFloat(l) || 0) * (/kg|l$/i.test(l.trim()) && !/ml$/i.test(l.trim()) ? 1000 : 1);
   const categoriesWith = (type: "size" | "color") =>
-    categories.filter((c) => products.some((p) => p.categoryId === c.id && p.variantType === type && p.variants.length > 0)).map((c) => c.name);
+    categories.filter((c) => products.some((p) => p.categoryId === c.id && (p.variantType === type || p.variantType === "both") && p.variants.length > 0)).map((c) => c.name);
   return {
     categories: categories
       .map((c) => ({ slug: c.slug, name: c.name, count: products.filter((p) => p.categoryId === c.id).length }))

@@ -10,6 +10,7 @@ import { useShop } from "@/lib/shop-data";
 import { cn } from "@/lib/utils/cn";
 import { discountBadge, getDisplayPrice, getTotalStock } from "@/lib/utils/catalog";
 import { formatNumber, formatPrice } from "@/lib/utils/format";
+import { shopColors } from "@/lib/utils/variants";
 import { useCartStore } from "@/store/cart";
 import type { Product } from "@/types";
 import { WishlistButton } from "./WishlistButton";
@@ -33,6 +34,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const soldOut = stock === 0;
   const href = `/product/${product.slug}`;
   const hasVariants = product.variants.length > 0;
+  const colors = shopColors(product);
   const category = categories.find((c) => c.id === product.categoryId)?.name;
   const savings = compareAtPrice && compareAtPrice > price ? compareAtPrice - price : 0;
   const [photo, hoverPhoto] = product.images;
@@ -118,10 +120,10 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         <div className="flex h-5 items-center justify-between gap-2">
           {category && <p className="text-muted truncate text-xs">{category}</p>}
-          {product.variantType === "color" ? (
-            <div aria-label={`রং: ${product.variants.map((v) => v.label).join(", ")}`} className="flex shrink-0 items-center -space-x-1">
-              {product.variants.slice(0, 4).map((v) => (
-                <span key={v.id} className="h-3.5 w-3.5 rounded-full ring-2 ring-white" style={{ backgroundColor: v.colorHex }} />
+          {colors.length > 0 ? (
+            <div aria-label={`রং: ${colors.map((c) => c.name).join(", ")}`} className="flex shrink-0 items-center -space-x-1">
+              {colors.slice(0, 4).map((c) => (
+                <span key={c.name} className="h-3.5 w-3.5 rounded-full ring-2 ring-white" style={{ backgroundColor: c.hex }} />
               ))}
             </div>
           ) : product.variantType === "size" ? (

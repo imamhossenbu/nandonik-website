@@ -44,6 +44,21 @@ test("a product and its variants are saved together, or not at all", () =>
     expect(await q("select 1 from public.product_variants where product_id = $1", [r.id])).toHaveLength(1);
   }));
 
+test("a product with colours and sizes keeps both parts, and its orders show the pair", () =>
+  withTx(async (q, as) => {
+    await makeProduct(q);
+    const both = (color: string, size: string) => variant(`${color} / ${size}`, { color, size });
+    const r = await save(q, product({ variantType: "both", variants: [both("কালো", "S"), both("কালো", "M"), both("সাদা", "S")] }));
+    expect(r.ok).toBe(true);
+    const vs = await q<Json>("select id, label, color, size from public.product_variants where product_id = $1 order by position", [r.id]);
+    expect(vs[1]).toMatchObject({ label: "কালো / M", color: "কালো", size: "M" });
+    expect((await place(q, order(r.id, 200, 3, vs[1].id))).ok).toBe(true);
+    expect((await q<Json>("select stock from public.product_variants where product_id = $1 order by position", [r.id])).map((v) => v.stock)).toEqual([4, 1, 4]);
+    expect((await q<Json>("select variant_label from public.order_items where variant_id = $1", [vs[1].id]))[0].variant_label).toBe("কালো / M");
+    await as("authenticated", await (async () => { await as("postgres"); return makeUser(q); })());
+    expect(await refused(q, "select * from public.option_sets")).toMatch(/permission denied/);
+  }));
+
 test("a link name in use is reported", () =>
   withTx(async (q) => {
     const other = await makeProduct(q);

@@ -20,11 +20,16 @@ const slug = z.string().trim().toLowerCase().max(100).regex(/^[a-z0-9]+(-[a-z0-9
 
 const HIGHER = "আগের দাম এখনকার দামের চেয়ে বেশি হতে হবে";
 
+/** Without a comma, because the shop's links list several options with commas. */
+const optionName = z.string().trim().min(1, "নাম দিন").max(30, "30 অক্ষরের মধ্যে রাখুন").regex(/^[^,]*$/, "নামে কমা দেওয়া যাবে না");
+const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
+
 const variantSchema = z
   .object({
     id: z.string().nullable(),
-    label: z.string().trim().min(1, "নাম দিন").max(40, "40 অক্ষরের মধ্যে রাখুন"),
-    colorHex: z.string().regex(/^#[0-9a-f]{6}$/i).nullable(),
+    color: optionName.or(z.literal("")),
+    size: optionName.or(z.literal("")),
+    colorHex: hex.nullable(),
     price,
     compareAtPrice: oldPrice,
     stock: units,
@@ -58,27 +63,40 @@ export const productSchema = z.discriminatedUnion("variantType", [
   z
     .object({
       ...common,
-      variantType: z.enum(["size", "color"]),
+      variantType: z.enum(["size", "color", "both"]),
       // Each variant has its own price and stock, so whatever is left in these boxes is ignored.
       basePrice: z.unknown().transform(() => null),
       compareAtPrice: z.unknown().transform(() => null),
       stock: z.unknown().transform(() => 0),
-      variants: z.array(variantSchema).min(1, "অন্তত একটি অপশন দিন").max(40, "সর্বোচ্চ 40টি অপশন"),
+      variants: z.array(variantSchema).min(1, "অন্তত একটি অপশন দিন").max(100, "সর্বোচ্চ 100টি অপশন"),
     })
     .superRefine((v, ctx) => {
       const seen = new Set<string>();
+      if (v.variantType !== "size" && v.variants.some((x) => !x.color)) return ctx.addIssue({ code: "custom", path: ["variants"], message: "অন্তত একটি রং বেছে নিন" });
+      if (v.variantType !== "color" && v.variants.some((x) => !x.size)) return ctx.addIssue({ code: "custom", path: ["variants"], message: "অন্তত একটি সাইজ বেছে নিন" });
       v.variants.forEach((x, i) => {
-        const key = x.label.toLowerCase();
+        const key = `${v.variantType === "size" ? "" : x.color},${v.variantType === "color" ? "" : x.size}`.toLowerCase();
         if (seen.has(key)) ctx.addIssue({ code: "custom", path: ["variants", i, "label"], message: "এই নামটি আগে আছে" });
         seen.add(key);
       });
+    })
+    .transform((v) => {
+      const both = v.variantType === "both";
+      return {
+        ...v,
+        variants: v.variants.map(({ color, size, colorHex, ...x }) => ({
+          ...x, label: both ? `${color} / ${size}` : v.variantType === "color" ? color : size, color: both ? color : null, size: both ? size : null, colorHex: v.variantType === "size" ? null : colorHex,
+        })),
+      };
     }),
 ]);
 
 /** Values as they sit in the form: numbers are still text. */
 export interface VariantForm {
   id: string | null;
-  label: string;
+  /** Empty when the product does not have this kind of option. */
+  color: string;
+  size: string;
   colorHex: string | null;
   price: string;
   compareAtPrice: string;
@@ -96,7 +114,7 @@ export interface ProductForm {
   categoryId: string;
   description: string;
   images: string[];
-  variantType: "size" | "color" | null;
+  variantType: "size" | "color" | "both" | null;
   basePrice: string;
   compareAtPrice: string;
   stock: string;
@@ -106,6 +124,24 @@ export interface ProductForm {
   isNew: boolean;
   isVisible: boolean;
   variants: VariantForm[];
+}
+
+/** A list of sizes or colours that is made once and used on every product. */
+export const optionSetSchema = z
+  .object({
+    id: z.uuid().nullable(),
+    kind: z.enum(["size", "color"]),
+    name: z.string().trim().min(1, "তালিকার নাম দিন").max(40, "40 অক্ষরের মধ্যে রাখুন"),
+    items: z.array(z.object({ name: optionName, hex: hex.nullable() })).min(1, "অন্তত একটি যোগ করুন").max(60, "সর্বোচ্চ 60টি"),
+  })
+  .refine((v) => v.kind === "size" || v.items.every((i) => i.hex), { path: ["items"], message: "প্রতিটির রং বেছে নিন" })
+  .refine((v) => new Set(v.items.map((i) => i.name.toLowerCase())).size === v.items.length, { path: ["items"], message: "একই নাম দুবার আছে" });
+
+export interface OptionSetForm {
+  id: string | null;
+  kind: "size" | "color";
+  name: string;
+  items: { name: string; hex: string | null }[];
 }
 
 /** "2026-12-15T10:00" from a date box is a time in Dhaka. */

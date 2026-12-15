@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BadgePercent, Boxes, ChartColumn, Ellipsis, ExternalLink, FolderTree, LayoutTemplate, LogOut, Mail, Newspaper, Package, ReceiptText, Settings, Star, X } from "lucide-react";
+import { BadgePercent, Boxes, ChartColumn, Ellipsis, ExternalLink, FolderTree, LayoutTemplate, LogOut, Mail, Newspaper, Package, ReceiptText, Settings, Shirt, Star, X } from "lucide-react";
 import { LogoMark, Wordmark } from "@/components/layout/LogoMark";
 import { buttonClasses } from "@/components/ui/Button";
 import { PILL } from "@/components/ui/Segmented";
@@ -19,6 +19,7 @@ const LINKS = [
   { href: "/admin/inventory", label: "ইনভেন্টরি", icon: Boxes },
   { href: "/admin/offers", label: "অফার", icon: BadgePercent },
   { href: "/admin/categories", label: "ক্যাটাগরি", icon: FolderTree },
+  { href: "/admin/options", label: "সাইজ ও রং", icon: Shirt },
   { href: "/admin/home", label: "হোম পেজ", icon: LayoutTemplate },
   { href: "/admin/reviews", label: "রিভিউ", icon: Star, count: "reviews" },
   { href: "/admin/messages", label: "মেসেজ", icon: Mail, count: "unread" },

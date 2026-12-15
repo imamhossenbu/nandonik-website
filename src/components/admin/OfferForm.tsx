@@ -17,6 +17,7 @@ import { formatNumber, formatPrice } from "@/lib/utils/format";
 import { salePrice } from "@/lib/utils/offer";
 import type { OfferForm as Values } from "@/lib/validation/product";
 import { Panel } from "./AdminPage";
+import { Fresh, useFormSaved } from "./Fresh";
 import { Switch } from "./Switch";
 import { Thumb } from "./Thumb";
 
@@ -25,7 +26,16 @@ const HOUR = 3600_000;
 const toBox = (ms: number) => new Date(ms + 6 * HOUR).toISOString().slice(0, 16);
 const LENGTHS = [["24 ঘণ্টা", 24], ["3 দিন", 72], ["7 দিন", 168], ["15 দিন", 360]] as const;
 
-export function OfferForm({ products, selected, now }: { products: AdminProduct[]; selected: string[]; now: number }) {
+interface Props {
+  products: AdminProduct[];
+  selected: string[];
+  now: number;
+}
+
+export const OfferForm = (props: Props) => <Fresh version={String(props.now)}><Form {...props} /></Fresh>;
+
+function Form({ products, selected, now }: Props) {
+  const onSaved = useFormSaved();
   const router = useRouter();
   const { run, busy } = useAction();
   const old = products.find((p) => p.id === selected[0])?.offer;
@@ -56,8 +66,9 @@ export function OfferForm({ products, selected, now }: { products: AdminProduct[
       onSubmit={async (e) => {
         e.preventDefault();
         const r = await run(() => saveOffer(v), "অফার সেভ হয়েছে");
-        if (r.ok) router.push("/admin/offers");
-        else setErrors(r.fields ?? {});
+        if (!r.ok) return setErrors(r.fields ?? {});
+        onSaved();
+        router.push("/admin/offers");
       }}
     >
       <Panel title={`কোন পণ্যে (${formatNumber(v.products.length)}টি বাছাই)`}>

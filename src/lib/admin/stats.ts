@@ -1,13 +1,12 @@
 import "server-only";
 import { adminDb } from "./db";
-
-export const RANGES = { today: { label: "আজ", days: 1 }, "7d": { label: "7 দিন", days: 7 }, "30d": { label: "30 দিন", days: 30 } } as const;
-export type Range = keyof typeof RANGES;
-export const toRange = (raw: unknown): Range => (typeof raw === "string" && Object.hasOwn(RANGES, raw) ? (raw as Range) : "7d");
+import type { Period } from "./period";
 
 export interface SeriesPoint {
   /** "2026-12-15", or the hour "00"–"23" when one day is shown. */
   key: string;
+  /** The last day, when a bar covers more than one. */
+  end?: string;
   total: number;
   orders: number;
 }
@@ -25,8 +24,8 @@ export interface DashboardStats {
   lowCount: number;
 }
 
-export async function getDashboard(range: Range): Promise<DashboardStats> {
-  const { data, error } = await (await adminDb()).rpc("admin_stats", { p_days: RANGES[range].days });
+export async function getDashboard({ days, until }: Period): Promise<DashboardStats> {
+  const { data, error } = await (await adminDb()).rpc("admin_stats", { p_days: days, p_now: until });
   if (error) throw new Error(`admin_stats: ${error.message}`);
   return data;
 }

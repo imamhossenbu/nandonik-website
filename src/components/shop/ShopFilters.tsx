@@ -2,9 +2,11 @@
 
 import { Check, RotateCcw } from "lucide-react";
 import { useState } from "react";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { niceStep, RangeSlider } from "@/components/ui/RangeSlider";
 import { useFilterNav } from "@/lib/hooks/useFilterNav";
 import { cn } from "@/lib/utils/cn";
-import { toLatinDigits, type Facets, type ProductQuery } from "@/lib/utils/catalog";
+import type { Facets, ProductQuery } from "@/lib/utils/catalog";
 import { formatPrice } from "@/lib/utils/format";
 import type { Category } from "@/types";
 import { PRICE_PRESETS } from "./filterLabels";
@@ -34,31 +36,40 @@ const countCls = "ml-auto rounded-full bg-navy/5 px-2 py-0.5 text-xs font-medium
 function CheckRow({ label, count, checked, onChange }: { label: string; count?: number; checked: boolean; onChange: () => void }) {
   return (
     <label className="hover:bg-sky/40 flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 text-sm text-gray-800">
-      <input type="checkbox" checked={checked} onChange={onChange} className="peer sr-only" />
-      <span
-        aria-hidden
-        className={cn(
-          "grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 transition peer-focus-visible:ring-4 peer-focus-visible:ring-gold/30",
-          checked ? "border-navy bg-navy text-white" : "border-navy/25 bg-white",
-        )}
-      >
-        {checked && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-      </span>
+      <Checkbox checked={checked} onChange={onChange} />
       {label}
       {count !== undefined && <span className={countCls}>{count}</span>}
     </label>
   );
 }
 
-const toNum = (v: string) => {
-  const n = Number(toLatinDigits(v.trim()));
-  return v.trim() === "" || Number.isNaN(n) ? undefined : Math.max(0, Math.floor(n));
-};
+const BARS = 16;
+
+/** Two handles over a hill that shows where most products are. Moves freely; applies when let go. */
+function PriceSlider({ prices, price, min, max, onCommit }: { prices: number[]; price: { min: number; max: number }; min?: number; max?: number; onCommit: (min?: number, max?: number) => void }) {
+  const [moving, setMoving] = useState<[number, number] | null>(null);
+  const step = niceStep(price.max - price.min);
+  const low = Math.floor(price.min / step) * step;
+  const high = Math.max(low + step, Math.ceil(price.max / step) * step);
+  const fit = (n: number) => Math.min(high, Math.max(low, n));
+  const value: [number, number] = [fit(min ?? low), fit(max ?? high)];
+  const bars = Array.from({ length: BARS }, () => 0);
+  for (const p of prices) bars[Math.min(BARS - 1, Math.floor(((p - low) / (high - low)) * BARS))]++;
+  const [a, b] = moving ?? value;
+  return (
+    <div>
+      <RangeSlider min={low} max={high} step={step} value={value} bars={bars} labels={["সর্বনিম্ন দাম", "সর্বোচ্চ দাম"]} format={formatPrice} onChange={setMoving} onCommit={([x, y]) => { setMoving(null); onCommit(x > low ? x : undefined, y < high ? y : undefined); }} />
+      <p aria-hidden className="mt-2 flex items-center justify-between text-sm font-semibold tabular-nums">
+        <span className="bg-navy/5 text-navy rounded-lg px-2.5 py-1">{formatPrice(a)}</span>
+        <span className="bg-navy/15 h-px flex-1 mx-2" />
+        <span className="bg-navy/5 text-navy rounded-lg px-2.5 py-1">{formatPrice(b)}</span>
+      </p>
+    </div>
+  );
+}
 
 export function ShopFilters({ basePath, categories, facets, current, lockCategory, headerAction }: Props) {
   const go = useFilterNav(basePath);
-  const [min, setMin] = useState(current.minPrice?.toString() ?? "");
-  const [max, setMax] = useState(current.maxPrice?.toString() ?? "");
   const options = current.options ?? [];
 
   const toggleOption = (label: string) => {
@@ -76,11 +87,7 @@ export function ShopFilters({ basePath, categories, facets, current, lockCategor
         <button
           type="button"
           aria-label="সব রিসেট"
-          onClick={() => {
-            setMin("");
-            setMax("");
-            go({ q: current.q });
-          }}
+          onClick={() => go({ q: current.q })}
           className="text-gold hover:text-navy inline-flex items-center gap-1 text-sm font-semibold transition"
         >
           <RotateCcw className="h-3.5 w-3.5" /> রিসেট
@@ -126,11 +133,7 @@ export function ShopFilters({ basePath, categories, facets, current, lockCategor
                 key={p.label}
                 type="button"
                 aria-pressed={on}
-                onClick={() => {
-                  setMin(p.min?.toString() ?? "");
-                  setMax(p.max?.toString() ?? "");
-                  go({ ...current, minPrice: on ? undefined : p.min, maxPrice: on ? undefined : p.max });
-                }}
+                onClick={() => go({ ...current, minPrice: on ? undefined : p.min, maxPrice: on ? undefined : p.max })}
                 className={cn(
                   "rounded-full border px-3 py-1.5 text-xs font-medium transition",
                   on ? "border-navy bg-navy text-white" : "border-navy/15 text-gray-700 hover:border-navy/40",
@@ -141,43 +144,7 @@ export function ShopFilters({ basePath, categories, facets, current, lockCategor
             );
           })}
         </div>
-        <form
-          className="flex items-center gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            go({ ...current, minPrice: toNum(min), maxPrice: toNum(max) });
-          }}
-        >
-          <input
-            aria-label="সর্বনিম্ন দাম"
-            inputMode="numeric"
-            placeholder={facets.price ? String(facets.price.min) : "সর্বনিম্ন"}
-            value={min}
-            onChange={(e) => setMin(e.target.value)}
-            className="focus:ring-gold/30 h-10 w-full min-w-0 rounded-xl border border-navy/15 px-3 text-sm tabular-nums focus:border-gold focus:ring-4 focus:outline-none"
-          />
-          <span className="text-gray-500">–</span>
-          <input
-            aria-label="সর্বোচ্চ দাম"
-            inputMode="numeric"
-            placeholder={facets.price ? String(facets.price.max) : "সর্বোচ্চ"}
-            value={max}
-            onChange={(e) => setMax(e.target.value)}
-            className="focus:ring-gold/30 h-10 w-full min-w-0 rounded-xl border border-navy/15 px-3 text-sm tabular-nums focus:border-gold focus:ring-4 focus:outline-none"
-          />
-          <button
-            type="submit"
-            aria-label="দাম প্রয়োগ করুন"
-            className="bg-navy hover:bg-navy-dark grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white transition"
-          >
-            <Check className="h-4 w-4" />
-          </button>
-        </form>
-        {facets.price && (
-          <p className="mt-2 text-xs text-gray-600">
-            দামের পরিসর: {formatPrice(facets.price.min)} – {formatPrice(facets.price.max)}
-          </p>
-        )}
+        {facets.price && facets.price.max > facets.price.min && <PriceSlider prices={facets.prices} price={facets.price} min={current.minPrice} max={current.maxPrice} onCommit={(minPrice, maxPrice) => go({ ...current, minPrice, maxPrice })} />}
       </Section>
 
       <Section title="প্রাপ্যতা ও অফার">

@@ -13,8 +13,8 @@ interface Props {
   /** What the two handles are called. */
   labels: [string, string];
   format: (n: number) => string;
-  /** While a handle moves. */
-  onChange?: (value: Pair) => void;
+  /** While a handle moves; null once it is let go. */
+  onChange?: (value: Pair | null) => void;
   /** When it is let go. */
   onCommit: (value: Pair) => void;
   /** How many things there are along the way, drawn as a small hill above the line. */
@@ -44,6 +44,7 @@ export function RangeSlider({ min, max, step = 1, value, labels, format, onChang
     pending.current = null;
     setHeld(null);
     setDrag(null);
+    onChange?.(null);
     if (last && (last[0] !== value[0] || last[1] !== value[1])) onCommit(last);
   };
   const fromX = (x: number) => {

@@ -16,6 +16,7 @@ const facets: Facets = {
     { slug: "umbrella", name: "ছাতা", count: 4 },
   ],
   price: { min: 300, max: 1500 },
+  prices: [300, 450, 900, 1500],
   inStock: 12,
   onSale: 7,
   sizes: [{ label: "3ml", count: 3 }, { label: "6ml", count: 6 }],
@@ -70,12 +71,12 @@ describe("shop filters", () => {
     expect(push).toHaveBeenCalledWith("/shop?category=umbrella&sort=price_desc", { scroll: false });
   });
 
-  it("applies a typed price range, accepting Bangla digits", () => {
+  it("applies a price range from the two handles, and leaves out an end that was not moved", () => {
     render(<ShopFilters {...base} current={{}} />);
-    fireEvent.change(screen.getByLabelText("সর্বনিম্ন দাম"), { target: { value: "৩০০" } });
-    fireEvent.change(screen.getByLabelText("সর্বোচ্চ দাম"), { target: { value: "900" } });
-    fireEvent.click(screen.getByRole("button", { name: "দাম প্রয়োগ করুন" }));
-    expect(push).toHaveBeenCalledWith("/shop?min=300&max=900", { scroll: false });
+    const low = screen.getByRole("slider", { name: "সর্বনিম্ন দাম" });
+    fireEvent.keyDown(low, { key: "PageUp" });
+    fireEvent.keyUp(low, { key: "PageUp" });
+    expect(push).toHaveBeenCalledWith(expect.stringMatching(/^\/shop\?min=\d+$/), { scroll: false });
   });
 
   it("applies a price preset", () => {

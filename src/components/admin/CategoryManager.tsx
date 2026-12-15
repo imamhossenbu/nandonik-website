@@ -77,8 +77,8 @@ function CategoryDialog({ initial, onClose }: { initial: CategoryForm; onClose: 
   return (
     <ConfirmDialog title={initial.id ? "ক্যাটাগরি বদলান" : "নতুন ক্যাটাগরি"} confirmLabel="সেভ করুন" busy={busy} blocked={uploading} onConfirm={save} onClose={onClose}>
       <div className="space-y-4 pt-2">
-        <FormField id="c-name" label="নাম" error={errors.name}><input id="c-name" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} aria-invalid={!!errors.name} className={inputClass(false)} /></FormField>
-        <FormField id="c-slug" label="লিংকের নাম" error={errors.slug} hint={initial.id ? "বদলালে আগের লিংক আর কাজ করবে না" : "ইংরেজিতে, যেমন honey"}><input id="c-slug" value={v.slug} onChange={(e) => setV({ ...v, slug: e.target.value })} aria-invalid={!!errors.slug} className={inputClass(false)} /></FormField>
+        <FormField id="c-name" label="নাম" error={errors.name}><input id="c-name" placeholder="যেমন: আতর" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} aria-invalid={!!errors.name} className={inputClass(false)} /></FormField>
+        <FormField id="c-slug" label="লিংকের নাম" error={errors.slug} hint={initial.id ? "বদলালে আগের লিংক আর কাজ করবে না" : "ইংরেজিতে, যেমন honey"}><input id="c-slug" placeholder="attar" value={v.slug} onChange={(e) => setV({ ...v, slug: e.target.value })} aria-invalid={!!errors.slug} className={inputClass(false)} /></FormField>
         <div>
           <p className="text-navy mb-1.5 text-sm font-semibold">ছবি</p>
           <ImageUploader max={1} images={v.image ? [v.image] : []} onBusy={setUploading} onChange={(change) => setV((x) => ({ ...x, image: change(x.image ? [x.image] : [])[0] ?? "" }))} />

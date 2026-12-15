@@ -65,11 +65,11 @@ function EditForm({ order, onClose }: { order: Order; onClose: () => void }) {
       </ul>
       <p className="text-muted border-t border-black/5 pt-3 text-right text-sm">নতুন সাবটোটাল <strong className="text-ink ml-2 text-base">{formatPrice(subtotal)}</strong></p>
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField id="e-name" label="নাম" error={errors.customerName}><input id="e-name" value={v.customerName} onChange={(e) => set({ customerName: e.target.value })} className={inputClass(false)} /></FormField>
-        <FormField id="e-phone" label="মোবাইল নম্বর" error={errors.phone}><input id="e-phone" type="tel" value={v.phone} onChange={(e) => set({ phone: e.target.value })} className={inputClass(false)} /></FormField>
+        <FormField id="e-name" label="নাম" error={errors.customerName}><input id="e-name" placeholder="ক্রেতার পুরো নাম" value={v.customerName} onChange={(e) => set({ customerName: e.target.value })} className={inputClass(false)} /></FormField>
+        <FormField id="e-phone" label="মোবাইল নম্বর" error={errors.phone}><input id="e-phone" placeholder="01XXXXXXXXX" type="tel" value={v.phone} onChange={(e) => set({ phone: e.target.value })} className={inputClass(false)} /></FormField>
       </div>
       <LocationPicker district={v.district} upazila={v.upazila} districtError={errors.district} upazilaError={errors.upazila} onDistrictChange={(district) => set(district === v.district ? {} : { district, upazila: "" })} onUpazilaChange={(upazila) => set({ upazila })} />
-      <FormField id="e-address" label="পূর্ণ ঠিকানা" error={errors.address} hint="জেলা বদলালে ডেলিভারি চার্জ নতুন করে বসবে"><textarea id="e-address" rows={2} value={v.address} onChange={(e) => set({ address: e.target.value })} className={inputClass(false, "resize-none")} /></FormField>
+      <FormField id="e-address" label="পূর্ণ ঠিকানা" error={errors.address} hint="জেলা বদলালে ডেলিভারি চার্জ নতুন করে বসবে"><textarea id="e-address" placeholder="বাড়ি, রাস্তা, এলাকা" rows={2} value={v.address} onChange={(e) => set({ address: e.target.value })} className={inputClass(false, "resize-none")} /></FormField>
       <div className="flex gap-2">
         <Button type="submit" variant="cta" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} সেভ করুন</Button>
         <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>থাক</Button>

@@ -86,7 +86,7 @@ describe("StockButton", () => {
 });
 
 describe("OfferForm", () => {
-  const p = (id: string, name: string, price: number): AdminProduct => ({ id, slug: id, name, image: "", categoryId: "c", category: "ক", price, priceNow: price, stock: 1, variants: 0, visible: true, offer: null });
+  const p = (id: string, name: string, price: number): AdminProduct => ({ id, slug: id, name, image: "", categoryId: "c", category: "ক", price, priceNow: price, low: false, stock: 1, variants: 0, visible: true, offer: null });
   it("previews the new price, and sends the times as shown in Dhaka", async () => {
     render(<OfferForm products={[p("a", "মধু", 500), p("b", "আতর", 300)]} selected={["a"]} now={Date.parse("2026-12-15T04:00:00Z")} />);
     type("কত শতাংশ", "20");

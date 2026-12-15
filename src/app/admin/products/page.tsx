@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
-import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { AdminPage, PageSkeleton, panel } from "@/components/admin/AdminPage";
 import { DataList } from "@/components/admin/DataList";
+import { Filters } from "@/components/admin/Filters";
 import { OfferPill, offerText } from "@/components/admin/OfferPill";
 import { Pager } from "@/components/admin/Pager";
 import { Tabs } from "@/components/admin/Tabs";
 import { Thumb } from "@/components/admin/Thumb";
 import { buttonClasses } from "@/components/ui/Button";
-import { fieldCls } from "@/components/ui/field";
 import { listProducts, type AdminProduct, type ProductView } from "@/lib/admin/catalog";
 import { linkWith, one, toPage } from "@/lib/admin/search";
 import { cn } from "@/lib/utils/cn";
@@ -38,32 +37,33 @@ const Marks = ({ p }: { p: AdminProduct }) => (
 
 async function Products({ searchParams }: { searchParams: PageProps<"/admin/products">["searchParams"] }) {
   const sp = await searchParams;
-  const [q, category, page] = [one(sp.q), one(sp.category), toPage(sp.page)];
+  const page = toPage(sp.page);
+  const filter = { q: one(sp.q), category: one(sp.category), stock: one(sp.stock), offer: one(sp.offer), sort: one(sp.sort) };
   const view = VIEWS.find(([v]) => v === one(sp.view))?.[0] ?? "all";
-  const { rows, counts, categories } = await listProducts({ q, category, view, page });
-  const params = { q, category, view: view === "all" ? "" : view };
+  const { rows, counts, categories } = await listProducts({ ...filter, view, page });
+  const params = { ...filter, view: view === "all" ? "" : view };
 
   return (
     <AdminPage title="পণ্য" actions={<Link href={`${PATH}/new`} className={buttonClasses({ variant: "cta" })}><Plus className="h-4 w-4" /> নতুন পণ্য</Link>}>
       <Tabs label="পণ্য বাছাই" tabs={VIEWS.map(([v, text]) => ({ href: linkWith(PATH, params, { view: v === "all" ? "" : v }), text, count: counts[v], active: v === view }))} />
       <section className={panel}>
-        <Form action={PATH} className="flex flex-wrap gap-3 border-b border-black/5 p-4 sm:px-5">
-          {view !== "all" && <input type="hidden" name="view" value={view} />}
-          <div className="relative w-full sm:w-auto sm:min-w-56 sm:flex-1">
-            <Search className="text-muted absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2" />
-            <input name="q" type="search" defaultValue={q} key={q} aria-label="পণ্য খুঁজুন" placeholder="পণ্যের নাম, যেমন মধু বা modhu" className={cn(fieldCls, "h-11 pl-11")} />
-          </div>
-          <select name="category" defaultValue={category} key={category} aria-label="ক্যাটাগরি" className={cn(fieldCls, "h-11 flex-1 py-0 pl-3 sm:w-44 sm:flex-none")}>
-            <option value="">সব ক্যাটাগরি</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-          <button type="submit" className={buttonClasses({ variant: "cta" })}>খুঁজুন</button>
-        </Form>
+        <Filters
+          path={PATH}
+          params={params}
+          search={{ label: "পণ্য খুঁজুন", placeholder: "পণ্যের নাম, যেমন মধু বা modhu" }}
+          fields={[
+            { kind: "select", key: "category", label: "ক্যাটাগরি", options: [{ value: "", label: "সব ক্যাটাগরি" }, ...categories.map((c) => ({ value: c.id, label: c.name }))] },
+            { kind: "select", key: "sort", label: "সাজান", plain: true, options: [{ value: "", label: "নতুন আগে" }, { value: "name", label: "নাম অনুযায়ী" }, { value: "cheap", label: "কম দাম আগে" }, { value: "dear", label: "বেশি দাম আগে" }, { value: "stock", label: "কম স্টক আগে" }] },
+            { kind: "select", key: "stock", label: "স্টক", more: true, options: [{ value: "", label: "সব" }, { value: "in", label: "স্টকে আছে" }, { value: "low", label: "কমে এসেছে" }, { value: "out", label: "শেষ" }] },
+            { kind: "select", key: "offer", label: "অফার", more: true, options: [{ value: "", label: "সব" }, { value: "yes", label: "অফার আছে" }, { value: "no", label: "অফার নেই" }] },
+          ]}
+        >
         <DataList
           label="পণ্যের তালিকা"
           rows={rows}
           rowKey={(p) => p.id}
-          empty={q || category ? "এই খোঁজে কোনো পণ্য পাওয়া যায়নি" : "এখানে কোনো পণ্য নেই"}
+          href={(p) => `${PATH}/${p.id}`}
+          empty={filter.q || filter.category || filter.stock || filter.offer ? "এই খোঁজে কোনো পণ্য পাওয়া যায়নি" : "এখানে কোনো পণ্য নেই"}
           columns={[
             { header: "পণ্য", cell: (p) => <Link href={`${PATH}/${p.id}`} className="flex items-center gap-3"><Thumb src={p.image} /><span className="text-ink hover:text-cta max-w-72 truncate font-medium">{p.name}</span></Link> },
             { header: "ক্যাটাগরি", cell: (p) => <span className="text-muted">{p.category}</span>, className: "hidden lg:table-cell" },
@@ -81,6 +81,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
           )}
         />
         <Pager path={PATH} params={params} page={page} total={counts[view]} />
+        </Filters>
       </section>
     </AdminPage>
   );

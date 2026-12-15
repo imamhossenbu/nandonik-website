@@ -4,7 +4,8 @@ import { offerRuns, salePrice } from "@/lib/utils/offer";
 import { searchProducts } from "@/lib/utils/search";
 import type { ProductForm, SettingsForm, STOCK_REASONS } from "@/lib/validation/product";
 import { adminDb } from "./db";
-import { PER_PAGE } from "./search";
+import { pickProducts, pickStock, type ProductPick } from "./pick";
+import { dayRange, PER_PAGE, textFilter } from "./search";
 
 export type OfferState = "running" | "upcoming" | "ended";
 
@@ -28,6 +29,8 @@ export interface AdminProduct {
   price: number;
   priceNow: number;
   stock: number;
+  /** Something in it is at or under the warning level, but not everything is gone. */
+  low: boolean;
   variants: number;
   visible: boolean;
   offer: AdminOffer | null;
@@ -72,6 +75,7 @@ function toAdminProduct(r: ProductRow, categories: CategoryRow[], now: number): 
     price,
     priceNow: salePrice(price, r, now),
     stock: vs.length ? vs.reduce((n, v) => n + v.stock, 0) : r.stock,
+    low: vs.length ? vs.some((v) => v.stock <= r.low_at) && vs.some((v) => v.stock > 0) : r.stock > 0 && r.stock <= r.low_at,
     variants: vs.length,
     visible: r.is_visible,
     offer: toOffer(r, now),
@@ -81,20 +85,20 @@ function toAdminProduct(r: ProductRow, categories: CategoryRow[], now: number): 
 export type ProductView = "all" | "visible" | "hidden";
 
 /** Search also understands "modhu" for মধু, like the shop. */
-export async function listProducts({ q, category, view, page }: { q: string; category: string; view: ProductView; page: number }) {
+export async function listProducts({ q, view, page, ...pick }: ProductPick & { q: string; view: ProductView; page: number }) {
   const { rows, categories, now } = await loadProducts();
   let found = rows;
   if (q.trim()) {
     const ids = new Set(searchProducts(rows.map((r) => toProduct(r, now)), categories.map(toCategory), q).map((p) => p.id));
     found = rows.filter((r) => ids.has(r.id) || r.slug.includes(q.trim().toLowerCase()));
   }
-  if (category) found = found.filter((r) => r.category_id === category);
-  const counts = { all: found.length, visible: found.filter((r) => r.is_visible).length, hidden: found.filter((r) => !r.is_visible).length };
-  if (view !== "all") found = found.filter((r) => r.is_visible === (view === "visible"));
+  const list = pickProducts(found.map((r) => toAdminProduct(r, categories, now)), pick);
+  const counts = { all: list.length, visible: list.filter((p) => p.visible).length, hidden: list.filter((p) => !p.visible).length };
+  const shown = view === "all" ? list : list.filter((p) => p.visible === (view === "visible"));
   return {
     counts,
     categories: categories.map((c) => ({ id: c.id, name: c.name })),
-    rows: found.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((r) => toAdminProduct(r, categories, now)),
+    rows: shown.slice((page - 1) * PER_PAGE, page * PER_PAGE),
   };
 }
 
@@ -160,19 +164,20 @@ export interface StockRow {
 
 export type StockView = "all" | "low" | "out";
 
-export async function getInventory({ q, view, page }: { q: string; view: StockView; page: number }) {
+export async function getInventory({ q, view, page, category, sort }: { q: string; view: StockView; page: number; category: string; sort: string }) {
   const db = await adminDb();
   const { data, error } = await db.rpc("inventory");
   if (error) throw new Error(`inventory: ${error.message}`);
   const all = data as StockRow[];
   const low = (r: StockRow) => r.stock > 0 && r.stock <= r.lowAt;
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const found = all.filter((r) => words.every((w) => `${r.name} ${r.label ?? ""} ${r.category}`.toLowerCase().includes(w)));
+  const found = pickStock(all, { category, sort }).filter((r) => words.every((w) => `${r.name} ${r.label ?? ""} ${r.category}`.toLowerCase().includes(w)));
   const counts = { all: found.length, low: found.filter(low).length, out: found.filter((r) => r.stock === 0).length };
   const shown = view === "low" ? found.filter(low) : view === "out" ? found.filter((r) => r.stock === 0) : found;
-  if (view !== "all") shown.sort((a, b) => a.stock - b.stock || b.sold - a.sold);
+  if (view !== "all" && !sort) shown.sort((a, b) => a.stock - b.stock || b.sold - a.sold);
   return {
     counts,
+    categories: [...new Set(all.map((r) => r.category))],
     rows: shown.slice((page - 1) * PER_PAGE, page * PER_PAGE),
     units: all.reduce((n, r) => n + r.stock, 0),
     value: all.reduce((n, r) => n + r.stock * r.price, 0),
@@ -196,11 +201,15 @@ export interface StockMove {
   at: string;
 }
 
-export async function listMoves({ product, reason, page }: { product: string; reason: string; page: number }): Promise<{ rows: StockMove[]; total: number }> {
+export async function listMoves({ product, reason, q, from, to, page }: { product: string; reason: string; q: string; from: string; to: string; page: number }): Promise<{ rows: StockMove[]; total: number }> {
   const db = await adminDb();
   let query = db.from("stock_moves").select("*", { count: "exact" });
   if (product) query = query.eq("product_id", product);
   if (reason) query = query.eq("reason", reason);
+  if (q.trim()) query = query.or(textFilter(["name", "label", "note", "order_number"], q));
+  const days = dayRange(from, to);
+  if (days.from) query = query.gte("at", days.from);
+  if (days.to) query = query.lte("at", days.to);
   const { data, error, count } = await query.order("id", { ascending: false }).range((page - 1) * PER_PAGE, page * PER_PAGE - 1);
   // A page past the end is an empty page, not a failure.
   if (error && error.code !== "PGRST103") throw new Error(`stock history: ${error.message}`);

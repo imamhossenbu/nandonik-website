@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { ColorPicker } from "@/components/ui/ColorPicker";
 import { FormField, inputClass } from "@/components/ui/FormField";
 import { cn } from "@/lib/utils/cn";
 import type { VariantForm } from "@/lib/validation/product";
@@ -30,7 +31,7 @@ export function VariantEditor({ type, variants, images, errors, onChange }: Prop
         const err = (k: string) => errors[`variants.${i}.${k}`];
         const n = v.label || `অপশন ${i + 1}`;
         return (
-          <fieldset key={v.id ?? `new-${i}`} className="bg-surface rounded-xl p-3 sm:p-4">
+          <fieldset key={v.id ?? `new-${i}`} className="animate-pop bg-surface rounded-xl p-3 sm:p-4">
             <legend className="sr-only">{n}</legend>
             <div className="mb-2 flex items-center justify-between">
               <span className="text-muted text-xs font-semibold">{type === "color" ? "রং" : "সাইজ"} {i + 1}</span>
@@ -43,13 +44,13 @@ export function VariantEditor({ type, variants, images, errors, onChange }: Prop
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <FormField id={`${id}-label`} label="নাম" error={err("label")}>
                 <div className="flex gap-2">
-                  {type === "color" && <input type="color" aria-label={`${n}: রং`} value={v.colorHex ?? "#1f2937"} onChange={(e) => set(i, { colorHex: e.target.value })} className="h-12 w-12 shrink-0 cursor-pointer rounded-xl border border-navy/15 bg-white p-1" />}
-                  <input id={`${id}-label`} value={v.label} placeholder={type === "color" ? "কালো" : "6ml"} onChange={(e) => set(i, { label: e.target.value })} aria-invalid={!!err("label")} className={inputClass(false)} />
+                  {type === "color" && <ColorPicker label={`${n}: রং`} value={v.colorHex ?? "#1f2937"} onChange={(colorHex) => set(i, { colorHex })} />}
+                  <input id={`${id}-label`} value={v.label} placeholder={type === "color" ? "যেমন: কালো" : "যেমন: 6ml"} onChange={(e) => set(i, { label: e.target.value })} aria-invalid={!!err("label")} className={inputClass(false)} />
                 </div>
               </FormField>
-              <FormField id={`${id}-price`} label="দাম (৳)" error={err("price")}><input id={`${id}-price`} inputMode="numeric" value={v.price} onChange={(e) => set(i, { price: e.target.value })} aria-invalid={!!err("price")} className={inputClass(false)} /></FormField>
-              <FormField id={`${id}-old`} label="আগের দাম" optional error={err("compareAtPrice")}><input id={`${id}-old`} inputMode="numeric" value={v.compareAtPrice} onChange={(e) => set(i, { compareAtPrice: e.target.value })} aria-invalid={!!err("compareAtPrice")} className={inputClass(false)} /></FormField>
-              <FormField id={`${id}-stock`} label="স্টক" error={err("stock")}><input id={`${id}-stock`} inputMode="numeric" value={v.stock} onChange={(e) => set(i, { stock: e.target.value })} aria-invalid={!!err("stock")} className={inputClass(false)} /></FormField>
+              <FormField id={`${id}-price`} label="দাম (৳)" error={err("price")}><input id={`${id}-price`} inputMode="numeric" placeholder="যেমন: 550" value={v.price} onChange={(e) => set(i, { price: e.target.value })} aria-invalid={!!err("price")} className={inputClass(false)} /></FormField>
+              <FormField id={`${id}-old`} label="আগের দাম" optional error={err("compareAtPrice")}><input id={`${id}-old`} inputMode="numeric" placeholder="যেমন: 700" value={v.compareAtPrice} onChange={(e) => set(i, { compareAtPrice: e.target.value })} aria-invalid={!!err("compareAtPrice")} className={inputClass(false)} /></FormField>
+              <FormField id={`${id}-stock`} label="স্টক" error={err("stock")}><input id={`${id}-stock`} inputMode="numeric" placeholder="যেমন: 20" value={v.stock} onChange={(e) => set(i, { stock: e.target.value })} aria-invalid={!!err("stock")} className={inputClass(false)} /></FormField>
             </div>
             {images.length > 0 && (
               <div role="radiogroup" aria-label={`${n}: ছবি`} className="mt-3 flex flex-wrap items-center gap-2">

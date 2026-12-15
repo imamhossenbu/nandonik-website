@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AdminPage, PageSkeleton, panel } from "@/components/admin/AdminPage";
 import { DataList } from "@/components/admin/DataList";
+import { Filters } from "@/components/admin/Filters";
 import { Pager } from "@/components/admin/Pager";
-import { Tabs } from "@/components/admin/Tabs";
 import { listMoves, type MoveReason, type StockMove } from "@/lib/admin/catalog";
 import { linkWith, one, toPage } from "@/lib/admin/search";
 import { cn } from "@/lib/utils/cn";
@@ -29,19 +29,24 @@ async function History({ searchParams }: { searchParams: PageProps<"/admin/inven
   const sp = await searchParams;
   const reason = one(sp.reason) in REASONS ? one(sp.reason) : "";
   const [product, page] = [one(sp.product), toPage(sp.page)];
-  const { rows, total } = await listMoves({ product, reason, page });
-  const params = { product, reason };
-  const tabs = ["", "order", "cancel", "edit", "restock", "return", "damage", "correct"] as const;
+  const [q, from, to] = [one(sp.q), one(sp.from), one(sp.to)];
+  const { rows, total } = await listMoves({ product, reason, q, from, to, page });
+  const params = { product, reason, q, from, to };
   return (
     <AdminPage title={product && rows[0] ? `স্টকের হিসাব: ${rows[0].name}` : "স্টকের হিসাব"} back={{ href: "/admin/inventory", label: "ইনভেন্টরি" }}>
-      <Tabs label="কারণ অনুযায়ী" tabs={tabs.map((r) => ({ href: linkWith(PATH, params, { reason: r }), text: r ? REASONS[r] : "সব", active: reason === r }))} />
       {product && <Link href={linkWith(PATH, params, { product: "" })} className="text-cta text-sm hover:underline">সব পণ্যের হিসাব দেখুন</Link>}
       <section className={panel}>
+        <Filters
+          path={PATH}
+          params={params}
+          search={{ label: "হিসাব খুঁজুন", placeholder: "পণ্য, নোট বা অর্ডার নম্বর" }}
+          fields={[{ kind: "select", key: "reason", label: "কারণ", options: [{ value: "", label: "সব কারণ" }, ...Object.entries(REASONS).map(([value, label]) => ({ value, label }))] }, { kind: "dates", label: "তারিখ" }]}
+        >
         <DataList
           label="স্টকের হিসাব"
           rows={rows}
           rowKey={(m) => String(m.id)}
-          empty="এখানে এখনো কোনো হিসাব নেই। এখন থেকে স্টকের প্রতিটি বদল এখানে জমা হবে।"
+          empty={q || reason || from || to ? "এই খোঁজে কিছু পাওয়া যায়নি" : "এখানে এখনো কোনো হিসাব নেই। এখন থেকে স্টকের প্রতিটি বদল এখানে জমা হবে।"}
           columns={[
             { header: "সময়", cell: (m) => <span className="text-muted whitespace-nowrap">{formatDate(m.at, true)}</span> },
             { header: "পণ্য", cell: (m) => <><span className="text-ink block max-w-64 truncate font-medium">{m.name}</span>{m.label && <span className="text-muted text-xs">{m.label}</span>}</> },
@@ -57,6 +62,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/admin/inven
           )}
         />
         <Pager path={PATH} params={params} page={page} total={total} />
+        </Filters>
       </section>
     </AdminPage>
   );

@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Banknote, Boxes, History, PackageMinus, PackageX, Search } from "lucide-react";
+import { Banknote, Boxes, History, PackageMinus, PackageX } from "lucide-react";
 import { AdminPage, PageSkeleton, panel } from "@/components/admin/AdminPage";
 import { DataList } from "@/components/admin/DataList";
+import { Filters } from "@/components/admin/Filters";
 import { Pager } from "@/components/admin/Pager";
 import { StatCard } from "@/components/admin/StatCard";
 import { StockButton } from "@/components/admin/StockButton";
 import { Tabs } from "@/components/admin/Tabs";
 import { Thumb } from "@/components/admin/Thumb";
 import { buttonClasses } from "@/components/ui/Button";
-import { fieldCls } from "@/components/ui/field";
 import { getInventory, type StockRow, type StockView } from "@/lib/admin/catalog";
 import { linkWith, one, toPage } from "@/lib/admin/search";
 import { cn } from "@/lib/utils/cn";
@@ -35,10 +34,10 @@ const Name = ({ r }: { r: StockRow }) => (
 
 async function Inventory({ searchParams }: { searchParams: PageProps<"/admin/inventory">["searchParams"] }) {
   const sp = await searchParams;
-  const [q, page] = [one(sp.q), toPage(sp.page)];
+  const [q, category, sort, page] = [one(sp.q), one(sp.category), one(sp.sort), toPage(sp.page)];
   const view = VIEWS.find(([v]) => v === one(sp.show))?.[0] ?? "all";
-  const inv = await getInventory({ q, view, page });
-  const params = { q, show: view === "all" ? "" : view };
+  const inv = await getInventory({ q, view, page, category, sort });
+  const params = { q, category, sort, show: view === "all" ? "" : view };
   return (
     <AdminPage title="ইনভেন্টরি" actions={<Link href={`${PATH}/history`} className={buttonClasses({ variant: "outline", size: "sm" })}><History className="h-4 w-4" /> স্টকের হিসাব</Link>}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -49,19 +48,20 @@ async function Inventory({ searchParams }: { searchParams: PageProps<"/admin/inv
       </div>
       <Tabs label="স্টক অনুযায়ী" tabs={VIEWS.map(([v, text]) => ({ href: linkWith(PATH, params, { show: v === "all" ? "" : v }), text, count: inv.counts[v], active: v === view }))} />
       <section className={panel}>
-        <Form action={PATH} className="flex gap-3 border-b border-black/5 p-4 sm:px-5">
-          {view !== "all" && <input type="hidden" name="show" value={view} />}
-          <div className="relative min-w-0 flex-1">
-            <Search className="text-muted absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2" />
-            <input name="q" type="search" defaultValue={q} key={q} aria-label="স্টক খুঁজুন" placeholder="পণ্য, রং বা সাইজ" className={cn(fieldCls, "h-11 pl-11")} />
-          </div>
-          <button type="submit" className={buttonClasses({ variant: "cta" })}>খুঁজুন</button>
-        </Form>
+        <Filters
+          path={PATH}
+          params={params}
+          search={{ label: "স্টক খুঁজুন", placeholder: "পণ্য, রং বা সাইজ" }}
+          fields={[
+            { kind: "select", key: "category", label: "ক্যাটাগরি", options: [{ value: "", label: "সব ক্যাটাগরি" }, ...inv.categories.map((c) => ({ value: c, label: c }))] },
+            { kind: "select", key: "sort", label: "সাজান", plain: true, options: [{ value: "", label: "নিজে থেকে" }, { value: "few", label: "কম স্টক আগে" }, { value: "many", label: "বেশি স্টক আগে" }, { value: "sold", label: "বেশি বিক্রি আগে" }, { value: "name", label: "নাম অনুযায়ী" }] },
+          ]}
+        >
         <DataList
           label="স্টকের তালিকা"
           rows={inv.rows}
           rowKey={(r) => `${r.productId}:${r.variantId}`}
-          empty={q ? "এই খোঁজে কিছু পাওয়া যায়নি" : view === "all" ? "এখনো কোনো পণ্য নেই" : "ভালো খবর, এমন কোনো পণ্য নেই"}
+          empty={q || category ? "এই খোঁজে কিছু পাওয়া যায়নি" : view === "all" ? "এখনো কোনো পণ্য নেই" : "ভালো খবর, এমন কোনো পণ্য নেই"}
           columns={[
             { header: "পণ্য", cell: (r) => <Name r={r} /> },
             { header: "দাম", cell: (r) => <span className="tabular-nums">{formatPrice(r.price)}</span>, className: "hidden text-right lg:table-cell" },
@@ -77,6 +77,7 @@ async function Inventory({ searchParams }: { searchParams: PageProps<"/admin/inv
           )}
         />
         <Pager path={PATH} params={params} page={page} total={inv.counts[view]} />
+        </Filters>
       </section>
     </AdminPage>
   );

@@ -4,10 +4,10 @@ import { AnimatePresence } from "framer-motion";
 import { PackagePlus } from "lucide-react";
 import { useState } from "react";
 import { FormField, inputClass } from "@/components/ui/FormField";
+import { Segmented } from "@/components/ui/Segmented";
 import { adjustStock } from "@/lib/admin/actions/catalog";
 import type { StockRow } from "@/lib/admin/catalog";
 import { useAction } from "@/lib/hooks/useAction";
-import { cn } from "@/lib/utils/cn";
 import { toEnglishDigits } from "@/lib/utils/digits";
 import { formatNumber } from "@/lib/utils/format";
 import { uuid } from "@/lib/utils/uuid";
@@ -50,24 +50,17 @@ function StockDialog({ row, name, onClose }: { row: StockRow; name: string; onCl
     if (r.ok) onClose();
     else setError(r.error);
   };
-  const chip = (on: boolean) => cn("rounded-full px-3.5 py-2 text-sm ring-1", on ? "bg-cta ring-cta font-semibold text-white" : "text-muted bg-white ring-black/10");
 
   return (
     <ConfirmDialog title={name} confirmLabel="সেভ করুন" busy={busy} blocked={after === null || after < 0} onConfirm={save} onClose={onClose}>
       <p>এখন আছে <strong className="text-ink text-base">{formatNumber(row.stock)}টি</strong></p>
-      <div role="radiogroup" aria-label="কী করবেন" className="mt-4 flex flex-wrap gap-2">
-        {MODES.map((m) => <button key={m.mode} type="button" role="radio" aria-checked={mode === m.mode} onClick={() => { setMode(m.mode); setReason(m.reasons[0]); setKey(uuid()); setError(undefined); }} className={chip(mode === m.mode)}>{m.label}</button>)}
-      </div>
+      <Segmented label="কী করবেন" value={mode} options={MODES.map((m) => ({ value: m.mode, label: m.label }))} onChange={(next) => { setMode(next); setReason(MODES.find((m) => m.mode === next)!.reasons[0]); setKey(uuid()); setError(undefined); }} className="mt-4" />
       <div className="mt-4 space-y-4">
         <FormField id="st-qty" label={mode === "set" ? "গুনে কয়টি পেলেন" : "কয়টি"} error={error} hint={after === null ? undefined : after < 0 ? "স্টকে এত নেই" : `নতুন স্টক হবে ${formatNumber(after)}টি`}>
-          <input id="st-qty" inputMode="numeric" autoComplete="off" value={qty} onChange={(e) => { setQty(e.target.value); setKey(uuid()); setError(undefined); }} className={inputClass(false)} />
+          <input id="st-qty" inputMode="numeric" placeholder="যেমন: 10" autoComplete="off" value={qty} onChange={(e) => { setQty(e.target.value); setKey(uuid()); setError(undefined); }} className={inputClass(false)} />
         </FormField>
-        {reasons.length > 1 && (
-          <div role="radiogroup" aria-label="কারণ" className="flex flex-wrap gap-2">
-            {reasons.map((r) => <button key={r} type="button" role="radio" aria-checked={reason === r} onClick={() => setReason(r)} className={chip(reason === r)}>{STOCK_REASONS[r]}</button>)}
-          </div>
-        )}
-        <FormField id="st-note" label="নোট" optional><input id="st-note" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} className={inputClass(false)} /></FormField>
+        {reasons.length > 1 && <Segmented label="কারণ" value={reason} options={reasons.map((r) => ({ value: r, label: STOCK_REASONS[r] }))} onChange={setReason} />}
+        <FormField id="st-note" label="নোট" optional><input id="st-note" placeholder="যেমন: নতুন চালান, রসিদ নম্বর 12" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} className={inputClass(false)} /></FormField>
       </div>
     </ConfirmDialog>
   );

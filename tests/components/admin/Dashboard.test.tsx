@@ -25,6 +25,7 @@ describe("admin pieces", () => {
     fireEvent.focus(screen.getByRole("button", { name: /14 ডিসেম্বর/ }));
     expect(screen.getByRole("tooltip")).toHaveTextContent("৳1,200");
     expect(screen.getByRole("tooltip")).toHaveTextContent("2টি অর্ডার");
+    fireEvent.click(screen.getByRole("button", { name: "সংখ্যায় দেখুন" }));
     expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(3);
   });
 

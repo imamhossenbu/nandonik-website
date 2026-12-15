@@ -4,37 +4,32 @@ import { Suspense } from "react";
 import { Banknote, Clock3, PackageMinus, ReceiptText } from "lucide-react";
 import { AdminPage, PageSkeleton, Panel, panel } from "@/components/admin/AdminPage";
 import { DataList } from "@/components/admin/DataList";
+import { DetailsLink } from "@/components/admin/DetailsLink";
 import { QuickConfirm } from "@/components/admin/OrderActions";
+import { PeriodPicker } from "@/components/admin/PeriodPicker";
 import { SalesChart } from "@/components/admin/SalesChart";
 import { StatCard } from "@/components/admin/StatCard";
 import { StatusPill } from "@/components/admin/StatusPill";
-import { getDashboard, getLatestOrders, RANGES, toRange, type Range } from "@/lib/admin/stats";
+import { getDashboard, getLatestOrders } from "@/lib/admin/stats";
+import { toPeriod } from "@/lib/admin/period";
+import { one } from "@/lib/admin/search";
 import { NO_IMAGE } from "@/lib/api/rows";
 import { cn } from "@/lib/utils/cn";
+import { rangeLabel } from "@/lib/utils/dates";
 import { formatDate, formatNumber, formatPrice } from "@/lib/utils/format";
-
-function RangePicker({ range }: { range: Range }) {
-  return (
-    <nav aria-label="সময়" className="flex rounded-xl bg-white p-1 ring-1 ring-black/5">
-      {(Object.keys(RANGES) as Range[]).map((r) => (
-        <Link key={r} href={`/admin?range=${r}`} scroll={false} aria-current={r === range ? "true" : undefined} className={cn("rounded-lg px-3.5 py-1.5 text-sm transition-colors", r === range ? "bg-cta font-semibold text-white" : "text-muted hover:text-ink")}>
-          {RANGES[r].label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
 
 const Thumb = ({ src }: { src: string }) => (
   <span className="bg-surface relative h-10 w-10 shrink-0 overflow-hidden rounded-lg"><Image src={src || NO_IMAGE} alt="" fill sizes="40px" className="object-cover" /></span>
 );
 
 async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
-  const range = toRange((await searchParams).range);
-  const [s, latest] = await Promise.all([getDashboard(range), getLatestOrders()]);
-  const days = RANGES[range].days;
+  const sp = await searchParams;
+  // eslint-disable-next-line react-hooks/purity -- rendered once per request, after the address was read
+  const period = toPeriod({ from: one(sp.from), to: one(sp.to) }, Date.now());
+  const { from, to, days } = period;
+  const [s, latest] = await Promise.all([getDashboard(period), getLatestOrders()]);
   return (
-    <AdminPage title="ড্যাশবোর্ড" actions={<RangePicker range={range} />}>
+    <AdminPage title="ড্যাশবোর্ড" actions={<PeriodPicker from={from} to={to} />}>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="বিক্রি" value={formatPrice(s.sales)} now={s.sales} before={s.previousSales} note="বাতিল অর্ডার বাদে" icon={Banknote} />
         <StatCard label="অর্ডার" value={formatNumber(s.orders)} now={s.orders} before={s.previousOrders} note="বাতিল অর্ডার বাদে" icon={ReceiptText} href="/admin/orders" />
@@ -43,8 +38,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
-        <Panel title={days === 1 ? "আজকের বিক্রি, ঘণ্টা ধরে (৳)" : `শেষ ${days} দিনের বিক্রি (৳)`}>
-          <SalesChart key={range} series={s.series} days={days} />
+        <Panel title={`বিক্রি (৳) · ${rangeLabel(from, to)}`}>
+          <SalesChart key={`${from}${to}`} series={s.series} days={days} />
         </Panel>
         <Panel title="সেরা পণ্য">
           {s.best.length === 0 ? (
@@ -76,6 +71,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
             label="সর্বশেষ অর্ডার"
             rows={latest}
             rowKey={(o) => o.id}
+            href={(o) => `/admin/orders/${o.id}`}
             empty="এখনো কোনো অর্ডার আসেনি"
             columns={[
               { header: "নম্বর", cell: (o) => <Link href={`/admin/orders/${o.id}`} className="text-cta font-latin font-semibold hover:underline">{o.orderNumber}</Link> },
@@ -83,7 +79,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
               { header: "সময়", cell: (o) => <span className="text-muted whitespace-nowrap">{formatDate(o.createdAt, true)}</span>, className: "hidden 2xl:table-cell" },
               { header: "মোট", cell: (o) => <span className="font-semibold tabular-nums">{formatPrice(o.total)}</span>, className: "text-right" },
               { header: "অবস্থা", cell: (o) => <StatusPill status={o.status} /> },
-              { header: "কাজ", cell: (o) => (o.status === "pending" ? <QuickConfirm id={o.id} /> : <Link href={`/admin/orders/${o.id}`} className="text-cta text-xs font-medium hover:underline">দেখুন</Link>), className: "text-right" },
+              { header: "কাজ", cell: (o) => <span className="flex justify-end gap-2">{o.status === "pending" && <span className="hidden lg:block"><QuickConfirm id={o.id} /></span>}<DetailsLink href={`/admin/orders/${o.id}`} /></span>, className: "text-right" },
             ]}
             card={(o) => (
               <Link href={`/admin/orders/${o.id}`} className="flex items-center justify-between gap-3">

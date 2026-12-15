@@ -90,6 +90,8 @@ export function filterAndSortProducts(products: Product[], categories: Category[
 export interface Facets {
   categories: { slug: string; name: string; count: number }[];
   price: { min: number; max: number } | null;
+  /** Every price in the list, for the hill over the price slider. */
+  prices: number[];
   inStock: number;
   onSale: number;
   sizes: { label: string; count: number }[];
@@ -125,6 +127,7 @@ export function getFacets(products: Product[], categories: Category[]): Facets {
     categories: categories
       .map((c) => ({ slug: c.slug, name: c.name, count: products.filter((p) => p.categoryId === c.id).length }))
       .filter((c) => c.count > 0),
+    prices,
     price: prices.length ? { min: Math.min(...prices), max: Math.max(...prices) } : null,
     inStock: products.filter((p) => getTotalStock(p) > 0).length,
     onSale: products.filter((p) => getMaxDiscount(p) > 0).length,

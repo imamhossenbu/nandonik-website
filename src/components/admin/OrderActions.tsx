@@ -18,7 +18,8 @@ const NEXT: Partial<Record<OrderStatus, { to: OrderStatus; label: string; done: 
 };
 const REASONS = ["ক্রেতা ফোন ধরেননি", "ক্রেতা নিতে চান না", "ভুল নম্বর বা ঠিকানা", "পণ্য স্টকে নেই"];
 
-export function OrderActions({ id, status }: { id: string; status: OrderStatus }) {
+/** The next step of an order. `children` are the helpers for that step: calling, copying, printing. */
+export function OrderActions({ id, status, children }: { id: string; status: OrderStatus; children?: React.ReactNode }) {
   const { run, busy } = useAction();
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState("");
@@ -26,11 +27,12 @@ export function OrderActions({ id, status }: { id: string; status: OrderStatus }
   if (!next) return null;
 
   return (
-    <div className="flex flex-col gap-2">
-      <Button variant="cta" disabled={busy} onClick={() => run(() => changeStatus(id, status, next.to), next.done)}>
+    <div className="flex flex-wrap gap-2">
+      <Button variant="cta" className="flex-1 whitespace-nowrap sm:flex-none" disabled={busy} onClick={() => run(() => changeStatus(id, status, next.to), next.done)}>
         {busy && !cancelling && <Loader2 className="h-4 w-4 animate-spin" />} {next.label}
       </Button>
-      <Button variant="ghost" className="text-rose-600" disabled={busy} onClick={() => setCancelling(true)}>অর্ডার বাতিল</Button>
+      {children}
+      <Button variant="ghost" className="text-rose-600 hover:bg-rose-50 hover:no-underline" disabled={busy} onClick={() => setCancelling(true)}>অর্ডার বাতিল</Button>
       <AnimatePresence>{cancelling && (
         <ConfirmDialog
           title="অর্ডারটি বাতিল করবেন?"

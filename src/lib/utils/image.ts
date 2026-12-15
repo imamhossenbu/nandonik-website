@@ -29,13 +29,13 @@ async function drawPhoto(bitmap: ImageBitmap, width: number, height: number, qua
   return out;
 }
 
-/** A product photo ready to upload: at most 1600 px and 5 MB. Throws an Error whose message can be shown. */
-export async function shrinkPhoto(file: File, { decode = (f: File) => createImageBitmap(f), draw = drawPhoto } = {}): Promise<Blob> {
+/** A photo ready to upload: at most `max` px wide or high and 5 MB. Throws an Error whose message can be shown. */
+export async function shrinkPhoto(file: File, { decode = (f: File) => createImageBitmap(f), draw = drawPhoto, max = 1600 } = {}): Promise<Blob> {
   const bitmap = await decode(file).catch(() => {
     const heic = /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
     throw new Error(heic ? "এটি আইফোনের HEIC ছবি, এই ব্রাউজারে খোলে না। ছবিটি JPG করে দিন (Settings → Camera → Formats → Most Compatible)" : "ছবিটি পড়া যায়নি। JPG, PNG বা WebP ছবি দিন");
   });
-  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
   const [width, height] = [Math.round(bitmap.width * scale), Math.round(bitmap.height * scale)];
   let out: Blob | undefined;
   for (const quality of [0.86, 0.7, 0.5, 0.3]) {
@@ -45,4 +45,22 @@ export async function shrinkPhoto(file: File, { decode = (f: File) => createImag
   bitmap.close?.();
   if (!out || out.size > MAX_UPLOAD) throw new Error("ছবিটি অনেক বড়, অন্য একটি দিন");
   return out;
+}
+
+/** The average colour along the left and right edge, to fill the space beside a banner on very wide screens. */
+export async function edgeColors(photo: Blob): Promise<[string, string]> {
+  const bitmap = await createImageBitmap(photo);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("canvas unavailable");
+  const strip = Math.max(1, Math.round(bitmap.width * 0.01));
+  const at = (x: number) => {
+    // Drawn into one pixel, the strip averages itself.
+    ctx.drawImage(bitmap, x, 0, strip, bitmap.height, 0, 0, 1, 1);
+    return `#${[...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+  };
+  const colors: [string, string] = [at(0), at(bitmap.width - strip)];
+  bitmap.close();
+  return colors;
 }

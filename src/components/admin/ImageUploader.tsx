@@ -2,24 +2,9 @@
 
 import { ChevronLeft, ChevronRight, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { browserClient } from "@/lib/supabase/browser";
+import { uploadPhoto } from "@/lib/admin/upload";
 import { cn } from "@/lib/utils/cn";
-import { shrinkPhoto } from "@/lib/utils/image";
 import { Thumb } from "./Thumb";
-import { uuid } from "@/lib/utils/uuid";
-
-/** Shrinks a photo on this device and stores it. The database lets only an admin write there. */
-async function upload(file: File): Promise<string> {
-  const photo = await shrinkPhoto(file);
-  const bucket = browserClient().storage.from("products");
-  const name = `${uuid()}.${photo.type === "image/webp" ? "webp" : "jpg"}`;
-  const { error } = await bucket.upload(name, photo, { contentType: photo.type, cacheControl: "31536000" });
-  if (error) {
-    console.error("upload:", error.message);
-    throw new Error("ছবি আপলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন; তাতেও না হলে আবার লগইন করুন");
-  }
-  return bucket.getPublicUrl(name).data.publicUrl;
-}
 
 interface Props {
   images: string[];
@@ -53,7 +38,7 @@ export function ImageUploader({ images, onChange, onBusy, max = 12, error }: Pro
     // One at a time: phones run out of memory with several large photos open.
     for (const f of take) {
       try {
-        const url = await upload(f);
+        const { url } = await uploadPhoto(f);
         onChange((list) => [...list, url]);
       } catch (e) {
         setProblem((e as Error).message);

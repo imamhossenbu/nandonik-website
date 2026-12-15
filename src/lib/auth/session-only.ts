@@ -14,3 +14,6 @@ export function cookieLife<T extends Life>(options: T, sessionOnly: boolean): T 
   delete rest.expires;
   return rest;
 }
+
+/** Reads the value, because a cookie deleted earlier in the same request stays in Next's jar, empty. */
+export const isSessionOnly = (jar: { get: (name: string) => { value: string } | undefined }) => jar.get(SESSION_ONLY)?.value === "1";

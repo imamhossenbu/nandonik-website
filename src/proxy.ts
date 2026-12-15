@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { cookieLife, SESSION_ONLY } from "@/lib/auth/session-only";
+import { cookieLife, isSessionOnly } from "@/lib/auth/session-only";
 import { safeNext } from "@/lib/utils/next-path";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
@@ -37,7 +37,7 @@ export async function proxy(request: NextRequest) {
       setAll: (list) => {
         for (const { name, value } of list) request.cookies.set(name, value);
         response = NextResponse.next({ request });
-        for (const { name, value, options } of list) response.cookies.set(name, value, cookieLife(options, request.cookies.has(SESSION_ONLY)));
+        for (const { name, value, options } of list) response.cookies.set(name, value, cookieLife(options, isSessionOnly(request.cookies)));
       },
     },
   });

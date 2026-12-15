@@ -4,7 +4,7 @@ import { Client } from "pg";
 import { dbConfig } from "./db-config";
 
 /**
- * Demo orders, messages, offers and an admin login, to look around with: `npm run demo -- add`.
+ * Demo orders, messages, offers, reviews waiting for approval, newsletter emails and an admin login, to look around with: `npm run demo -- add`.
  * `npm run demo -- clean` removes all of it and returns the stock. Never use on a shop that is open.
  */
 const MARK = "ডেমো অর্ডার";
@@ -14,6 +14,7 @@ const HOUR = 3600_000;
 const NAMES = ["রহিম উদ্দিন", "সালমা আক্তার", "তানভীর হাসান", "নুসরাত জাহান", "করিম মিয়া", "ফারজানা ইসলাম", "সাকিব আহমেদ", "মিতু রানী", "আরিফ হোসেন", "জান্নাতুল ফেরদৌস"];
 const PLACES = [["ঢাকা", "ধানমন্ডি", "বাড়ি 12, রোড 5"], ["চট্টগ্রাম", "পটিয়া", "স্টেশন রোড, 2য় তলা"], ["খুলনা", "দাকোপ", "বাজারের পাশে"], ["সিলেট", "বিয়ানীবাজার", "কলেজ রোড"], ["ঢাকা", "সাভার", "ব্যাংক কলোনি, বাড়ি 7"]];
 const MESSAGES = [["সালমা আক্তার", "সুন্দরবনের মধু কি 1 কেজির বোতলে পাওয়া যাবে?"], ["আরিফ হোসেন", "আমার অর্ডার কবে পাব জানাবেন।"], ["মিতু রানী", "5টি ছাতা একসাথে নিলে কি কিছু কম রাখা যাবে?"]];
+const REVIEWS: [number, string][] = [[5, "[ডেমো] প্যাকেট খুব যত্ন করে করা ছিল, জিনিসও ছবির মতোই।"], [4, "[ডেমো] পণ্য ভালো, তবে আসতে এক দিন দেরি হয়েছে।"], [2, "[ডেমো] রংটা ছবির চেয়ে একটু হালকা লেগেছে।"]];
 const STEPS = ["pending", "confirmed", "shipped", "delivered"];
 
 const auth = () => createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } }).auth.admin;
@@ -27,6 +28,7 @@ async function clean(db: Client) {
   await db.query("delete from public.stock_moves where order_number = any($1) or at = now()", [orders.map((o) => o.order_number)]);
   await db.query("delete from public.orders where note = $1", [MARK]);
   await db.query("delete from public.contact_messages where message like '[ডেমো]%'");
+  await db.query("delete from public.subscribers where email like 'demo-%@example.com'");
   await db.query("update public.products set offer_kind = null, offer_value = null, offer_starts = null, offer_ends = null where offer_kind is not null and id in (select id from private.demo_offers)").catch(() => db.query("rollback").then(() => { throw new Error("run `add` first"); }));
   await db.query("drop table private.demo_offers");
   await db.query("commit");
@@ -34,6 +36,16 @@ async function clean(db: Client) {
   const user = data.users.find((u) => u.email === EMAIL);
   if (user) await auth().deleteUser(user.id);
   console.log(`removed ${orders.length} demo orders, the messages, offers and the demo admin`);
+}
+
+/** Reviews to approve, newsletter emails, and one delivered order in the demo admin's own account to write a review for. */
+async function extras(db: Client) {
+  const orders = (await db.query<{ id: string }>("select id from public.orders where note = $1 and status = 'delivered' and user_id is null order by created_at desc limit 4", [MARK])).rows;
+  for (const [i, [rating, body]] of REVIEWS.entries())
+    if (orders[i]) await db.query("select public.add_review(null, $1, (select product_id from public.order_items where order_id = $1 limit 1), $2, $3)", [orders[i].id, rating, body]);
+  if (orders[3]) await db.query("update public.orders set user_id = (select id from auth.users where email = $2) where id = $1", [orders[3].id, EMAIL]);
+  for (const [i, name] of ["demo-rahim", "demo-salma", "demo-arif"].entries())
+    await db.query("insert into public.subscribers (email, created_at) values ($1, $2) on conflict do nothing", [`${name}@example.com`, new Date(Date.now() - (i + 1) * 20 * HOUR)]);
 }
 
 async function add(db: Client) {
@@ -80,12 +92,13 @@ async function add(db: Client) {
   const { data, error } = await auth().createUser({ email: EMAIL, password, email_confirm: true, user_metadata: { name: "ডেমো অ্যাডমিন" } });
   if (error) throw error;
   await db.query("insert into public.user_roles (user_id, role) values ($1, 'admin')", [data.user.id]);
+  await extras(db);
   console.log(`${made} orders, ${MESSAGES.length} messages, ${free.length} offers\nadmin login: ${EMAIL} / ${password}`);
 }
 
 async function main() {
-  const run = { add, clean }[process.argv[2]];
-  if (!run) throw new Error("use: npm run demo -- add | clean");
+  const run = { add, clean, extras }[process.argv[2]];
+  if (!run) throw new Error("use: npm run demo -- add | clean | extras");
   const db = new Client(dbConfig());
   await db.connect();
   try {

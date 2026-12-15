@@ -59,6 +59,10 @@ describe("ProductReviews", () => {
 });
 
 describe("CustomerReviews", () => {
+  it("never repeats the same few reviews to look like more", () => {
+    render(<CustomerReviews reviews={REVIEWS.slice(0, 3)} />);
+    expect(screen.getAllByText(new RegExp(REVIEWS[0].text.slice(0, 20)))).toHaveLength(1);
+  });
   it("works with a single review, and stays away with none", () => {
     const { container, rerender } = render(<CustomerReviews reviews={REVIEWS.slice(0, 1)} />);
     expect(screen.getByTestId("review-spotlight")).toHaveTextContent(REVIEWS[0].text);

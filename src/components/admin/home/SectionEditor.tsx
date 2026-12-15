@@ -18,6 +18,7 @@ import { panel } from "../AdminPage";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { Fold } from "../Filters";
 import { Switch } from "../Switch";
+import { Thumb } from "../Thumb";
 import { IconInput, LinkInput, PhotoInput } from "./inputs";
 
 type Data = Record<string, unknown>;
@@ -195,12 +196,15 @@ function ListItem({ f, path, item, index, count, open, tools, onToggle, onMove, 
   const wrong = Object.keys(tools.errors).some((k) => k.startsWith(`${path}.`));
   const raw = String(item[f.title] ?? "");
   const name = (f.fields.find((x) => x.name === f.title)?.kind === "category" ? tools.categories.find((c) => c.value === raw)?.label : raw) || `নতুন ${f.item}`;
+  const pictured = f.fields.find((x) => x.kind === "image" || x.kind === "banner");
+  const photo = pictured && (pictured.kind === "banner" ? (item[pictured.name] as Banner).src : (item[pictured.name] as string));
   const tool = "text-muted hover:text-ink hover:bg-surface rounded-lg p-2 transition disabled:pointer-events-none disabled:opacity-25";
   return (
     <Reorder.Item value={item._k} dragListener={false} dragControls={drag} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.22 }} whileDrag={{ scale: 1.01, boxShadow: "0 12px 32px rgb(22 36 58 / .16)", zIndex: 2 }} className={cn("relative rounded-xl bg-white ring-1 transition-shadow", wrong ? "ring-rose-300" : open ? "ring-cta/30" : "ring-black/10")}>
       <div className="flex items-center gap-1 p-2">
         <span aria-hidden onPointerDown={(e) => drag.start(e)} className="text-muted/60 hover:text-ink cursor-grab touch-none p-1.5 active:cursor-grabbing"><GripVertical className="h-4 w-4" /></span>
         <button type="button" aria-expanded={open || wrong} onClick={onToggle} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 text-left">
+          {photo !== undefined && <Thumb src={photo} className="h-9 w-9" />}
           <span className={cn("truncate text-sm font-medium", item.visible === false ? "text-muted line-through" : "text-ink")}>{name}</span>
           <motion.span animate={{ rotate: open || wrong ? 180 : 0 }} className="text-muted ml-auto shrink-0"><ChevronDown className="h-4 w-4" /></motion.span>
         </button>

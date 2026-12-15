@@ -61,7 +61,7 @@ export function ProductForm({ initial, categories, offer }: { initial: Values; c
   };
 
   return (
-    <form noValidate onSubmit={(e) => { e.preventDefault(); save(); }} className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <form noValidate onSubmit={(e) => { e.preventDefault(); save(); }} className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="space-y-5">
         <Panel title="পণ্যের তথ্য">
           <div className="space-y-4">

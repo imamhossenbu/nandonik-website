@@ -126,7 +126,7 @@ export function ShopFilters({ basePath, categories, facets, current, lockCategor
 
       <Section title="দাম">
         <div className="mb-3 flex flex-wrap gap-2">
-          {PRICE_PRESETS.map((p) => {
+          {PRICE_PRESETS.filter((p) => !facets.price || ((p.min ?? 0) <= facets.price.max && (p.max ?? Infinity) >= facets.price.min)).map((p) => {
             const on = current.minPrice === p.min && current.maxPrice === p.max;
             return (
               <button

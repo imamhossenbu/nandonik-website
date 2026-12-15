@@ -10,7 +10,7 @@ export const browserClient = () =>
     cookies: {
       getAll: read,
       setAll: (list) => {
-        const sessionOnly = read().some((c) => c.name === SESSION_ONLY);
+        const sessionOnly = read().some((c) => c.name === SESSION_ONLY && c.value === "1");
         for (const { name, value, options } of list) document.cookie = serializeCookieHeader(name, value, cookieLife(options, sessionOnly));
       },
     },

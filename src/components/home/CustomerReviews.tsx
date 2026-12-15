@@ -143,6 +143,9 @@ function LoopColumn({
   );
 }
 
+/** Fewer than this and the moving wall would only repeat itself. */
+const WALL_FROM = 5;
+
 /** Nothing to show, nothing on the page. */
 export function CustomerReviews(props: { reviews: Review[]; content?: SiteContent["reviews"] }) {
   return props.reviews.length > 0 ? <Wall {...props} /> : null;
@@ -155,17 +158,18 @@ function Wall({ reviews, content: c = DEFAULTS.reviews }: { reviews: Review[]; c
   const [paused, setPaused] = useState(false);
   const hasSamples = reviews.some((r) => r.sample);
   const many = reviews.length > 1;
+  const wall = reviews.length >= WALL_FROM;
   const r = reviews[index] ?? reviews[0];
   const img = products.find((p) => p.slug === r.productSlug)?.images[0];
   const go = (d: number) =>
     setIndex((i) => (i + d + reviews.length) % reviews.length);
   const colA = reviews.filter((_, i) => i % 2 === 0);
-  const colB = many ? reviews.filter((_, i) => i % 2 === 1) : reviews;
+  const colB = reviews.filter((_, i) => i % 2 === 1);
 
   return (
     <section className="bg-navy relative overflow-hidden rounded-2xl px-5 py-10 text-white sm:px-10 sm:py-14 lg:py-0">
 
-      <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
+      <div className={cn("relative grid items-center gap-10", wall ? "lg:grid-cols-[1fr_1.05fr]" : "mx-auto max-w-3xl")}>
         {/* Spotlight */}
         <div
           className={cn("lg:py-14", paused && "review-paused")}
@@ -298,10 +302,11 @@ function Wall({ reviews, content: c = DEFAULTS.reviews }: { reviews: Review[]; c
           </div>}
         </div>
 
+        {wall && <>
         {/* Wall: two columns drifting in opposite directions (lg), one sideways row on smaller screens. */}
         <div className="marquee-pause relative hidden h-[580px] grid-cols-2 gap-4 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)] lg:grid">
           <LoopColumn items={colA} exposed className="marquee-up" />
-          <LoopColumn items={colB} exposed={many} className="marquee-down" />
+          <LoopColumn items={colB} exposed className="marquee-down" />
         </div>
         <div
           aria-hidden
@@ -315,6 +320,7 @@ function Wall({ reviews, content: c = DEFAULTS.reviews }: { reviews: Review[]; c
             ))}
           </div>
         </div>
+        </>}
       </div>
     </section>
   );

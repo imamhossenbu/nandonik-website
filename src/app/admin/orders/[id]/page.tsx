@@ -78,7 +78,7 @@ async function OrderView({ params }: { params: PageProps<"/admin/orders/[id]">["
             {o.status === "confirmed" && <CopyButton text={courierText(o)} label="কুরিয়ারের জন্য কপি" className={buttonClasses({ variant: "outline", className: "bg-white" })}>কুরিয়ারের জন্য কপি</CopyButton>}
           </OrderActions>
         </div>
-        {o.status !== "cancelled" && <div className="border-t border-black/5 px-4 py-5 sm:px-5"><OrderTimeline status={o.status} history={o.statusHistory ?? []} /></div>}
+        {o.status !== "cancelled" && <div className="border-t border-black/5 px-4 py-5 sm:px-5"><OrderTimeline brief status={o.status} history={o.statusHistory ?? []} /></div>}
       </section>
 
       <div className="grid items-start gap-4 lg:grid-cols-[1.6fr_1fr]">

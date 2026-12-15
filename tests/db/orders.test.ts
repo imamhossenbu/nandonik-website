@@ -223,6 +223,7 @@ test("two buyers racing for the last one: one order", async () => {
   } finally {
     await qa("delete from public.orders where id in (select order_id from public.order_items where product_id = $1)", [p]);
     await qa("delete from public.products where id = $1", [p]);
+    await qa("delete from public.stock_moves where product_id = $1", [p]);
     await qa("delete from public.categories where id = 't-cat'");
     await qa("delete from public.rate_limits where key = any($1)", [[`order-ip:${p}`, `order-phone:${x.phone}`, `order-phone:${y.phone}`]]);
     await a.end();

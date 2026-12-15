@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useShop } from "@/lib/shop-data";
-import { getDisplayPrice, getMaxDiscount, getTotalStock } from "@/lib/utils/catalog";
-import { formatNumber, formatPrice } from "@/lib/utils/format";
+import { discountBadge, getDisplayPrice, getMaxDiscount, getTotalStock } from "@/lib/utils/catalog";
+import { formatPrice } from "@/lib/utils/format";
 import type { Product } from "@/types";
 import { OfferCountdown } from "./OfferCountdown";
 import { ProductRail } from "./ProductRail";
@@ -26,7 +26,7 @@ export function OfferSection({ products }: { products: Product[] }) {
   if (deals.length === 0) return null;
   const [top, ...rest] = deals;
   const { price, compareAtPrice } = getDisplayPrice(top);
-  const off = getMaxDiscount(top);
+  const off = discountBadge(top);
   const category = categories.find((c) => c.id === top.categoryId);
 
   return (
@@ -54,7 +54,7 @@ export function OfferSection({ products }: { products: Product[] }) {
         <article data-testid="top-deal" className="bg-surface relative flex overflow-hidden rounded-2xl">
           <Link href={`/product/${top.slug}`} className="relative w-[44%] shrink-0 overflow-hidden">
             <Image src={top.images[0]} alt={top.name} fill sizes="(min-width: 1024px) 18vw, 45vw" className="object-cover transition-transform duration-700 hover:scale-105" />
-            <span className="absolute top-3 left-3 rounded-full bg-[#bf4800] px-3 py-1 text-sm font-bold text-white">-{formatNumber(off)}%</span>
+            <span className="absolute top-3 left-3 rounded-full bg-[#bf4800] px-3 py-1 text-sm font-bold text-white">{off}</span>
           </Link>
           <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
             <p className="text-xs font-semibold tracking-wide text-[#bf4800]">{top.offer ? "সীমিত সময়ের অফার" : "সবচেয়ে বেশি ছাড়"}</p>

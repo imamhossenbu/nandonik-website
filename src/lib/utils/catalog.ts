@@ -1,3 +1,4 @@
+import { discountPercent, formatNumber } from "./format";
 import { searchProducts } from "./search";
 import type { Category, Product } from "@/types";
 
@@ -35,6 +36,14 @@ export function getMaxDiscount(p: Product): number {
     if (!v.compareAtPrice || v.compareAtPrice <= v.price) return best;
     return Math.max(best, Math.round(((v.compareAtPrice - v.price) / v.compareAtPrice) * 100));
   }, 0);
+}
+
+/** The discount of the price on show; "up to" when only another variant is reduced more. */
+export function discountBadge(p: Product): string | null {
+  const max = getMaxDiscount(p);
+  if (max === 0) return null;
+  const { price, compareAtPrice } = getDisplayPrice(p);
+  return discountPercent(price, compareAtPrice) === max ? `-${formatNumber(max)}%` : `${formatNumber(max)}% পর্যন্ত ছাড়`;
 }
 
 export function filterAndSortProducts(products: Product[], categories: Category[], query: ProductQuery): Product[] {

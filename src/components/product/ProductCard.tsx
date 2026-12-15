@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 import { OfferTimeLeft } from "@/components/home/OfferCountdown";
 import { useShop } from "@/lib/shop-data";
 import { cn } from "@/lib/utils/cn";
-import { getDisplayPrice, getMaxDiscount, getTotalStock } from "@/lib/utils/catalog";
+import { discountBadge, getDisplayPrice, getTotalStock } from "@/lib/utils/catalog";
 import { formatNumber, formatPrice } from "@/lib/utils/format";
 import { useCartStore } from "@/store/cart";
 import type { Product } from "@/types";
@@ -28,7 +28,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const addItem = useCartStore((s) => s.addItem);
   const { categories } = useShop();
   const { price, compareAtPrice } = getDisplayPrice(product);
-  const off = getMaxDiscount(product);
+  const off = discountBadge(product);
   const stock = getTotalStock(product);
   const soldOut = stock === 0;
   const href = `/product/${product.slug}`;
@@ -84,8 +84,8 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         </Link>
 
         <div data-card-badges className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1.5">
-          {off > 0 && !soldOut && (
-            <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#bf4800]">-{formatNumber(off)}%</span>
+          {off && !soldOut && (
+            <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#bf4800]">{off}</span>
           )}
           {product.isNew && <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#bf4800]">নতুন</span>}
           {!soldOut && stock <= LOW_STOCK && (

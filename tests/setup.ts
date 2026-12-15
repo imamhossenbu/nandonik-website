@@ -30,4 +30,4 @@ if (!("IntersectionObserver" in globalThis)) {
 }
 
 // jsdom does not scroll.
-Element.prototype.scrollIntoView ??= () => {};
+if (typeof Element !== "undefined") Element.prototype.scrollIntoView ??= () => {};

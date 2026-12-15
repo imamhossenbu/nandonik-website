@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { nextOfferChange, salePrice } from "@/lib/utils/offer";
 import { toProduct, type ProductRow } from "@/lib/api/rows";
+import { discountBadge } from "@/lib/utils/catalog";
 
 const at = Date.parse("2026-12-15T10:00:00Z");
 const offer = { offer_kind: "percent", offer_value: 20, offer_starts: "2026-12-15T09:00:00Z", offer_ends: "2026-12-15T12:00:00Z" } as const;
@@ -37,5 +38,16 @@ describe("offers", () => {
     expect(nextOfferChange([row(offer), later, row()], at)).toBe(Date.parse("2026-12-15T11:00:00Z"));
     expect(nextOfferChange([row(offer)], at)).toBe(Date.parse(offer.offer_ends));
     expect(nextOfferChange([row(), row({ ...offer, offer_ends: "2026-12-15T09:30:00Z" })], at)).toBeNull();
+  });
+});
+
+describe("discount badge", () => {
+  const v = (id: string, price: number, compareAtPrice?: number) => ({ id, productId: "p", label: id, price, compareAtPrice, stock: 1 });
+  const p = toProduct(row(), at);
+  it("matches the prices next to it, and says 'up to' when only another variant has the bigger discount", () => {
+    expect(discountBadge({ ...p, compareAtPrice: 1000 })).toBe("-50%");
+    expect(discountBadge({ ...p, variants: [v("a", 750, 1000), v("b", 750, 1500)] })).toBe("50% পর্যন্ত ছাড়");
+    expect(discountBadge({ ...p, variants: [v("a", 750, 1000), v("b", 900, 1200)] })).toBe("-25%");
+    expect(discountBadge(p)).toBeNull();
   });
 });

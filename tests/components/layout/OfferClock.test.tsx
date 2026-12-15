@@ -2,7 +2,10 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const refreshOffers = vi.hoisted(() => vi.fn(async () => true));
+const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/actions/offers", () => ({ refreshOffers }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+const router = { refresh };
 
 import { OfferClock } from "@/components/layout/OfferClock";
 
@@ -12,6 +15,7 @@ const at = (ms: number) => new Date(T + ms).toISOString();
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(T);
+  refresh.mockClear();
   refreshOffers.mockClear().mockResolvedValue(true);
 });
 afterEach(() => vi.useRealTimers());
@@ -21,7 +25,8 @@ it("asks for new prices the moment an offer starts or ends", async () => {
   await act(() => vi.advanceTimersByTimeAsync(59_000));
   expect(refreshOffers).not.toHaveBeenCalled();
   await act(() => vi.advanceTimersByTimeAsync(2_000));
-  expect(refreshOffers).toHaveBeenCalledTimes(1);
+  expect(refreshOffers).toHaveBeenCalledExactlyOnceWith(at(60_000));
+  expect(refresh).toHaveBeenCalledTimes(1);
 });
 
 it("asks at once when a saved page is older than the change", async () => {

@@ -30,7 +30,7 @@ export function OptionSetManager({ sets }: { sets: OptionSet[] }) {
         {KINDS.map(({ kind, title, add }) => {
           const mine = sets.filter((s) => s.kind === kind);
           return (
-            <Panel key={kind} title={title}>
+            <Panel key={kind} title={title} action={<Button type="button" variant="outline" size="sm" onClick={() => setEdit({ id: null, kind, name: "", items: [] })}><Plus className="h-4 w-4" /> {add}</Button>}>
               <ul aria-label={title} className="divide-y divide-black/5">
                 {mine.map((s) => (
                   <li key={s.id} className="flex items-start gap-3 py-4 first:pt-0">
@@ -48,7 +48,6 @@ export function OptionSetManager({ sets }: { sets: OptionSet[] }) {
                 ))}
                 {mine.length === 0 && <li className="text-muted py-6 text-center text-sm">এখনো কোনো তালিকা নেই</li>}
               </ul>
-              <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setEdit({ id: null, kind, name: "", items: [] })}><Plus className="h-4 w-4" /> {add}</Button>
             </Panel>
           );
         })}

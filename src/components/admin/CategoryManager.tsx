@@ -11,7 +11,7 @@ import { useAction } from "@/lib/hooks/useAction";
 import { cn } from "@/lib/utils/cn";
 import { formatNumber } from "@/lib/utils/format";
 import type { CategoryForm } from "@/lib/validation/product";
-import { panel } from "./AdminPage";
+import { AdminPage, panel } from "./AdminPage";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { ImageUploader } from "./ImageUploader";
 import { OfferPill } from "./OfferPill";
@@ -31,7 +31,7 @@ export function CategoryManager({ categories }: { categories: AdminCategory[] })
   };
   const tool = "text-muted hover:text-ink hover:bg-surface rounded-lg p-2 disabled:opacity-30";
   return (
-    <>
+    <AdminPage title="ক্যাটাগরি" actions={<Button variant="cta" onClick={() => setEdit(EMPTY)}><Plus className="h-4 w-4" /> নতুন ক্যাটাগরি</Button>}>
       <ul aria-label="ক্যাটাগরি তালিকা" className={cn(panel, "divide-y divide-black/5")}>
         {categories.map((c, i) => (
           <li key={c.id} className="flex items-center gap-3 p-3 sm:px-5">
@@ -50,7 +50,6 @@ export function CategoryManager({ categories }: { categories: AdminCategory[] })
         ))}
         {categories.length === 0 && <li className="text-muted py-12 text-center text-sm">এখনো কোনো ক্যাটাগরি নেই</li>}
       </ul>
-      <Button variant="cta" onClick={() => setEdit(EMPTY)}><Plus className="h-4 w-4" /> নতুন ক্যাটাগরি</Button>
       <AnimatePresence>{edit && <CategoryDialog initial={edit} onClose={() => setEdit(null)} />}</AnimatePresence>
       <AnimatePresence>{remove && (
         <ConfirmDialog
@@ -60,7 +59,7 @@ export function CategoryManager({ categories }: { categories: AdminCategory[] })
           {remove.products > 0 ? `এতে ${formatNumber(remove.products)}টি পণ্য আছে। আগে পণ্যগুলো অন্য ক্যাটাগরিতে নিন, অথবা ক্যাটাগরিটি লুকিয়ে রাখুন।` : "এটি আর ফেরানো যাবে না।"}
         </ConfirmDialog>
       )}</AnimatePresence>
-    </>
+    </AdminPage>
   );
 }
 

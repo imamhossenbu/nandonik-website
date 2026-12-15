@@ -1,0 +1,62 @@
+import type { Mail } from "./send";
+
+const FONT = "'Anek Bangla','Noto Sans Bengali','Hind Siliguri',-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+
+export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Shared frame. Tables and inline styles only: Gmail and Outlook drop most other CSS. */
+export function layout({ preview, title, body }: { preview: string; title: string; body: string }) {
+  return `<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${title}</title></head>
+<body style="margin:0;padding:0;background:#f3f6f9;font-family:${FONT};color:#1e3a5f">
+<div style="display:none;max-height:0;overflow:hidden">${preview}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f6f9"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden">
+<tr><td align="center" style="background:#1e3a5f;padding:24px 24px 20px">
+<div style="font-size:28px;line-height:1.3;font-weight:700;color:#ffffff">নান্দনিক</div>
+<div style="font-size:13px;line-height:1.5;color:#e3c987">সব দরকারি পণ্য এক ঠিকানায়</div>
+</td></tr>
+<tr><td style="background:#c9a54c;height:3px;font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td style="padding:32px 28px 28px">
+<h1 style="margin:0 0 10px;font-size:22px;line-height:1.4;font-weight:700;color:#1e3a5f">${title}</h1>
+${body}
+</td></tr></table>
+<p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:#6b7a8c">এই ইমেইল নান্দনিক থেকে নিজে নিজে পাঠানো হয়েছে।</p>
+</td></tr></table></body></html>`;
+}
+
+const p = (text: string, color = "#44546a") => `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:${color}">${text}</p>`;
+
+/** `user-select:all` makes one tap select the whole code. Email apps allow no scripts, so there is no copy button. */
+const codeBox = (code: string) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 20px"><tr>
+<td align="center" style="background:#faf6ea;border:2px dashed #c9a54c;border-radius:12px;padding:20px 12px">
+<div style="font-size:13px;line-height:1.5;color:#7a6528;margin-bottom:6px">আপনার কোড</div>
+<div style="font-family:'SF Mono',Menlo,Consolas,'Courier New',monospace;font-size:38px;line-height:1.2;font-weight:700;letter-spacing:6px;color:#1e3a5f;-webkit-user-select:all;user-select:all">${code}</div>
+<div style="font-size:12px;line-height:1.5;color:#7a6528;margin-top:8px">কোডে চাপ দিয়ে ধরে কপি করুন</div>
+</td></tr></table>`;
+
+const WARNING = "কোডটি কাউকে দেবেন না। নান্দনিক কখনো ফোন করে কোড চায় না।";
+const VALID = "কোডটি 1 ঘণ্টা পর্যন্ত কাজ করবে।";
+
+function codeMail(to: string, code: string, title: string, intro: string, ignore: string): Mail {
+  return {
+    to,
+    // The code comes first so it shows in the phone's notification.
+    subject: `${code} — ${title}`,
+    text: `${title}\n\n${intro}\n\n${code}\n\n${VALID}\n${WARNING}\n${ignore}`,
+    html: layout({ preview: `আপনার কোড ${code}`, title, body: p(intro) + codeBox(code) + p(VALID) + p(WARNING) + p(ignore, "#6b7a8c") }),
+  };
+}
+
+export const signupCodeMail = (to: string, code: string) =>
+  codeMail(to, code, "ইমেইল নিশ্চিত করুন", "নান্দনিকে স্বাগতম! অ্যাকাউন্ট চালু করতে নিচের কোডটি ওয়েবসাইটে লিখুন।", "আপনি অ্যাকাউন্ট না খুলে থাকলে এই ইমেইল উপেক্ষা করুন।");
+
+export const resetCodeMail = (to: string, code: string) =>
+  codeMail(to, code, "পাসওয়ার্ড রিসেট", "নতুন পাসওয়ার্ড দিতে নিচের কোডটি ওয়েবসাইটে লিখুন।", "আপনি পাসওয়ার্ড বদলাতে না চাইলে এই ইমেইল উপেক্ষা করুন, আগের পাসওয়ার্ডই থাকবে।");
+
+export function existingAccountMail(to: string): Mail {
+  const title = "আপনার অ্যাকাউন্ট আগেই আছে";
+  const text = "এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে, তাই নতুন করে খুলতে হবে না। ওয়েবসাইটে লগইন করুন। পাসওয়ার্ড মনে না থাকলে “পাসওয়ার্ড ভুলে গেছেন?” চাপুন।";
+  const ignore = "আপনি চেষ্টা না করে থাকলে কিছু করতে হবে না, আপনার অ্যাকাউন্ট নিরাপদ আছে।";
+  return { to, subject: title, text: `${title}\n\n${text}\n\n${ignore}`, html: layout({ preview: text, title, body: p(text) + p(ignore, "#6b7a8c") }) };
+}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Check, Dot, Heart, PackageSearch, ShieldCheck, UserRound, Zap } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, Dot, KeyRound, PackageSearch, ShieldCheck, UserRound, Zap } from "lucide-react";
 import { AuthForms } from "@/components/account/AuthForms";
 import { LogoMark, Wordmark } from "@/components/layout/LogoMark";
 import { Container } from "@/components/ui/Container";
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "অ্যাকাউন্ট — �
 const BENEFITS = [
   { icon: PackageSearch, title: "সব অর্ডার এক জায়গায়", text: "যেকোনো ফোন বা কম্পিউটার থেকে অর্ডার আর স্ট্যাটাস দেখুন" },
   { icon: Zap, title: "এক ক্লিকে চেকআউট", text: "বাসা, অফিস — সেভ করা ঠিকানা থেকে বেছে নিন" },
-  { icon: Heart, title: "উইশলিস্ট সব ডিভাইসে", text: "পছন্দের পণ্য হারাবে না" },
+  { icon: KeyRound, title: "পাসওয়ার্ড ভুললেও চিন্তা নেই", text: "ইমেইলে কোড নিয়ে নতুন পাসওয়ার্ড দিন" },
   { icon: ShieldCheck, title: "নিরাপদ অ্যাকাউন্ট", text: "আপনার তথ্য সুরক্ষিত থাকে" },
 ];
 
@@ -24,9 +24,8 @@ const GUEST = [
 const MEMBER = [
   "যেকোনো ডিভাইস থেকে লগইন করে সব অর্ডারের হিস্ট্রি দেখুন",
   "একাধিক ঠিকানা সব জায়গায় সেভ — চেকআউটে আপনা-আপনি বসে",
-  "উইশলিস্ট আর কার্ট সব ডিভাইসে একই থাকে",
-  "একই মোবাইল নম্বরে আগে করা গেস্ট অর্ডারগুলোও অ্যাকাউন্টে চলে আসবে",
-  "অর্ডারের আপডেট আর বিশেষ অফার সবার আগে পান",
+  "এই ডিভাইস থেকে আগে করা গেস্ট অর্ডারগুলোও অ্যাকাউন্টে চলে আসবে",
+  "পাসওয়ার্ড ভুলে গেলে ইমেইলে কোড নিয়ে নিজেই বদলাতে পারবেন",
 ];
 
 export default function AccountPage() {

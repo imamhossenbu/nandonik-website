@@ -9,7 +9,7 @@ import { useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import Skeleton from "react-loading-skeleton";
-import { PasswordInput } from "@/components/account/AuthForms";
+import { PasswordInput } from "@/components/account/PasswordInput";
 import { BirthDatePicker } from "@/components/ui/BirthDatePicker";
 import { Button } from "@/components/ui/Button";
 import { FormField, inputClass } from "@/components/ui/FormField";

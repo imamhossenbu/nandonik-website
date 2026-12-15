@@ -4,6 +4,8 @@ import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
   plugins: [tsconfigPaths(), react()],
+  // The real package throws outside a React Server bundle.
+  resolve: { alias: { "server-only": new URL("./tests/server-only.ts", import.meta.url).pathname } },
   test: {
     environment: "jsdom",
     setupFiles: ["./tests/setup.ts"],

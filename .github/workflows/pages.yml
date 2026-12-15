@@ -1,8 +1,7 @@
 name: Deploy to GitHub Pages
 
+# Only by hand: the site now needs a server, which GitHub Pages does not have.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

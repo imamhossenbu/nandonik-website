@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminNav, AdminNavView } from "@/components/admin/AdminNav";
 import { LiveOrders } from "@/components/admin/LiveOrders";
+import { getMe } from "@/lib/admin/me";
 import { getBadges } from "@/lib/admin/stats";
 
 export const metadata: Metadata = { title: { template: "%s — নান্দনিক অ্যাডমিন", default: "অ্যাডমিন — নান্দনিক" }, robots: { index: false, follow: false } };
 
 async function Nav() {
-  const badges = await getBadges();
+  const [badges, me] = await Promise.all([getBadges(), getMe()]);
   return (
     <>
-      <AdminNav {...badges} />
+      <AdminNav {...badges} me={me} />
       <LiveOrders />
     </>
   );

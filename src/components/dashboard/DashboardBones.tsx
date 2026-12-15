@@ -46,22 +46,29 @@ export function AddressesBones() {
   );
 }
 
-const Field = ({ label }: { label: string }) => <div className="space-y-1.5"><p className="text-navy text-sm font-semibold">{label}</p><div className="border-navy/15 flex h-12 items-center rounded-xl border bg-white px-4"><Bone className="w-2/5" /></div></div>;
-const Head = ({ title, text }: { title: string; text: string }) => <div className="mb-5 flex items-start gap-3"><Bone className="h-10 w-10 shrink-0 rounded-xl" /><div><p className="text-ink text-lg font-semibold">{title}</p><p className="text-muted text-sm">{text}</p></div></div>;
+export const Field = ({ label }: { label: string }) => <div className="space-y-1.5"><p className="text-navy text-sm font-semibold">{label}</p><div className="border-navy/15 flex h-12 items-center rounded-xl border bg-white px-4"><Bone className="w-2/5" /></div></div>;
+export const Head = ({ title, text }: { title: string; text?: string }) => <div className="mb-5 flex items-start gap-3"><Bone className="h-10 w-10 shrink-0 rounded-xl" /><div><p className="text-ink text-lg font-semibold">{title}</p>{text && <p className="text-muted text-sm">{text}</p>}</div></div>;
+
+export const box = "rounded-2xl bg-white p-5 ring-1 ring-black/5 sm:p-7";
+export const PhotoBones = () => (
+  <div className={cn(box, "flex flex-col items-center gap-5 sm:flex-row")}><Bone className="h-24 w-24 shrink-0 rounded-full" /><div className="flex flex-col items-center sm:items-start"><p className="text-ink font-semibold">প্রোফাইল ছবি</p><p className="text-muted text-sm">JPG, PNG বা WebP · সর্বোচ্চ 5MB</p><Bone className="mt-3 h-10 w-40 rounded-xl" /></div></div>
+);
+export const PasswordBones = () => (
+  <div className={box}>
+    <Head title="পাসওয়ার্ড পরিবর্তন" text="কমপক্ষে 8 অক্ষর · অক্ষর আর সংখ্যা মিলিয়ে দিলে ভালো" />
+    <div className="space-y-4"><Field label="বর্তমান পাসওয়ার্ড" /><div className="grid gap-4 sm:grid-cols-2"><Field label="নতুন পাসওয়ার্ড" /><Field label="নতুন পাসওয়ার্ড আবার দিন" /></div><Bone className="h-11 w-44 rounded-xl" /></div>
+  </div>
+);
 
 export function ProfileBones() {
-  const box = "rounded-2xl bg-white p-5 ring-1 ring-black/5 sm:p-7";
   return (
     <Loading className="space-y-5">
-      <div className={cn(box, "flex flex-col items-center gap-5 sm:flex-row")}><Bone className="h-24 w-24 shrink-0 rounded-full" /><div className="flex flex-col items-center sm:items-start"><p className="text-ink font-semibold">প্রোফাইল ছবি</p><p className="text-muted text-sm">JPG, PNG বা WebP · সর্বোচ্চ 5MB</p><Bone className="mt-3 h-10 w-40 rounded-xl" /></div></div>
+      <PhotoBones />
       <div className={box}>
         <Head title="ব্যক্তিগত তথ্য" text="নাম আর নম্বর চেকআউটে আপনা-আপনি বসে যায়" />
         <div className="space-y-5"><div className="grid gap-4 sm:grid-cols-2">{["আপনার নাম", "মোবাইল নম্বর", "ইমেইল", "জন্মতারিখ"].map((l) => <Field key={l} label={l} />)}</div><div><p className="text-navy mb-2 text-sm font-semibold">লিঙ্গ</p><div className="flex gap-2"><Bone className="h-9 w-18 rounded-full" /><Bone className="h-9 w-16 rounded-full" /><Bone className="h-9 w-28 rounded-full" /></div></div><Bone className="h-11 w-32 rounded-xl" /></div>
       </div>
-      <div className={box}>
-        <Head title="পাসওয়ার্ড পরিবর্তন" text="কমপক্ষে 8 অক্ষর · অক্ষর আর সংখ্যা মিলিয়ে দিলে ভালো" />
-        <div className="space-y-4"><Field label="বর্তমান পাসওয়ার্ড" /><div className="grid gap-4 sm:grid-cols-2"><Field label="নতুন পাসওয়ার্ড" /><Field label="নতুন পাসওয়ার্ড আবার দিন" /></div><Bone className="h-11 w-44 rounded-xl" /></div>
-      </div>
+      <PasswordBones />
     </Loading>
   );
 }

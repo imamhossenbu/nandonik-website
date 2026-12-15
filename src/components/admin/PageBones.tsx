@@ -1,4 +1,5 @@
 import { Banknote, Boxes, ChevronRight, Clock3, GripVertical, MapPin, PackageMinus, PackageX, Plus, Printer, ReceiptText, Search } from "lucide-react";
+import { box, Field as Box, Head, PasswordBones, PhotoBones } from "@/components/dashboard/DashboardBones";
 import { InvoiceBones } from "@/components/orders/InvoiceBones";
 import { STATUS_BADGE } from "@/components/orders/status";
 import { buttonClasses } from "@/components/ui/Button";
@@ -354,3 +355,15 @@ export function SettingsBones() {
   );
 }
 
+export function MyProfileBones() {
+  return (
+    <Page title="আমার প্রোফাইল">
+      <div className="max-w-3xl space-y-5">
+        <PhotoBones />
+        <div className={box}><Head title="আপনার তথ্য" /><div className="grid gap-4 sm:grid-cols-2"><Box label="আপনার নাম" /><Box label="মোবাইল নম্বর" /></div><Button className="mt-5 w-28" /></div>
+        <PasswordBones />
+        <div className={box}><Head title="লগইন ইমেইল" text="এই ইমেইল দিয়ে লগইন করেন, আর পাসওয়ার্ড ভুলে গেলে কোডও এখানেই আসে" /><div className="flex flex-wrap items-center justify-between gap-3"><Line w="w-44" className="text-base" /><Button className="w-36" /></div></div>
+      </div>
+    </Page>
+  );
+}

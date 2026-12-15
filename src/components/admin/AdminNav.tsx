@@ -1,10 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BadgePercent, Boxes, ChartColumn, Ellipsis, ExternalLink, FolderTree, LayoutTemplate, LogOut, Mail, Newspaper, Package, ReceiptText, Settings, Shirt, Star, X } from "lucide-react";
+import { BadgePercent, Boxes, ChartColumn, Ellipsis, ExternalLink, FolderTree, LayoutTemplate, LogOut, Mail, Newspaper, Package, ReceiptText, Settings, Shirt, Star, UserRound, X } from "lucide-react";
 import { LogoMark, Wordmark } from "@/components/layout/LogoMark";
 import { buttonClasses } from "@/components/ui/Button";
 import { PILL } from "@/components/ui/Segmented";
@@ -30,6 +31,10 @@ const LINKS = [
 /** On a phone these stay in the bar; the rest open under "আরও". */
 const TABS: string[] = ["/admin", "/admin/orders", "/admin/products", "/admin/messages"];
 
+const PROFILE = { href: "/admin/profile", label: "আমার প্রোফাইল", icon: UserRound };
+
+/** Who is signed in; null while that is loading. */
+export type Me = { name: string; avatar: string | null };
 type Counts = { pending: number; unread: number; reviews: number };
 const isActive = (href: string, pathname: string | null) => !!pathname && (pathname === href || (href !== "/admin" && pathname.startsWith(href + "/")));
 
@@ -37,11 +42,23 @@ function Count({ n, className }: { n: number; className?: string }) {
   return n > 0 ? <span className={cn("bg-gold text-navy-dark grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs font-bold", className)}>{formatNumber(n)}</span> : null;
 }
 
-export function AdminNavView({ pathname, counts }: { pathname: string | null; counts: Counts }) {
+function MeLink({ me, active }: { me: Me | null; active: boolean }) {
+  const name = me?.name || "অ্যাডমিন";
+  return (
+    <Link href={PROFILE.href} aria-current={active ? "page" : undefined} className={cn("flex items-center gap-3 rounded-xl px-3 py-2 transition-colors", active ? "bg-white/12 text-white" : "hover:bg-white/6 hover:text-white")}>
+      <span className="bg-gold text-navy-dark relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full font-bold">
+        {me?.avatar ? <Image src={me.avatar} alt="" fill unoptimized sizes="36px" className="object-cover" /> : me ? name.charAt(0) : <UserRound className="h-5 w-5" />}
+      </span>
+      <span className="min-w-0 flex-1"><span className="block truncate font-semibold text-white">{name}</span><span className="block text-xs text-white/60">প্রোফাইল ও পাসওয়ার্ড</span></span>
+    </Link>
+  );
+}
+
+export function AdminNavView({ pathname, counts, me = null }: { pathname: string | null; counts: Counts; me?: Me | null }) {
   const [more, setMore] = useState(false);
   const { logout, busy } = useLogout();
   const main = LINKS.filter((l) => TABS.includes(l.href));
-  const rest = LINKS.filter((l) => !TABS.includes(l.href));
+  const rest = [...LINKS.filter((l) => !TABS.includes(l.href)), PROFILE];
   const inRest = rest.some((l) => isActive(l.href, pathname));
 
   return (
@@ -66,6 +83,7 @@ export function AdminNavView({ pathname, counts }: { pathname: string | null; co
           })}
         </nav>
         <div className="space-y-1 border-t border-white/10 p-3 text-[15px] text-white/75">
+          <MeLink me={me} active={isActive(PROFILE.href, pathname)} />
           <Link href="/" className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 hover:bg-white/6 hover:text-white"><ExternalLink className="h-5 w-5" strokeWidth={1.8} /> দোকান দেখুন</Link>
           <button type="button" onClick={logout} disabled={busy} className={buttonClasses({ variant: "danger", className: "w-full" })}><LogOut className="h-5 w-5" strokeWidth={1.8} /> লগআউট</button>
         </div>
@@ -111,6 +129,6 @@ export function AdminNavView({ pathname, counts }: { pathname: string | null; co
   );
 }
 
-export function AdminNav(counts: Counts) {
-  return <AdminNavView pathname={usePathname()} counts={counts} />;
+export function AdminNav({ me, ...counts }: Counts & { me: Me }) {
+  return <AdminNavView pathname={usePathname()} counts={counts} me={me} />;
 }

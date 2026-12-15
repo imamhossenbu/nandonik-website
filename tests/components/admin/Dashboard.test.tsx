@@ -11,7 +11,7 @@ import { StatCard } from "@/components/admin/StatCard";
 
 describe("admin pieces", () => {
   it("marks the current section and shows how many orders wait", () => {
-    render(<AdminNav pending={3} unread={0} reviews={0} />);
+    render(<AdminNav pending={3} unread={0} reviews={0} me={{ name: "ডেমো", avatar: null }} />);
     const side = screen.getByRole("navigation", { name: "অ্যাডমিন মেনু" });
     const orders = within(side).getByRole("link", { name: /অর্ডার/ });
     expect(orders).toHaveAttribute("aria-current", "page");

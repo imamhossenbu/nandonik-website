@@ -55,6 +55,9 @@ export const signupCodeMail = (to: string, code: string) =>
 export const resetCodeMail = (to: string, code: string) =>
   codeMail(to, code, "পাসওয়ার্ড রিসেট", "নতুন পাসওয়ার্ড দিতে নিচের কোডটি ওয়েবসাইটে লিখুন।", "আপনি পাসওয়ার্ড বদলাতে না চাইলে এই ইমেইল উপেক্ষা করুন, আগের পাসওয়ার্ডই থাকবে।");
 
+export const emailChangeMail = (to: string, code: string) =>
+  codeMail(to, code, "নতুন ইমেইল নিশ্চিত করুন", "নান্দনিকের অ্যাডমিন অ্যাকাউন্টে এই ইমেইল বসাতে নিচের কোডটি অ্যাডমিন প্যানেলে লিখুন।", "আপনি ইমেইল বদলাতে না চাইলে এই ইমেইল উপেক্ষা করুন, কিছুই বদলাবে না।");
+
 export function existingAccountMail(to: string): Mail {
   const title = "আপনার অ্যাকাউন্ট আগেই আছে";
   const text = "এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে, তাই নতুন করে খুলতে হবে না। ওয়েবসাইটে লগইন করুন। পাসওয়ার্ড মনে না থাকলে “পাসওয়ার্ড ভুলে গেছেন?” চাপুন।";

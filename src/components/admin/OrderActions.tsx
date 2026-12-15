@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -30,7 +31,7 @@ export function OrderActions({ id, status }: { id: string; status: OrderStatus }
         {busy && !cancelling && <Loader2 className="h-4 w-4 animate-spin" />} {next.label}
       </Button>
       <Button variant="ghost" className="text-rose-600" disabled={busy} onClick={() => setCancelling(true)}>অর্ডার বাতিল</Button>
-      {cancelling && (
+      <AnimatePresence>{cancelling && (
         <ConfirmDialog
           title="অর্ডারটি বাতিল করবেন?"
           confirmLabel="বাতিল করুন"
@@ -52,7 +53,7 @@ export function OrderActions({ id, status }: { id: string; status: OrderStatus }
           <label htmlFor="cancel-reason" className="text-ink mt-4 mb-1.5 block text-sm font-semibold">কারণ</label>
           <input id="cancel-reason" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder="কারণ বেছে নিন বা লিখুন" className={cn(fieldCls, "pl-4")} />
         </ConfirmDialog>
-      )}
+      )}</AnimatePresence>
     </div>
   );
 }

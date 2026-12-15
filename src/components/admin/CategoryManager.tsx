@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence } from "framer-motion";
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -50,15 +51,15 @@ export function CategoryManager({ categories }: { categories: AdminCategory[] })
         {categories.length === 0 && <li className="text-muted py-12 text-center text-sm">এখনো কোনো ক্যাটাগরি নেই</li>}
       </ul>
       <Button variant="cta" onClick={() => setEdit(EMPTY)}><Plus className="h-4 w-4" /> নতুন ক্যাটাগরি</Button>
-      {edit && <CategoryDialog initial={edit} onClose={() => setEdit(null)} />}
-      {remove && (
+      <AnimatePresence>{edit && <CategoryDialog initial={edit} onClose={() => setEdit(null)} />}</AnimatePresence>
+      <AnimatePresence>{remove && (
         <ConfirmDialog
           title={`“${remove.name}” মুছবেন?`} confirmLabel="মুছুন" danger busy={busy} blocked={remove.products > 0} onClose={() => setRemove(null)}
           onConfirm={async () => { await run(() => deleteCategory(remove.id), "ক্যাটাগরি মুছে ফেলা হয়েছে"); setRemove(null); }}
         >
           {remove.products > 0 ? `এতে ${formatNumber(remove.products)}টি পণ্য আছে। আগে পণ্যগুলো অন্য ক্যাটাগরিতে নিন, অথবা ক্যাটাগরিটি লুকিয়ে রাখুন।` : "এটি আর ফেরানো যাবে না।"}
         </ConfirmDialog>
-      )}
+      )}</AnimatePresence>
     </>
   );
 }

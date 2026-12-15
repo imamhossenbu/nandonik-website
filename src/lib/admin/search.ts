@@ -1,6 +1,8 @@
 import { toEnglishDigits } from "@/lib/utils/digits";
 import { normalizePhone } from "@/lib/utils/phone";
 
+export { linkWith, type Params } from "./link";
+
 export const PER_PAGE = 25;
 
 /** A PostgREST `or` filter for rows where any column contains `text`, with no character acting as a wildcard. */
@@ -20,14 +22,5 @@ export const dayRange = (from: unknown, to: unknown) => ({
   to: isDay(to) ? `${to}T23:59:59.999+06:00` : null,
 });
 
-export type Params = Record<string, string | string[] | undefined>;
 export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 export const toPage = (v: string | string[] | undefined) => Math.min(Math.max(1, Math.trunc(Number(one(v))) || 1), 10_000);
-
-/** The same page with some query values changed; empty ones are left out. */
-export function linkWith(path: string, current: Params, change: Record<string, string | number>) {
-  const p = new URLSearchParams();
-  for (const [k, v] of Object.entries({ ...current, ...change })) if (v !== undefined && String(v) !== "") p.set(k, String(v));
-  const q = p.toString();
-  return q ? `${path}?${q}` : path;
-}

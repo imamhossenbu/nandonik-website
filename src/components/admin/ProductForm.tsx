@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, Trash2 } from "lucide-react";
@@ -125,11 +126,11 @@ export function ProductForm({ initial, categories, offer }: { initial: Values; c
           {v.id && <button type="button" aria-label="পণ্য মুছুন" onClick={() => setRemoving(true)} className="rounded-xl p-2.5 text-rose-600 hover:bg-rose-50"><Trash2 className="h-5 w-5" /></button>}
         </div>
       </div>
-      {removing && (
+      <AnimatePresence>{removing && (
         <ConfirmDialog title="পণ্যটি মুছবেন?" confirmLabel="মুছুন" danger busy={busy} onConfirm={remove} onClose={() => setRemoving(false)}>
           এই পণ্যের কোনো অর্ডার থাকলে এটি মোছা হবে না, শুধু দোকান থেকে লুকানো হবে।
         </ConfirmDialog>
-      )}
+      )}</AnimatePresence>
     </form>
   );
 }

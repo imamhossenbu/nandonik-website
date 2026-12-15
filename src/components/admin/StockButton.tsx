@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence } from "framer-motion";
 import { PackagePlus } from "lucide-react";
 import { useState } from "react";
 import { FormField, inputClass } from "@/components/ui/FormField";
@@ -26,7 +27,7 @@ export function StockButton({ row }: { row: StockRow }) {
   return (
     <>
       <button type="button" aria-label={`${name}: স্টক বদলান`} onClick={() => setOpen(true)} className="text-cta ring-cta/30 hover:bg-cta inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap ring-1 hover:text-white"><PackagePlus className="h-4 w-4" /> স্টক বদলান</button>
-      {open && <StockDialog row={row} name={name} onClose={() => setOpen(false)} />}
+      <AnimatePresence>{open && <StockDialog row={row} name={name} onClose={() => setOpen(false)} />}</AnimatePresence>
     </>
   );
 }

@@ -3,13 +3,11 @@
 import { useState } from "react";
 import type { SeriesPoint } from "@/lib/admin/stats";
 import { cn } from "@/lib/utils/cn";
-import { formatNumber, formatPrice } from "@/lib/utils/format";
-
-const MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+import { BN_MONTHS, formatNumber, formatPrice } from "@/lib/utils/format";
 
 const hour = (h: number) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
 const dayOf = (key: string) => Number(key.slice(8));
-const fullLabel = (key: string) => (key.length === 2 ? `${hour(Number(key))} – ${hour((Number(key) + 1) % 24)}` : `${dayOf(key)} ${MONTHS[Number(key.slice(5, 7)) - 1]}`);
+const fullLabel = (key: string) => (key.length === 2 ? `${hour(Number(key))} – ${hour((Number(key) + 1) % 24)}` : `${dayOf(key)} ${BN_MONTHS[Number(key.slice(5, 7)) - 1]}`);
 
 /** A round number at or above the highest bar, split into four even steps. */
 export function niceMax(max: number): number {

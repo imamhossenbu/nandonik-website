@@ -83,3 +83,18 @@ export function newOrderMail(to: string, o: Order): Mail {
     html: layout({ preview: `${escapeHtml(o.customerName)} · ${money(o.total)}`, title, body }),
   };
 }
+
+/** Sent once, when the shop marks the order as delivered. Each product leads to its own review form. */
+export function reviewRequestMail(to: string, o: { customerName: string; orderNumber: string }, products: { name: string; url: string }[]): Mail {
+  const title = "পণ্য কেমন লাগল?";
+  const intro = `${o.customerName}, আপনার অর্ডার ${o.orderNumber} ডেলিভারি হয়েছে। কেনার জন্য ধন্যবাদ! এক মিনিটে আপনার মতামত লিখলে অন্য ক্রেতাদের বাছতে সুবিধা হবে।`;
+  const help = "পণ্যে কোনো সমস্যা থাকলে ওয়েবসাইটের যোগাযোগ পাতা থেকে জানান, আমরা দেখব।";
+  const row = (x: { name: string; url: string }) =>
+    `<tr><td style="padding:12px 0;font-size:15px;line-height:1.5;border-bottom:1px solid #edf1f5">${escapeHtml(x.name)}</td><td align="right" style="padding:12px 0 12px 12px;border-bottom:1px solid #edf1f5"><a href="${escapeHtml(x.url)}" style="display:inline-block;background:#1e3a5f;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:9px 16px;border-radius:10px;white-space:nowrap">রিভিউ লিখুন</a></td></tr>`;
+  return {
+    to,
+    subject: `${title} — অর্ডার ${o.orderNumber}`,
+    text: `${title}\n\n${intro}\n\n${products.map((x) => `${x.name}\n${x.url}`).join("\n\n")}\n\n${help}`,
+    html: layout({ preview: "এক মিনিটে আপনার মতামত লিখুন", title, body: p(escapeHtml(intro)) + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;color:#1e3a5f">${products.map(row).join("")}</table>` + p(help, "#6b7a8c") }),
+  };
+}

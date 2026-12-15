@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ rpc: vi.fn(), upsert: vi.fn(), limit: vi.fn(), tag: vi.fn(), user: { current: null as null | { id: string; email: string } }, orders: vi.fn(), reviews: vi.fn() }));
+const h = vi.hoisted(() => ({ rpc: vi.fn(), upsert: vi.fn(), limit: vi.fn(), tag: vi.fn(), user: { current: null as null | { id: string; email: string } }, orders: vi.fn(), bought: vi.fn(), reviews: vi.fn() }));
 vi.mock("next/cache", () => ({ updateTag: h.tag }));
 vi.mock("@/lib/rate-limit", () => ({ allow: h.limit, clientIp: async () => "1.1.1.1" }));
 vi.mock("@/lib/auth/session", () => ({ getSessionUser: async () => h.user.current }));
@@ -9,11 +9,11 @@ vi.mock("@/lib/supabase/admin", () => ({
   adminClient: () => ({
     rpc: h.rpc,
     from: (t: string) =>
-      t === "orders" ? { select: () => ({ eq: () => ({ maybeSingle: h.orders }) }) } : t === "reviews" ? { select: () => ({ eq: h.reviews }) } : { upsert: h.upsert },
+      t === "orders" ? { select: () => ({ eq: (c: string) => (c === "id" ? { maybeSingle: h.orders } : { neq: () => ({ or: h.bought }) }) }) } : t === "reviews" ? { select: () => ({ eq: (...a: unknown[]) => (a[0] === "order_id" ? h.reviews(...a) : { in: h.reviews }) }) } : { upsert: h.upsert },
   }),
 }));
 
-import { myReviews, sendReview } from "@/lib/actions/reviews";
+import { findMyPurchase, myReviews, sendReview } from "@/lib/actions/reviews";
 import { subscribe } from "@/lib/actions/newsletter";
 
 const ORDER = "11111111-1111-4111-8111-111111111111";
@@ -51,6 +51,32 @@ describe("myReviews", () => {
     h.user.current = { id: "u1", email: "" };
     expect(await myReviews(ORDER)).toEqual([{ productId: "p1", rating: 4, body: "ভালো", status: "pending" }]);
     expect(await myReviews("x")).toEqual([]);
+  });
+});
+
+describe("findMyPurchase", () => {
+  const order = (id: string, status: string, created_at = "2026-12-01") => ({ id, status, created_at });
+  const OTHER = "22222222-2222-4222-8222-222222222222";
+  beforeEach(() => h.reviews.mockResolvedValue({ data: [], error: null }));
+
+  it("looks only at the visitor's own orders, and at guest orders this device holds", async () => {
+    h.bought.mockResolvedValue({ data: [order(ORDER, "delivered")], error: null });
+    h.user.current = { id: OTHER, email: "" };
+    expect(await findMyPurchase("p1", [ORDER, "x),user_id.not.is.null"])).toEqual({ state: "ready", orderId: ORDER, mine: null });
+    expect(h.bought).toHaveBeenCalledWith(`user_id.eq.${OTHER},and(user_id.is.null,id.in.(${ORDER}))`);
+  });
+  it("asks nothing of the database for a stranger without orders", async () => {
+    expect(await findMyPurchase("p1", [])).toEqual({ state: "none", signedIn: false });
+    expect(h.bought).not.toHaveBeenCalled();
+  });
+  it("says when the product is still on its way", async () => {
+    h.bought.mockResolvedValue({ data: [order(ORDER, "shipped")], error: null });
+    expect(await findMyPurchase("p1", [ORDER])).toEqual({ state: "waiting" });
+  });
+  it("opens the review already written instead of starting a second one", async () => {
+    h.bought.mockResolvedValue({ data: [order(ORDER, "delivered", "2026-12-05"), order(OTHER, "delivered", "2026-12-01")], error: null });
+    h.reviews.mockResolvedValue({ data: [{ order_id: OTHER, product_id: "p1", rating: 4, body: "ভালো", status: "approved" }], error: null });
+    expect(await findMyPurchase("p1", [ORDER, OTHER])).toEqual({ state: "ready", orderId: OTHER, mine: { productId: "p1", rating: 4, body: "ভালো", status: "approved" } });
   });
 });
 

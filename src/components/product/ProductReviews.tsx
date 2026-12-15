@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { BadgeCheck, MessageSquareHeart } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Stars } from "@/components/ui/Stars";
@@ -10,11 +9,12 @@ import type { PublicReview } from "@/lib/api/content";
 import { averageOf } from "@/lib/reviews";
 import { cn } from "@/lib/utils/cn";
 import { formatDate, formatNumber } from "@/lib/utils/format";
+import { WriteReview } from "./WriteReview";
 
 const STEP = 6;
 
 /** What buyers of this product wrote, after the shop approved it. */
-export function ProductReviews({ reviews }: { reviews: PublicReview[] }) {
+export function ProductReviews({ productId, reviews }: { productId: string; reviews: PublicReview[] }) {
   const [only, setOnly] = useState<number | null>(null);
   const [limit, setLimit] = useState(STEP);
   if (reviews.length === 0) {
@@ -22,7 +22,8 @@ export function ProductReviews({ reviews }: { reviews: PublicReview[] }) {
       <div className="bg-surface flex flex-col items-center rounded-2xl px-6 py-10 text-center">
         <MessageSquareHeart className="text-gold h-9 w-9" strokeWidth={1.5} />
         <p className="text-ink mt-3 font-semibold">এখনো কোনো রিভিউ নেই</p>
-        <p className="text-muted mt-1 max-w-md text-sm">যাঁরা এই পণ্য কিনে হাতে পেয়েছেন, তাঁরাই রিভিউ দিতে পারেন। আপনি কিনে থাকলে <Link href="/orders" className="text-cta font-medium hover:underline">আমার অর্ডার</Link> থেকে লিখুন।</p>
+        <p className="text-muted mt-1 max-w-md text-sm">পণ্যটি কিনে থাকলে প্রথম রিভিউটি আপনিই লিখুন।</p>
+        <div className="mt-5 w-full max-w-lg"><WriteReview productId={productId} /></div>
       </div>
     );
   }
@@ -47,6 +48,7 @@ export function ProductReviews({ reviews }: { reviews: PublicReview[] }) {
             );
           })}
         </div>
+        <div className="mt-6"><WriteReview productId={productId} /></div>
       </div>
       <div>
         <ul className="divide-y divide-black/6">

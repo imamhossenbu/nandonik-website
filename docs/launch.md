@@ -20,6 +20,7 @@ Authentication → Sign In / Providers → Email → **Email OTP length** = `6`�
 
 - Next.js server চালাতে পারে এমন হোস্ট লাগবে। GitHub Pages-এ এই সাইট চলবে না। Vercel-এর ফ্রি প্ল্যান ব্যবসার কাজে ব্যবহার করা যায় না, তাই পেইড প্ল্যান বা নিজের server নিন।
 - `.env.example`-এর নামগুলো হোস্টে বসান। `SUPABASE_DB_PASSWORD` হোস্টে দরকার নেই।
+- `SITE_URL`-এ সাইটের পুরো ঠিকানা দিন (যেমন `https://example.com`)। ইমেইলের লিংকগুলো এটা দিয়ে তৈরি হয়।
 - সাইটের ঠিকানা ঠিক হলে Supabase → Authentication → URL Configuration → Site URL-এ বসান।
 
 ## 4. নিজেকে admin বানান

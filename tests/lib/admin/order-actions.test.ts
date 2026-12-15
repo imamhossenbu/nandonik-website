@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ admin: null as { id: string } | null, rpc: vi.fn(), from: vi.fn(), updateTag: vi.fn() }));
+const m = vi.hoisted(() => ({ admin: null as { id: string } | null, rpc: vi.fn(), from: vi.fn(), updateTag: vi.fn(), ask: vi.fn() }));
 vi.mock("@/lib/auth/session", () => ({ getAdmin: async () => m.admin, requireAdmin: vi.fn() }));
 vi.mock("@/lib/supabase/admin", () => ({ adminClient: () => ({ rpc: m.rpc, from: m.from }) }));
+vi.mock("next/server", () => ({ after: (fn: () => unknown) => fn() }));
+vi.mock("@/lib/site-url", () => ({ siteUrl: async () => "https://shop.test" }));
+vi.mock("@/lib/admin/review-request", () => ({ askForReview: m.ask }));
 vi.mock("next/cache", () => ({ updateTag: m.updateTag }));
 
 import { changeStatus, editOrder, saveNote } from "@/lib/admin/actions/orders";
@@ -29,6 +32,15 @@ describe("admin order actions", () => {
     expect(await changeStatus(id, "pending", "confirmed")).toMatchObject({ ok: true });
     expect(m.rpc).toHaveBeenCalledWith("set_order_status", { p_order: id, p_from: "pending", p_to: "confirmed", p_actor: "a1", p_reason: null });
     expect(m.updateTag).not.toHaveBeenCalled();
+  });
+  it("asks for a review once the order is delivered, and only then", async () => {
+    m.ask.mockReset();
+    await changeStatus(id, "confirmed", "shipped");
+    m.rpc.mockResolvedValueOnce({ data: { ok: false, reason: "stale", status: "delivered" }, error: null });
+    await changeStatus(id, "shipped", "delivered");
+    expect(m.ask).not.toHaveBeenCalled();
+    await changeStatus(id, "shipped", "delivered");
+    expect(m.ask.mock.calls).toEqual([[id, "https://shop.test"]]);
   });
   it("says what state the order is really in when another tab was faster", async () => {
     m.rpc.mockResolvedValue({ data: { ok: false, reason: "stale", status: "cancelled" }, error: null });

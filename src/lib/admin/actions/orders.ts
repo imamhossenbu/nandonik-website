@@ -1,12 +1,15 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { STATUS_BADGE } from "@/components/orders/status";
 import { done, fail, invalid, SERVER_ERROR, type ActionResult } from "@/lib/action-result";
 import { checkoutSchema } from "@/lib/validation/checkout";
 import type { OrderStatus } from "@/types";
+import { siteUrl } from "@/lib/site-url";
 import { adminAction, NOT_ADMIN } from "../db";
+import { askForReview } from "../review-request";
 
 type Refusal = { ok: false; reason: string; status?: OrderStatus; name?: string };
 
@@ -34,6 +37,11 @@ export async function changeStatus(id: string, from: OrderStatus, to: OrderStatu
   if (!data.ok) return explain(data);
   // Cancelling returns the products to stock.
   if (to === "cancelled") updateTag("catalog");
+  // Delivered is the last step of an order, so this is sent once.
+  if (to === "delivered") {
+    const site = await siteUrl();
+    after(() => askForReview(id, site));
+  }
   return done(null);
 }
 

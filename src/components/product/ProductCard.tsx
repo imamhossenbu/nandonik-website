@@ -5,10 +5,12 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Flame, ShoppingBag } from "lucide-react";
 import toast from "react-hot-toast";
-import { CATEGORIES } from "@/data/categories";
+import { OfferTimeLeft } from "@/components/home/OfferCountdown";
+import { useShop } from "@/lib/shop-data";
 import { cn } from "@/lib/utils/cn";
-import { getDisplayPrice, getMaxDiscount, getTotalStock } from "@/lib/utils/catalog";
+import { discountBadge, getDisplayPrice, getTotalStock } from "@/lib/utils/catalog";
 import { formatNumber, formatPrice } from "@/lib/utils/format";
+import { shopColors } from "@/lib/utils/variants";
 import { useCartStore } from "@/store/cart";
 import type { Product } from "@/types";
 import { WishlistButton } from "./WishlistButton";
@@ -25,13 +27,15 @@ const actionCls =
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const addItem = useCartStore((s) => s.addItem);
+  const { categories } = useShop();
   const { price, compareAtPrice } = getDisplayPrice(product);
-  const off = getMaxDiscount(product);
+  const off = discountBadge(product);
   const stock = getTotalStock(product);
   const soldOut = stock === 0;
   const href = `/product/${product.slug}`;
   const hasVariants = product.variants.length > 0;
-  const category = CATEGORIES.find((c) => c.id === product.categoryId)?.name;
+  const colors = shopColors(product);
+  const category = categories.find((c) => c.id === product.categoryId)?.name;
   const savings = compareAtPrice && compareAtPrice > price ? compareAtPrice - price : 0;
   const [photo, hoverPhoto] = product.images;
 
@@ -82,8 +86,8 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         </Link>
 
         <div data-card-badges className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1.5">
-          {off > 0 && !soldOut && (
-            <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#bf4800]">-{formatNumber(off)}%</span>
+          {off && !soldOut && (
+            <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#bf4800]">{off}</span>
           )}
           {product.isNew && <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#bf4800]">নতুন</span>}
           {!soldOut && stock <= LOW_STOCK && (
@@ -116,10 +120,10 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         <div className="flex h-5 items-center justify-between gap-2">
           {category && <p className="text-muted truncate text-xs">{category}</p>}
-          {product.variantType === "color" ? (
-            <div aria-label={`রং: ${product.variants.map((v) => v.label).join(", ")}`} className="flex shrink-0 items-center -space-x-1">
-              {product.variants.slice(0, 4).map((v) => (
-                <span key={v.id} className="h-3.5 w-3.5 rounded-full ring-2 ring-white" style={{ backgroundColor: v.colorHex }} />
+          {colors.length > 0 ? (
+            <div aria-label={`রং: ${colors.map((c) => c.name).join(", ")}`} className="flex shrink-0 items-center -space-x-1">
+              {colors.slice(0, 4).map((c) => (
+                <span key={c.name} className="h-3.5 w-3.5 rounded-full ring-2 ring-white" style={{ backgroundColor: c.hex }} />
               ))}
             </div>
           ) : product.variantType === "size" ? (
@@ -143,7 +147,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           {savings > 0 && <span className="text-[13px] leading-none text-gray-500 line-through">{formatPrice(compareAtPrice!)}</span>}
         </div>
         <div className="mt-2 flex h-4 items-center text-xs">
-          {savings > 0 && <span className="truncate font-semibold text-emerald-600">{formatPrice(savings)} সাশ্রয়</span>}
+          {product.offer?.countdown && !soldOut ? <OfferTimeLeft endsAt={product.offer.endsAt} /> : savings > 0 && <span className="truncate font-semibold text-emerald-600">{formatPrice(savings)} সাশ্রয়</span>}
         </div>
       </div>
     </motion.article>

@@ -8,7 +8,7 @@ import { z } from "zod";
 import { Hash, Loader2, PackageSearch, Phone, SearchX } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { FormField, inputClass } from "@/components/ui/FormField";
-import { trackOrder } from "@/lib/api/orders";
+import { trackOrder } from "@/lib/actions/orders";
 import { formatDate, formatPrice } from "@/lib/utils/format";
 import { isValidBdPhone } from "@/lib/utils/phone";
 import type { Order } from "@/types";
@@ -24,10 +24,15 @@ type Values = z.infer<typeof schema>;
 export function TrackOrder() {
   // undefined = not searched yet, null = not found
   const [result, setResult] = useState<Order | null | undefined>(undefined);
+  const [problem, setProblem] = useState<string | null>(null);
   const { register, handleSubmit, formState } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { orderNumber: "", phone: "" } });
   const { errors, isSubmitting } = formState;
 
-  const onSubmit = async (v: Values) => setResult(await trackOrder(v.orderNumber, v.phone));
+  const onSubmit = async (v: Values) => {
+    const r = await trackOrder(v.orderNumber, v.phone).catch(() => ({ ok: false as const, error: "খোঁজা যায়নি — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন" }));
+    setResult(r.ok ? r.data : undefined);
+    setProblem(r.ok ? null : r.error);
+  };
 
   return (
     <div className="space-y-6">
@@ -47,6 +52,8 @@ export function TrackOrder() {
           ট্র্যাক করুন
         </Button>
       </form>
+
+      {problem && <p role="alert" className="rounded-xl bg-rose-50 px-5 py-4 text-sm text-rose-700 ring-1 ring-rose-100">{problem}</p>}
 
       <AnimatePresence mode="wait">
         {result === null && (

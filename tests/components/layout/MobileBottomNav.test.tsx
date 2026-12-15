@@ -15,7 +15,7 @@ describe("MobileBottomNav", () => {
     expect(nav).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "হোম" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "শপ" })).toHaveAttribute("href", "/shop");
-    expect(screen.getByRole("link", { name: "অ্যাকাউন্ট" })).toHaveAttribute("href", "/dashboard");
+    expect(screen.getByRole("link", { name: "অ্যাকাউন্ট" })).toHaveAttribute("href", "/account");
     expect(screen.getByRole("link", { name: "অ্যাকাউন্ট" })).toHaveAttribute("aria-current", "page");
   });
 

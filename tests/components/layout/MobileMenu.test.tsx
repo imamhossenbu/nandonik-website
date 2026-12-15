@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/category/honey" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/category/honey", useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("@/lib/auth/actions", () => ({ logout: vi.fn() }));
 
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { useUiStore } from "@/store/ui";
@@ -21,9 +22,10 @@ describe("MobileMenu", () => {
       ["মধু", "/category/honey"],
       ["ছাতা", "/category/umbrella"],
       ["মিনি ফ্যান", "/category/mini-fan"],
-      ["আমার ড্যাশবোর্ড", "/dashboard"],
-      ["অর্ডার ট্র্যাক", "/dashboard/track"],
-      ["উইশলিস্ট", "/dashboard/wishlist"],
+      ["আমার অর্ডার", "/orders"],
+      ["অর্ডার ট্র্যাক", "/order/track"],
+      ["উইশলিস্ট", "/wishlist"],
+      ["লগইন / রেজিস্টার", "/account"],
       ["যোগাযোগ", "/contact"],
     ]) {
       expect(within(menu).getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute("href", href);

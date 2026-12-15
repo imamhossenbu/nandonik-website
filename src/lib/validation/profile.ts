@@ -19,6 +19,10 @@ export const profileSchema = z.object({
 export type ProfileInput = z.input<typeof profileSchema>;
 export type ProfileValues = z.output<typeof profileSchema>;
 
+/** The admin's own details. Nothing is delivered to an admin, so the number may be left out. */
+export const adminProfileSchema = z.object({ name: name.max(100, "নাম 100 অক্ষরের মধ্যে রাখুন"), phone: z.literal("").or(phone) });
+export type AdminProfileInput = z.input<typeof adminProfileSchema>;
+
 export const addressSchema = z
   .object({
     label: z.string(),

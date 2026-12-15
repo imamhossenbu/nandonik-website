@@ -3,10 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { useMemo, useState } from "react";
-import Skeleton from "react-loading-skeleton";
-import { CalendarDays, ChevronDown, PackageOpen, PackageSearch, ShoppingBag, Truck, Wallet } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { CalendarDays, ChevronDown, CloudOff, PackageOpen, PackageSearch, ShoppingBag, Truck, Wallet } from "lucide-react";
+import { OrdersBones } from "./OrdersBones";
 import { ButtonLink } from "@/components/ui/Button";
+import { Pagination } from "@/components/ui/Pagination";
+import { useFreshOrders } from "@/lib/hooks/useFreshOrders";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { cn } from "@/lib/utils/cn";
 import { formatDate, formatNumber, formatPrice } from "@/lib/utils/format";
@@ -21,6 +23,7 @@ const TABS = [
   { key: "done", label: "সম্পন্ন", match: (o: Order) => o.status === "delivered" },
   { key: "cancelled", label: "বাতিল", match: (o: Order) => o.status === "cancelled" },
 ] as const;
+const ORDERS_PAGE = 10;
 type TabKey = (typeof TABS)[number]["key"];
 
 function Stat({ icon: Icon, label, value, testId, tone }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string; testId: string; tone: string }) {
@@ -45,7 +48,7 @@ function OrderCard({ order, index }: { order: Order; index: number }) {
     <motion.article
       layout
       data-testid="order-card"
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0.35, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.35, delay: Math.min(index, 6) * 0.05, ease: [0.22, 1, 0.36, 1] }}
@@ -110,8 +113,11 @@ function OrderCard({ order, index }: { order: Order; index: number }) {
 
 export function OrdersDashboard() {
   const hydrated = useHydrated();
+  const { loading, failed } = useFreshOrders();
   const raw = useOrdersStore((s) => s.orders);
   const [tab, setTab] = useState<TabKey>("all");
+  const [asked, setPage] = useState(1);
+  const top = useRef<HTMLDivElement>(null);
 
   const orders = useMemo(() => [...raw].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [raw]);
   const stats = useMemo(() => {
@@ -124,22 +130,27 @@ export function OrdersDashboard() {
     };
   }, [orders]);
 
-  if (!hydrated) {
+  if (!hydrated || (loading && raw.length === 0)) {
+    return <OrdersBones />;
+  }
+
+  if (failed && orders.length === 0) {
     return (
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} height={80} borderRadius="1rem" />)}</div>
-        <Skeleton height={110} borderRadius="1rem" count={2} className="mb-3" />
+      <div role="alert" className="flex flex-col items-center gap-3 rounded-2xl bg-white px-6 py-14 text-center ring-1 ring-navy/8">
+        <CloudOff className="text-muted h-10 w-10" strokeWidth={1.6} />
+        <p className="text-navy text-lg font-bold">অর্ডারগুলো আনা যায়নি</p>
+        <p className="text-sm text-gray-600">ইন্টারনেট সংযোগ দেখে পেজটি আবার খুলুন।</p>
       </div>
     );
   }
 
   if (orders.length === 0) {
     return (
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-4 rounded-2xl bg-white px-6 py-14 text-center ring-1 ring-navy/8">
+      <motion.div initial={{ opacity: 0.35, y: 4 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-4 rounded-2xl bg-white px-6 py-14 text-center ring-1 ring-navy/8">
         <span className="bg-brand-gradient grid h-20 w-20 place-items-center rounded-full ring-1 ring-gold/30"><PackageOpen className="text-navy h-9 w-9" strokeWidth={1.6} /></span>
         <div>
           <p className="text-navy text-lg font-bold">এখনো কোনো অর্ডার নেই</p>
-          <p className="mt-1 max-w-sm text-sm text-gray-600">এই ডিভাইস থেকে অর্ডার করলে এখানে সব দেখতে পাবেন — কবে কী কিনলেন, অর্ডার এখন কোথায়।</p>
+          <p className="mt-1 max-w-sm text-sm text-gray-600">অর্ডার করলে এখানে সব দেখতে পাবেন — কবে কী কিনলেন, অর্ডার এখন কোথায়।</p>
         </div>
         <div className="flex flex-wrap justify-center gap-3">
           <ButtonLink href="/shop" variant="cta"><ShoppingBag className="h-4.5 w-4.5" /> শপিং শুরু করুন</ButtonLink>
@@ -149,7 +160,10 @@ export function OrdersDashboard() {
     );
   }
 
-  const shown = orders.filter(TABS.find((t) => t.key === tab)!.match);
+  const found = orders.filter(TABS.find((t) => t.key === tab)!.match);
+  const pages = Math.max(1, Math.ceil(found.length / ORDERS_PAGE));
+  const page = Math.min(asked, pages);
+  const shown = found.slice((page - 1) * ORDERS_PAGE, page * ORDERS_PAGE);
 
   return (
     <div className="space-y-6">
@@ -160,7 +174,7 @@ export function OrdersDashboard() {
         <Stat icon={PackageOpen} label="কেনা পণ্য" value={formatNumber(stats.items)} testId="stat-items" tone="bg-emerald-50 text-emerald-600" />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div ref={top} className="flex scroll-mt-28 flex-wrap items-center justify-between gap-3">
         <div role="tablist" aria-label="অর্ডার ফিল্টার" className="flex gap-1 overflow-x-auto rounded-full bg-white p-1 ring-1 ring-navy/8">
           {TABS.map((t) => {
             const n = orders.filter(t.match).length;
@@ -171,7 +185,7 @@ export function OrdersDashboard() {
                 role="tab"
                 type="button"
                 aria-selected={selected}
-                onClick={() => setTab(t.key)}
+                onClick={() => { setTab(t.key); setPage(1); }}
                 className={cn("relative shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors", selected ? "text-white" : "text-gray-600 hover:text-navy")}
               >
                 {selected && <motion.span layoutId="orders-tab" className="bg-navy absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
@@ -191,6 +205,7 @@ export function OrdersDashboard() {
         </AnimatePresence>
         {shown.length === 0 && <p className="rounded-xl bg-white px-6 py-10 text-center text-sm text-gray-600 ring-1 ring-navy/8">এই তালিকায় কোনো অর্ডার নেই</p>}
       </motion.div>
+      <Pagination page={page} pages={pages} onPage={(n) => { setPage(n); top.current?.scrollIntoView({ block: "start", behavior: "smooth" }); }} />
     </div>
   );
 }

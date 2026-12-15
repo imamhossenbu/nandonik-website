@@ -1,12 +1,12 @@
 import { PRODUCTS } from "@/data/products";
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("@/lib/utils/delay", () => ({ delay: () => Promise.resolve() }));
+import { describe, expect, it } from "vitest";
 
 import { getCategories } from "@/lib/api/categories";
-import { getFeaturedProducts, getProductBySlug, getProductFacets, getProducts, getRelatedProducts } from "@/lib/api/products";
+import { getFeaturedProducts, getProductBySlug, getProducts, getRelatedProducts } from "@/lib/api/products";
+import { facetsFor, productsFor } from "@/lib/utils/listing";
+import { SHOP } from "../../fixtures/shop";
 import { HERO_SLIDES } from "@/data/hero-slides";
 
 const publicFile = (p: string) => fs.existsSync(path.join(process.cwd(), "public", p));
@@ -70,14 +70,14 @@ describe("product api", () => {
   });
 
   it("facets for a chosen category drop other categories' options but keep all category counts", async () => {
-    const f = await getProductFacets({ category: "umbrella" });
+    const f = facetsFor(SHOP, { category: "umbrella" });
     expect(f.sizes).toEqual([]);
     expect(f.colors.length).toBeGreaterThan(0);
     expect(f.categories.map((c) => c.slug)).toEqual(["attar", "honey", "umbrella", "mini-fan"]);
   });
 
   it("has a honey category with products", async () => {
-    const honey = await getProducts({ category: "honey" });
+    const honey = productsFor(SHOP, { category: "honey" });
     expect(honey.length).toBeGreaterThanOrEqual(4);
     expect(honey.every((p) => p.images.length > 0)).toBe(true);
   });

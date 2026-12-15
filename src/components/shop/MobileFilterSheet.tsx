@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { SlidersHorizontal, X } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useDialogFocus } from "@/lib/hooks/useDialogFocus";
 import type { Facets, ProductQuery } from "@/lib/utils/catalog";
 import { formatNumber } from "@/lib/utils/format";
@@ -24,6 +25,8 @@ function activeCount(q: ProductQuery) {
 
 export function MobileFilterSheet({ resultCount, ...props }: Props) {
   const [open, setOpen] = useState(false);
+  // There is no body to draw into on the server; nothing is needed there before the first tap.
+  const [mounted, setMounted] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
   useDialogFocus(open, panel, close);
@@ -33,13 +36,13 @@ export function MobileFilterSheet({ resultCount, ...props }: Props) {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => { setMounted(true); setOpen(true); }}
         className="text-navy inline-flex h-10 items-center gap-2 rounded-full border border-navy/15 bg-white px-4 text-sm font-medium lg:hidden"
       >
         <SlidersHorizontal className="h-4 w-4" /> ফিল্টার
         {n > 0 && <span className="bg-navy grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs font-bold text-white">{formatNumber(n)}</span>}
       </button>
-      <AnimatePresence>
+      {mounted && createPortal(<AnimatePresence>
         {open && (
           <div className="fixed inset-0 z-50 lg:hidden">
             <motion.div className="absolute inset-0 bg-navy-dark/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
@@ -77,7 +80,7 @@ export function MobileFilterSheet({ resultCount, ...props }: Props) {
             </motion.div>
           </div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </>
   );
 }

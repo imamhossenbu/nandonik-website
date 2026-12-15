@@ -1,9 +1,11 @@
 import { SearchX } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
+import { StoreShell } from "@/components/layout/StoreShell";
 import { Container } from "@/components/ui/Container";
 
 export default function NotFound() {
   return (
+    <StoreShell>
     <Container className="flex flex-col items-center py-20 text-center">
       <div className="bg-brand-gradient grid h-24 w-24 place-items-center rounded-full ring-1 ring-gold/30">
         <SearchX className="text-navy h-10 w-10" />
@@ -13,5 +15,6 @@ export default function NotFound() {
       <p className="mt-2 text-gray-600">লিংকটি ভুল অথবা পেজটি সরিয়ে ফেলা হয়েছে।</p>
       <ButtonLink href="/" variant="cta" size="lg" className="mt-6">হোমে ফিরে যান</ButtonLink>
     </Container>
+    </StoreShell>
   );
 }

@@ -24,7 +24,7 @@ export function discountPercent(price: number, compareAt?: number): number | nul
   return Math.round(((compareAt - price) / compareAt) * 100);
 }
 
-const BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+export const BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
 
 /** "10 ডিসেম্বর 2026" (optionally ", 4:05 PM") in Dhaka time. */
 export function formatDate(iso: string, withTime = false): string {

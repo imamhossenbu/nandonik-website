@@ -5,11 +5,9 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Banknote, Flame, ShoppingBag, Trash2, Truck, X } from "lucide-react";
 import { useRef } from "react";
-import { STORE } from "@/config/store";
 import toast from "react-hot-toast";
 import { buttonClasses } from "@/components/ui/Button";
-import { CATEGORIES } from "@/data/categories";
-import { PRODUCTS } from "@/data/products";
+import { useShop, type ShopData } from "@/lib/shop-data";
 import { getDisplayPrice } from "@/lib/utils/catalog";
 import type { CartItem } from "@/types";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
@@ -18,32 +16,30 @@ import { formatNumber, formatPrice } from "@/lib/utils/format";
 import { cartCount, cartSubtotal, useCartStore } from "@/store/cart";
 import { useUiStore } from "@/store/ui";
 
-const productById = new Map(PRODUCTS.map((p) => [p.id, p]));
-const categoryName = new Map(CATEGORIES.map((c) => [c.id, c.name]));
-
 /** Catalogue details the cart line itself doesn't store: category, option name and the old price. */
-function lineInfo(item: CartItem) {
-  const p = productById.get(item.productId);
+function lineInfo(item: CartItem, { products, categories }: ShopData) {
+  const p = products.find((x) => x.id === item.productId);
   const v = p?.variants.find((x) => x.id === item.variantId);
   const compareAt = v ? v.compareAtPrice : p?.compareAtPrice;
   return {
-    category: p ? categoryName.get(p.categoryId) : undefined,
-    option: item.variantLabel ? `${p?.variantType === "color" ? "রং" : "সাইজ"}: ${item.variantLabel}` : undefined,
+    category: categories.find((c) => c.id === p?.categoryId)?.name,
+    option: item.variantLabel ? `${p?.variantType === "both" ? "রং ও সাইজ" : p?.variantType === "color" ? "রং" : "সাইজ"}: ${item.variantLabel}` : undefined,
     compareAt: compareAt && compareAt > item.price ? compareAt : undefined,
     saved: compareAt && compareAt > item.price ? (compareAt - item.price) * item.qty : 0,
   };
 }
 
 /** One product from each category the cart doesn't have yet. */
-function suggestions(items: CartItem[]) {
-  const inCart = new Set(items.map((i) => productById.get(i.productId)?.categoryId));
-  return CATEGORIES.filter((c) => !inCart.has(c.id))
-    .map((c) => PRODUCTS.filter((p) => p.categoryId === c.id).sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured))[0])
+function suggestions(items: CartItem[], { products, categories }: ShopData) {
+  const inCart = new Set(items.map((i) => products.find((p) => p.id === i.productId)?.categoryId));
+  return categories.filter((c) => !inCart.has(c.id))
+    .map((c) => products.filter((p) => p.categoryId === c.id).sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured))[0])
     .filter(Boolean)
     .slice(0, 3);
 }
 
 export function CartDrawer() {
+  const shop = useShop();
   const open = useUiStore((s) => s.cartOpen);
   const close = useUiStore((s) => s.closeCart);
   const items = useCartStore((s) => s.items);
@@ -108,7 +104,7 @@ export function CartDrawer() {
                 <div className="mt-10 w-full">
                   <p className="mb-3 text-xs font-semibold tracking-wide text-gray-500 uppercase">ক্যাটাগরি দেখুন</p>
                   <div className="grid grid-cols-4 gap-2">
-                    {CATEGORIES.map((c) => (
+                    {shop.categories.map((c) => (
                       <Link
                         key={c.id}
                         href={`/category/${c.slug}`}
@@ -129,7 +125,7 @@ export function CartDrawer() {
                 <div className="flex-1 overflow-y-auto">
                 <ul className="divide-y divide-black/5 px-5">
                   {items.map((item) => {
-                    const info = lineInfo(item);
+                    const info = lineInfo(item, shop);
                     return (
                     <li key={`${item.productId}-${item.variantId}`} data-testid="cart-line" className="flex gap-3.5 py-4">
                       <Link href={`/product/${item.slug}`} onClick={close} className="bg-surface relative h-24 w-20 shrink-0 overflow-hidden rounded-xl">
@@ -185,18 +181,18 @@ export function CartDrawer() {
                     );
                   })}
                 </ul>
-                {suggestions(items).length > 0 && (
+                {suggestions(items, shop).length > 0 && (
                   <div className="border-t border-black/5 px-5 py-5">
                     <p className="text-ink mb-3 font-semibold">এর সাথে নিতে পারেন</p>
                     <ul aria-label="এর সাথে নিতে পারেন" className="space-y-2.5">
-                      {suggestions(items).map((p) => (
+                      {suggestions(items, shop).map((p) => (
                         <li key={p.id}>
                           <Link href={`/product/${p.slug}`} onClick={close} className="bg-surface group flex items-center gap-3 rounded-xl p-2 pr-3 transition hover:bg-gray-100">
                             <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg">
                               <Image src={p.images[0]} alt="" fill sizes="56px" className="object-cover" />
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="text-muted block text-xs">{categoryName.get(p.categoryId)}</span>
+                              <span className="text-muted block text-xs">{shop.categories.find((c) => c.id === p.categoryId)?.name}</span>
                               <span className="text-ink block truncate text-sm font-semibold">{p.name}</span>
                             </span>
                             <span className="text-ink text-sm font-semibold">{p.variants.length > 1 ? "শুরু " : ""}{formatPrice(getDisplayPrice(p).price)}</span>
@@ -210,7 +206,7 @@ export function CartDrawer() {
                 </div>
                 <div className="space-y-3 border-t border-black/5 bg-white px-5 py-4 shadow-[0_-8px_24px_-16px_rgba(0,0,0,0.25)]">
                   {(() => {
-                    const saved = items.reduce((n, i) => n + lineInfo(i).saved, 0);
+                    const saved = items.reduce((n, i) => n + lineInfo(i, shop).saved, 0);
                     return saved > 0 ? (
                       <div className="flex items-center justify-between text-sm text-emerald-700">
                         <span>মোট সাশ্রয়</span>
@@ -223,7 +219,7 @@ export function CartDrawer() {
                     <span data-testid="cart-subtotal" className="text-lg font-bold">{formatPrice(cartSubtotal(items))}</span>
                   </div>
                   <div data-testid="cart-delivery-note" className="bg-surface text-muted space-y-1 rounded-lg px-3 py-2 text-xs">
-                    <p className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5" /> ডেলিভারি: ঢাকায় {formatPrice(STORE.deliveryCharge.inside_dhaka)} · বাইরে {formatPrice(STORE.deliveryCharge.outside_dhaka)} (চেকআউটে যোগ হবে)</p>
+                    <p className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5" /> ডেলিভারি: ঢাকায় {formatPrice(shop.settings.deliveryCharge.inside_dhaka)} · বাইরে {formatPrice(shop.settings.deliveryCharge.outside_dhaka)} (চেকআউটে যোগ হবে)</p>
                     <p className="flex items-center gap-1.5"><Banknote className="h-3.5 w-3.5" /> অগ্রিম লাগবে না — হাতে পেয়ে টাকা দিন</p>
                   </div>
                   <div className="grid grid-cols-2 gap-3">

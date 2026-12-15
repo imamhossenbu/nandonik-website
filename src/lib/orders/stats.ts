@@ -1,6 +1,4 @@
-import { CATEGORIES } from "@/data/categories";
-import { PRODUCTS } from "@/data/products";
-import type { Order } from "@/types";
+import type { Category, Order, Product } from "@/types";
 
 const kept = (orders: Order[]) => orders.filter((o) => o.status !== "cancelled");
 const qtyOf = (o: Order) => o.items.reduce((n, i) => n + i.qty, 0);
@@ -50,11 +48,10 @@ export function monthlySpending(orders: Order[], now: Date, months = 6): { key: 
   return out;
 }
 
-const categoryOfProduct = new Map(PRODUCTS.map((p) => [p.id, p.categoryId]));
-const categoryName = new Map(CATEGORIES.map((c) => [c.id, c]));
-
 /** Items bought per category (non-cancelled orders), largest first. */
-export function categoryBreakdown(orders: Order[]): { slug: string; name: string; qty: number }[] {
+export function categoryBreakdown(orders: Order[], { products, categories }: { products: Product[]; categories: Category[] }): { slug: string; name: string; qty: number }[] {
+  const categoryOfProduct = new Map(products.map((p) => [p.id, p.categoryId]));
+  const categoryName = new Map(categories.map((c) => [c.id, c]));
   const counts = new Map<string, number>();
   for (const o of kept(orders)) for (const i of o.items) {
     const cat = categoryOfProduct.get(i.productId);

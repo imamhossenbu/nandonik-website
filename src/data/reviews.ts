@@ -7,11 +7,7 @@ export interface Review {
   /** Product slug the review is about. */
   productSlug: string;
   productName: string;
-  /**
-   * true = placeholder written for the design. The section labels them as samples so
-   * customers are never shown invented reviews as real. Replace with real customer
-   * reviews (phase 2 loads them from Supabase) and set sample to false.
-   */
+  /** true = written for the design; the section then says so. Real, approved reviews come from the database. */
   sample: boolean;
 }
 

@@ -1,14 +1,6 @@
 import type { Metadata } from "next";
 import { Anek_Bangla, Inter } from "next/font/google";
-import "react-loading-skeleton/dist/skeleton.css";
-import { Suspense } from "react";
-import { CartDrawer } from "@/components/layout/CartDrawer";
-import { FloatingChat, FloatingChatFallback } from "@/components/layout/FloatingChat";
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
-import { MobileBottomNav, MobileBottomNavFallback } from "@/components/layout/MobileBottomNav";
 import { Providers } from "@/components/layout/Providers";
-import { TopStrip } from "@/components/layout/TopStrip";
 import "./globals.css";
 
 const anekBangla = Anek_Bangla({
@@ -31,17 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="bn" className={`${anekBangla.variable} ${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-white">
         <Providers>
-          <TopStrip />
-          <Header />
-          <main className="flex flex-1 flex-col pb-20 lg:pb-0">{children}</main>
-          <Footer />
-          <Suspense fallback={<MobileBottomNavFallback />}>
-            <MobileBottomNav />
-          </Suspense>
-          <Suspense fallback={<FloatingChatFallback />}>
-            <FloatingChat />
-          </Suspense>
-          <CartDrawer />
+          {children}
         </Providers>
       </body>
     </html>

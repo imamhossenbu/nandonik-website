@@ -45,6 +45,18 @@ describe("HeroSlider", () => {
     expect(screen.getByTestId("hero-counter")).toHaveTextContent("02/04");
   });
 
+  it("keeps advancing while the mouse is over it", async () => {
+    vi.useFakeTimers();
+    render(<HeroSlider slides={HERO_SLIDES} />);
+    const frame = document.querySelector("[data-hero-frame]") as HTMLElement;
+    fireEvent.mouseEnter(frame.parentElement!);
+    fireEvent.mouseOver(frame);
+    await act(async () => {
+      vi.advanceTimersByTime(6500);
+    });
+    expect(screen.getByTestId("hero-counter")).toHaveTextContent("02/04");
+  });
+
   it("has a counter and dots that jump to a banner", () => {
     render(<HeroSlider slides={HERO_SLIDES} />);
     expect(screen.getByTestId("hero-counter")).toHaveTextContent("01/04");

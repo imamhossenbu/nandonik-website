@@ -1,14 +1,14 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/utils/delay", () => ({ delay: () => Promise.resolve() }));
+const track = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/actions/orders", () => ({ trackOrder: track }));
 
 import { TrackOrder } from "@/components/orders/TrackOrder";
-import { useOrdersStore } from "@/store/orders";
 import { makeOrder } from "./fixtures";
 
 describe("TrackOrder", () => {
-  beforeEach(() => useOrdersStore.setState({ orders: [makeOrder()] }));
+  beforeEach(() => track.mockReset().mockImplementation(async (_n: string, phone: string) => ({ ok: true, data: phone === "01712345678" ? makeOrder() : null })));
 
   it("finds an order by number and phone and shows its progress", async () => {
     render(<TrackOrder />);
@@ -33,5 +33,14 @@ describe("TrackOrder", () => {
     fireEvent.click(screen.getByRole("button", { name: /ট্র্যাক করুন/ }));
     expect(await screen.findByText("অর্ডার নম্বর লিখুন")).toBeInTheDocument();
     expect(screen.getByText("সঠিক মোবাইল নম্বর দিন")).toBeInTheDocument();
+  });
+
+  it("shows the server's message when there were too many tries", async () => {
+    track.mockResolvedValue({ ok: false, error: "একটু পরে আবার চেষ্টা করুন" });
+    render(<TrackOrder />);
+    fireEvent.change(screen.getByLabelText("অর্ডার নম্বর"), { target: { value: "NDK-123456" } });
+    fireEvent.change(screen.getByLabelText("মোবাইল নম্বর"), { target: { value: "01712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: /ট্র্যাক করুন/ }));
+    expect(await screen.findByText("একটু পরে আবার চেষ্টা করুন")).toBeInTheDocument();
   });
 });

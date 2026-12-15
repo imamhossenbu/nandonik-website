@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, Plus } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
-import { STORE } from "@/config/store";
+import { useShop } from "@/lib/shop-data";
 import { cn } from "@/lib/utils/cn";
 import { formatPrice } from "@/lib/utils/format";
 
@@ -56,6 +56,7 @@ function Item({ title, open, onToggle, children }: { title: string; open: boolea
 
 /** Product details as an accordion: description open, the rest folded. */
 export function ProductAccordion({ description }: { description: string }) {
+  const { settings } = useShop();
   const { paragraphs, bullets } = parseDescription(description);
   const [open, setOpen] = useState<Record<string, boolean>>({ details: true });
   const toggle = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }));
@@ -81,8 +82,8 @@ export function ProductAccordion({ description }: { description: string }) {
       </Item>
       <Item title="ডেলিভারি ও রিটার্ন" open={!!open.delivery} onToggle={() => toggle("delivery")}>
         <ul className="space-y-1.5">
-          <li>ঢাকার ভেতরে {formatPrice(STORE.deliveryCharge.inside_dhaka)} · 1–2 দিনে ডেলিভারি</li>
-          <li>ঢাকার বাইরে {formatPrice(STORE.deliveryCharge.outside_dhaka)} · 2–4 দিনে ডেলিভারি</li>
+          <li>ঢাকার ভেতরে {formatPrice(settings.deliveryCharge.inside_dhaka)} · 1–2 দিনে ডেলিভারি</li>
+          <li>ঢাকার বাইরে {formatPrice(settings.deliveryCharge.outside_dhaka)} · 2–4 দিনে ডেলিভারি</li>
           <li>সারা দেশে ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে, দেখে টাকা দিন</li>
           <li>পণ্যে সমস্যা থাকলে 7 দিনের মধ্যে জানান, বদলে দেব</li>
         </ul>

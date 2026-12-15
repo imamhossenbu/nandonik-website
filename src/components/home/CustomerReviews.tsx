@@ -5,11 +5,11 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
 import { useState } from "react";
-import { PRODUCTS } from "@/data/products";
+import { useShop } from "@/lib/shop-data";
 import type { Review } from "@/data/reviews";
+import { DEFAULTS, type SiteContent } from "@/lib/content/defaults";
 import { cn } from "@/lib/utils/cn";
 
-const productImage = new Map(PRODUCTS.map((p) => [p.slug, p.images[0]]));
 
 function Stars({ rating, className }: { rating: number; className?: string }) {
   return (
@@ -53,7 +53,8 @@ function WallCard({
   r: Review;
   as?: "article" | "div";
 }) {
-  const img = productImage.get(r.productSlug);
+  const { products } = useShop();
+  const img = products.find((p) => p.slug === r.productSlug)?.images[0];
   return (
     <Tag className="rounded-xl bg-white p-4 text-left text-navy shadow-soft">
       <div className="flex items-center justify-between gap-2">
@@ -142,13 +143,24 @@ function LoopColumn({
   );
 }
 
-export function CustomerReviews({ reviews }: { reviews: Review[] }) {
+/** Fewer than this and the moving wall would only repeat itself. */
+const WALL_FROM = 5;
+
+/** Nothing to show, nothing on the page. */
+export function CustomerReviews(props: { reviews: Review[]; content?: SiteContent["reviews"] }) {
+  return props.reviews.length > 0 ? <Wall {...props} /> : null;
+}
+
+function Wall({ reviews, content: c = DEFAULTS.reviews }: { reviews: Review[]; content?: SiteContent["reviews"] }) {
+  const { products } = useShop();
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const hasSamples = reviews.some((r) => r.sample);
-  const r = reviews[index];
-  const img = productImage.get(r.productSlug);
+  const many = reviews.length > 1;
+  const wall = reviews.length >= WALL_FROM;
+  const r = reviews[index] ?? reviews[0];
+  const img = products.find((p) => p.slug === r.productSlug)?.images[0];
   const go = (d: number) =>
     setIndex((i) => (i + d + reviews.length) % reviews.length);
   const colA = reviews.filter((_, i) => i % 2 === 0);
@@ -157,7 +169,7 @@ export function CustomerReviews({ reviews }: { reviews: Review[] }) {
   return (
     <section className="bg-navy relative overflow-hidden rounded-2xl px-5 py-10 text-white sm:px-10 sm:py-14 lg:py-0">
 
-      <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
+      <div className={cn("relative grid items-center gap-10", wall ? "lg:grid-cols-[1fr_1.05fr]" : "mx-auto max-w-3xl")}>
         {/* Spotlight */}
         <div
           className={cn("lg:py-14", paused && "review-paused")}
@@ -166,15 +178,15 @@ export function CustomerReviews({ reviews }: { reviews: Review[] }) {
           onFocus={() => setPaused(true)}
           onBlur={() => setPaused(false)}
         >
-          <span className="text-gold-light font-latin inline-flex rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold tracking-widest ring-1 ring-gold/40">
-            CUSTOMER LOVE
-          </span>
+          {c.kicker && <span className="text-gold-light font-latin inline-flex rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold tracking-widest ring-1 ring-gold/40">
+            {c.kicker}
+          </span>}
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
-            গ্রাহকদের মতামত
+            {c.title}
           </h2>
-          <p className="mt-2 text-white/80">যাঁরা কিনেছেন, তাঁদের নিজের কথায়</p>
+          {c.subtitle && <p className="mt-2 text-white/80">{c.subtitle}</p>}
           {hasSamples && (
-            <p className="mt-1 text-xs text-white/40">
+            <p className="mt-1 text-xs text-white/60">
               নমুনা রিভিউ — আসল গ্রাহকদের রিভিউ যোগ হলে এখানে দেখানো হবে।
             </p>
           )}
@@ -220,12 +232,11 @@ export function CustomerReviews({ reviews }: { reviews: Review[] }) {
                     <p className="font-semibold">{r.name}</p>
                     <p className="text-sm text-white/80">{r.district}</p>
                   </div>
-                  <Link
+                  {img && <Link
                     href={`/product/${r.productSlug}`}
                     className="group flex items-center gap-2 rounded-xl bg-white/10 p-1.5 pr-3 ring-1 ring-white/10 transition hover:bg-white/15"
                   >
-                    {img && (
-                      <span className="relative h-9 w-9 overflow-hidden rounded-xl bg-white">
+                    <span className="relative h-9 w-9 overflow-hidden rounded-xl bg-white">
                         <Image
                           src={img}
                           alt=""
@@ -233,26 +244,25 @@ export function CustomerReviews({ reviews }: { reviews: Review[] }) {
                           sizes="36px"
                           className="object-cover"
                         />
-                      </span>
-                    )}
+                    </span>
                     <span className="hidden max-w-[9rem] truncate text-xs text-white/80 group-hover:text-white sm:block">
                       {r.productName}
                     </span>
-                  </Link>
+                  </Link>}
                 </div>
               </motion.div>
             </AnimatePresence>
-            <div className="mt-6 h-0.5 overflow-hidden rounded-full bg-white/10">
+            {many && <div className="mt-6 h-0.5 overflow-hidden rounded-full bg-white/10">
               <div
                 key={`${r.id}-bar`}
                 onAnimationEnd={() => go(1)}
                 className="review-progress bg-gold h-full"
               />
-            </div>
+            </div>}
           </motion.div>
 
-          <div className="mt-5 flex items-center justify-between gap-3">
-            <div className="flex -space-x-2">
+          {many && <div className="mt-5 flex items-center justify-between gap-3">
+            <div className="flex flex-wrap -space-x-2">
               {reviews.map((x, i) => (
                 <button
                   key={x.id}
@@ -289,9 +299,10 @@ export function CustomerReviews({ reviews }: { reviews: Review[] }) {
                 <ChevronRight className="h-5 w-5" />
               </button>
             </div>
-          </div>
+          </div>}
         </div>
 
+        {wall && <>
         {/* Wall: two columns drifting in opposite directions (lg), one sideways row on smaller screens. */}
         <div className="marquee-pause relative hidden h-[580px] grid-cols-2 gap-4 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)] lg:grid">
           <LoopColumn items={colA} exposed className="marquee-up" />
@@ -309,6 +320,7 @@ export function CustomerReviews({ reviews }: { reviews: Review[] }) {
             ))}
           </div>
         </div>
+        </>}
       </div>
     </section>
   );

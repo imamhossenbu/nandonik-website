@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Heart, LayoutDashboard, MapPin, Package, PackageSearch, UserRound } from "lucide-react";
+import { Heart, LayoutDashboard, LogOut, MapPin, Package, PackageSearch, UserRound } from "lucide-react";
+import { buttonClasses } from "@/components/ui/Button";
+import { useLogout } from "@/lib/hooks/useLogout";
+import { useSessionStore } from "@/store/session";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { cn } from "@/lib/utils/cn";
 import { formatNumber } from "@/lib/utils/format";
@@ -26,6 +29,8 @@ export function DashboardNavView({ pathname }: { pathname: string | null }) {
   const hydrated = useHydrated();
   const orders = useOrdersStore((s) => s.orders.length);
   const wishlist = useWishlistStore((s) => s.ids.length);
+  const member = useSessionStore((s) => s.status === "member");
+  const { logout, busy } = useLogout();
   const counts: Record<string, number> = { orders, wishlist };
 
   return (
@@ -57,6 +62,11 @@ export function DashboardNavView({ pathname }: { pathname: string | null }) {
             </li>
           );
         })}
+        {member && (
+          <li className="shrink-0 lg:mt-1 lg:border-t lg:border-black/5 lg:pt-2">
+            <button type="button" disabled={busy} onClick={logout} className={buttonClasses({ variant: "danger", className: "w-full max-lg:h-10 max-lg:px-3.5 max-lg:text-sm" })}><LogOut className="h-[18px] w-[18px]" /> লগআউট</button>
+          </li>
+        )}
       </ul>
     </nav>
   );

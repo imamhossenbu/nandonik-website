@@ -27,12 +27,16 @@ interface Props {
   invalid?: boolean;
   disabled?: boolean;
   onBlur?: () => void;
+  /** Names the field when there is no <label> for it. */
+  label?: string;
+  /** `sm` is the height of the filter bars. */
+  size?: "sm" | "md";
 }
 
 const norm = (s: string) => s.toLowerCase().normalize("NFC").trim();
 
 /** Styled, searchable single-select (ARIA combobox + listbox) with a fixed-height scrolling list. */
-export function Combobox({ id, value, onChange, options, placeholder = "বাছাই করুন", searchable = false, searchPlaceholder = "খুঁজুন…", icon: Icon, invalid, disabled, onBlur }: Props) {
+export function Combobox({ id, value, onChange, options, placeholder = "বাছাই করুন", searchable = false, searchPlaceholder = "খুঁজুন…", icon: Icon, invalid, disabled, onBlur, label, size = "md" }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -130,6 +134,7 @@ export function Combobox({ id, value, onChange, options, placeholder = "বা�
         id={id}
         type="button"
         role="combobox"
+        aria-label={label}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
@@ -142,7 +147,7 @@ export function Combobox({ id, value, onChange, options, placeholder = "বা�
             openList();
           }
         }}
-        className={cn(fieldCls, Icon ? "pl-11" : "pl-4", "flex cursor-pointer items-center justify-between gap-3 pr-3 text-left disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-70", open && "border-gold ring-4 ring-gold/20")}
+        className={cn(fieldCls, Icon ? "pl-11" : "pl-4", "flex cursor-pointer items-center justify-between gap-3 pr-3 text-left disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-70", size === "sm" && "h-11 py-0 text-sm", open && "border-gold ring-4 ring-gold/20")}
       >
         {Icon && <Icon className={cn("pointer-events-none absolute top-1/2 left-4 h-[18px] w-[18px] -translate-y-1/2 transition-colors", open ? "text-gold" : "text-gray-500")} />}
         <span className={cn("truncate", !selected && "text-gray-500")}>{selected ? selected.label : placeholder}</span>

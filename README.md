@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# নান্দনিক
 
-## Getting Started
+A Bangla online shop with cash on delivery: Next.js 16 and Supabase.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # fill in the values
+npm run db:migrate           # creates or updates the database
+npm run db:seed              # starting products; never changes existing ones
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Make the first admin: register on the site, then `npm run make-admin -- <email>`. The admin panel is at `/admin`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To look around with sample orders, messages, offers, reviews and newsletter emails: `npm run demo -- add` (prints an admin login). `npm run demo -- clean` removes all of it and returns the stock. Never use it on a shop that is open.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Check it
 
-## Learn More
+| Command | What it does |
+|---|---|
+| `npm test` | Unit and component tests |
+| `npm run test:db` | Database rules and functions. Uses the database in `.env.local`; almost everything is rolled back, and the one test that cannot be cleans up after itself |
+| `npm run lint`, `npx tsc --noEmit`, `npm run build` | Style, types, production build |
 
-To learn more about Next.js, take a look at the following resources:
+## Where things are
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/app/(store)`: the shop. `src/app/admin`: the admin panel.
+- `src/lib/actions`, `src/lib/auth`: what customers can do. `src/lib/admin`: what only the admin can do; every function checks first.
+- `supabase/migrations`: tables, access rules and database functions. Orders, stock and prices change only through these functions. Add a new numbered file; never edit one that has run.
+- `src/lib/email`: code and order emails.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Going live: [docs/launch.md](docs/launch.md).

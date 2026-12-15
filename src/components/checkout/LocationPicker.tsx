@@ -7,6 +7,7 @@ import { FormField } from "@/components/ui/FormField";
 import { DISTRICTS, DISTRICT_EN } from "@/data/districts";
 import { UPAZILAS } from "@/data/upazilas";
 import { getDeliveryCharge } from "@/lib/utils/delivery";
+import type { StoreSettings } from "@/types";
 import { formatPrice } from "@/lib/utils/format";
 
 interface Props {
@@ -17,15 +18,15 @@ interface Props {
   onUpazilaChange: (v: string) => void;
   districtError?: string;
   upazilaError?: string;
-  /** Show each district's delivery charge in the list. */
-  showCharges?: boolean;
+  /** With these, each district shows its delivery charge in the list. */
+  charges?: StoreSettings["deliveryCharge"];
 }
 
 /** District + upazila/thana pickers: searchable in Bangla or English, upazila limited to the chosen district. */
-export function LocationPicker({ district, upazila, onDistrictChange, onUpazilaChange, districtError, upazilaError, showCharges }: Props) {
+export function LocationPicker({ district, upazila, onDistrictChange, onUpazilaChange, districtError, upazilaError, charges }: Props) {
   const districtOptions = useMemo<ComboOption[]>(
-    () => DISTRICTS.map((d) => ({ value: d, label: d, keywords: DISTRICT_EN[d], hint: showCharges ? formatPrice(getDeliveryCharge(d)) : undefined })),
-    [showCharges],
+    () => DISTRICTS.map((d) => ({ value: d, label: d, keywords: DISTRICT_EN[d], hint: charges ? formatPrice(getDeliveryCharge(d, charges)) : undefined })),
+    [charges],
   );
   const upazilaOptions = useMemo<ComboOption[]>(
     () => (UPAZILAS[district] ?? []).map(([bn, en, kind]) => ({ value: bn, label: bn, keywords: en, hint: kind === "city" ? "সিটি" : undefined })),

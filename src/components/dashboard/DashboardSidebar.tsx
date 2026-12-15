@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Headset, UserRound } from "lucide-react";
-import { STORE } from "@/config/store";
+import { useShop } from "@/lib/shop-data";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { useProfileStore } from "@/store/profile";
 
-/** Who this dashboard belongs to (phase 1: the saved profile on this device). */
+/** Who this dashboard belongs to. */
 export function ProfileCard() {
   const hydrated = useHydrated();
   const profile = useProfileStore((s) => s.profile);
@@ -40,12 +40,13 @@ export function ProfileCard() {
 }
 
 export function HelpCard() {
+  const { phone } = useShop().settings;
   return (
     <div className="hidden rounded-xl bg-cream p-5 ring-1 ring-gold/20 lg:block">
       <Headset className="text-gold h-6 w-6" />
       <p className="text-navy mt-2 font-semibold">সাহায্য লাগবে?</p>
       <p className="mt-1 text-sm text-gray-600">অর্ডার নিয়ে যেকোনো প্রশ্নে কল করুন</p>
-      <a href={`tel:${STORE.phone}`} className="text-navy font-latin mt-2 block font-bold">{STORE.phone}</a>
+      {phone && <a href={`tel:${phone}`} className="text-navy font-latin mt-2 block font-bold">{phone}</a>}
       <Link href="/contact" className="text-navy hover:text-gold mt-2 inline-block text-sm font-semibold">যোগাযোগ পেজ →</Link>
     </div>
   );

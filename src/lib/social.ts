@@ -1,4 +1,3 @@
-import { STORE } from "@/config/store";
 import { normalizePhone } from "@/lib/utils/phone";
 
 interface SocialConfig {
@@ -7,7 +6,7 @@ interface SocialConfig {
 }
 
 /** Chat and social links built from the shop settings; anything left empty comes back null / false. */
-export function socialLinks(cfg: SocialConfig = STORE.social, phone: string = STORE.phone) {
+export function socialLinks(cfg: SocialConfig, phone: string) {
   const wa = cfg.whatsapp.trim() ? normalizePhone(cfg.whatsapp) : "";
   const page = cfg.facebookPage.trim();
   const tel = phone.trim() ? normalizePhone(phone) || phone.trim() : "";

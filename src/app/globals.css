@@ -57,6 +57,15 @@ body {
   display: none;
 }
 
+/* No browser-drawn parts: thin scrollbars, plain search boxes, fields that grow with their text. */
+* { scrollbar-width: thin; scrollbar-color: rgb(22 36 58 / 0.22) transparent; }
+input[type="search"]::-webkit-search-cancel-button, input[type="search"]::-webkit-search-decoration { display: none; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+textarea { resize: none; field-sizing: content; }
+input:-webkit-autofill, textarea:-webkit-autofill { -webkit-text-fill-color: var(--color-ink); box-shadow: 0 0 0 100px #fff inset; }
+::selection { background: rgb(176 138 69 / 0.28); }
+button:not(:disabled), [role="button"], [role="option"] { cursor: pointer; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -75,7 +84,8 @@ body {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
-.animate-page-in { animation: page-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Not "both": an animation that stays in force would hold fixed sheets inside the page. */
+.animate-page-in { animation: page-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 
 /* PageHero text stagger. */
 @keyframes rise-in {
@@ -84,8 +94,25 @@ body {
 }
 .animate-rise { animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+/* Starts half visible: it takes the place of a skeleton, so it must not go through an empty page. */
+@keyframes row-in { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.animate-row { animation: row-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+.animate-pop { animation: pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes bar-in { from { transform: scaleY(0); } to { transform: none; } }
+.animate-bar { animation: bar-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; transform-origin: bottom; }
+/* The title stays still, because the skeleton already showed it. */
+.stagger > :not(header) { animation: row-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* Skeletons (components/ui/Bone.tsx): one light passes over each shape. */
+.bone { position: relative; overflow: hidden; background: #e4e7ec; }
+.bone::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent); animation: bone 1.5s ease-in-out infinite; }
+@keyframes bone { to { transform: translateX(100%); } }
+.bone-line { display: flex; align-items: center; }
+.bone-line::before { content: "\200b"; }
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-page-in, .animate-rise { animation: none; }
+  .animate-page-in, .animate-rise, .animate-row, .animate-pop, .animate-bar, .stagger > *, .bone::after { animation: none; }
 }
 
 /* Review wall (CustomerReviews): seamless loops over a duplicated list; pause on hover. */
@@ -104,4 +131,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .marquee-up, .marquee-down, .marquee-x { animation: none; }
   .review-progress { animation: none; transform: scaleX(1); }
+}
+
+/* Hero: header (116px) + banner + dots (38px) fit one screen. The text is part of the picture, so it is cropped
+   to 2.05:1 at most; on shorter screens the banner gets narrower and its sides fade into its edge colours. */
+@media (min-width: 768px) {
+  .hero-frame {
+    --hero-room: max(100svh - 154px, 300px);
+    aspect-ratio: auto;
+    height: min(56.25vw, var(--hero-room), 945px);
+    max-width: min(1680px, var(--hero-room) * 2.05);
+    mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  }
 }

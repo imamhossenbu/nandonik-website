@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/utils/format";
 import type { Order, OrderStatus } from "@/types";
 import { ORDER_STEPS, stepIndex } from "./status";
 
-export function OrderTimeline({ status, history }: { status: OrderStatus; history: Order["statusHistory"] }) {
+export function OrderTimeline({ status, history, brief }: { status: OrderStatus; history: Order["statusHistory"]; /** Without the sentences written for the buyer. */ brief?: boolean }) {
   const reduce = useReducedMotion();
 
   if (status === "cancelled") {
@@ -74,7 +74,7 @@ export function OrderTimeline({ status, history }: { status: OrderStatus; histor
               </span>
               <div className="min-w-0 pt-1 md:pt-0">
                 <p className={cn("text-sm font-semibold", state === "todo" ? "text-gray-500" : "text-navy")}>{step.label}</p>
-                <p className="text-xs text-gray-600">{step.desc}</p>
+                {!brief && <p className="text-xs text-gray-600">{step.desc}</p>}
                 {at && <p className="mt-0.5 text-xs text-gray-500">{formatDate(at, true)}</p>}
               </div>
             </motion.li>

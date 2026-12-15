@@ -11,9 +11,8 @@ import { formatNumber } from "@/lib/utils/format";
 
 const DURATION = 6000;
 const pad = (n: number) => String(n).padStart(2, "0");
-/** 16:9, full width up to 1680px, centred; on wider screens the sides fade into the banner's edge colours. */
-const frame =
-  "relative mx-auto aspect-[16/9] w-full max-w-[1680px] overflow-hidden min-[1680px]:[mask-image:linear-gradient(90deg,transparent,#000_3%,#000_97%,transparent)]";
+/** 16:9 on phones; from tablets up never taller than the screen below the header (sizes in globals.css). */
+const frame = "hero-frame relative mx-auto aspect-[16/9] w-full overflow-hidden";
 
 /** Next banner flies in from the side it is coming from (tilted, blurred, a little small); the old one sinks back. */
 const variants = {
@@ -31,7 +30,7 @@ function Banner({ slide, priority, zoom }: { slide: HeroSlide; priority: boolean
         animate={{ scale: 1 }}
         transition={{ duration: DURATION / 1000 + 1, ease: "easeOut" }}
       >
-        <Image src={slide.image} alt={slide.alt} fill priority={priority} sizes="(min-width: 1680px) 1680px, 100vw" className="object-cover" />
+        <Image src={slide.image} alt={slide.alt} fill priority={priority} sizes="(min-width: 1680px) 1680px, 100vw" className="object-cover object-[50%_40%]" />
       </motion.div>
     </Link>
   );
@@ -40,16 +39,15 @@ function Banner({ slide, priority, zoom }: { slide: HeroSlide; priority: boolean
 export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   const reduce = useReducedMotion();
   const [[index, dir], setState] = useState<[number, number]>([0, 1]);
-  const [paused, setPaused] = useState(false);
   const count = slides.length;
   const go = (to: number, d?: number) => setState(([cur]) => [((to % count) + count) % count, d ?? (to >= cur ? 1 : -1)]);
   const slide = slides[index];
 
   useEffect(() => {
-    if (paused || count < 2) return;
+    if (count < 2) return;
     const t = setTimeout(() => setState(([cur]) => [(cur + 1) % count, 1]), DURATION);
     return () => clearTimeout(t);
-  }, [index, paused, count]);
+  }, [index, count]);
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (info.offset.x < -60 || info.velocity.x < -400) go(index + 1, 1);
@@ -58,7 +56,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
 
   return (
     <section aria-roledescription="carousel" aria-label="অফার ব্যানার" className="w-full">
-      <div className="group relative" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div className="group relative">
         {/* Side fill for screens wider than the banner, in the active banner's edge colours */}
         <div aria-hidden className="absolute inset-0 flex">
           <motion.div className="flex-1" initial={false} animate={{ backgroundColor: slide.edges[0] }} transition={{ duration: 0.8 }} />
@@ -129,7 +127,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                 aria-label={`স্লাইড ${formatNumber(i + 1)}`}
                 aria-current={index === i}
                 onClick={() => go(i)}
-                className={cn("relative h-1 overflow-hidden rounded-full bg-black/10 transition-all duration-500", index === i ? "w-12" : "w-6 hover:bg-black/20", paused && "review-paused")}
+                className={cn("relative h-1 overflow-hidden rounded-full bg-black/10 transition-all duration-500", index === i ? "w-12" : "w-6 hover:bg-black/20")}
               >
                 {index === i && <span key={index} className="review-progress bg-ink absolute inset-0 rounded-full" style={{ animationDuration: `${DURATION}ms` }} />}
               </button>

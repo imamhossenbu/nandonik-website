@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/account", useSearchParams: () => new URLSearchParams() }));
 
-import AccountPage from "@/app/account/page";
+import AccountPage from "@/app/(store)/account/page";
 
 describe("account page", () => {
   it("compares ordering as a guest with having an account, on every screen size", () => {

@@ -18,7 +18,7 @@ describe("offer deals", () => {
 describe("OfferSection", () => {
   it("shows the offer banner, the top deal and the other deals", () => {
     const deals = offerDeals(PRODUCTS);
-    render(<OfferSection products={PRODUCTS} endsAt={null} />);
+    render(<OfferSection products={PRODUCTS} />);
     expect(screen.getByRole("link", { name: /নিত্যপ্রয়োজনীয় সব পণ্য একসাথে/ })).toHaveAttribute("href", "/shop?sort=discount");
     const top = screen.getByTestId("top-deal");
     expect(top).toHaveTextContent(deals[0].name);
@@ -27,21 +27,38 @@ describe("OfferSection", () => {
     expect(screen.queryByTestId("offer-countdown")).not.toBeInTheDocument();
   });
 
-  it("counts down to the end date when the owner sets one", () => {
+  const timed = (countdown: boolean) => {
+    const last = offerDeals(PRODUCTS).at(-1)!;
+    return PRODUCTS.map((p) => (p.id === last.id ? { ...p, offer: { endsAt: "2026-12-16T12:30:15Z", countdown } } : p));
+  };
+  const at = (time: string) => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-12-14T10:00:00Z"));
-    render(<OfferSection products={PRODUCTS} endsAt="2026-12-16T12:30:15Z" />);
+    vi.setSystemTime(new Date(time));
+  };
+
+  it("puts a timed offer first and counts down to its end", () => {
+    at("2026-12-14T10:00:00Z");
+    const products = timed(true);
+    render(<OfferSection products={products} />);
     act(() => vi.advanceTimersByTime(1000));
-    const c = screen.getByTestId("offer-countdown");
-    expect(c).toHaveTextContent("2দিন");
-    expect(c).toHaveTextContent("02:30:14");
+    const top = screen.getByTestId("top-deal");
+    expect(top).toHaveTextContent(products.find((p) => p.offer)!.name);
+    expect(within(top).getByRole("timer")).toHaveTextContent("2দিন02ঘণ্টা30মিনিট14সেকেন্ড");
+  });
+
+  it("shows no countdown when the owner switched it off", () => {
+    at("2026-12-14T10:00:00Z");
+    render(<OfferSection products={timed(false)} />);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.queryByRole("timer")).not.toBeInTheDocument();
   });
 
   it("hides the countdown once the offer has ended", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-12-20T10:00:00Z"));
-    render(<OfferSection products={PRODUCTS} endsAt="2026-12-16T12:30:15Z" />);
-    act(() => vi.advanceTimersByTime(1000));
-    expect(screen.queryByTestId("offer-countdown")).not.toBeInTheDocument();
+    at("2026-12-16T12:30:14Z");
+    render(<OfferSection products={timed(true)} />);
+    act(() => vi.advanceTimersByTime(0));
+    expect(screen.getByRole("timer")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.queryByRole("timer")).not.toBeInTheDocument();
   });
 });

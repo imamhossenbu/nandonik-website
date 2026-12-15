@@ -1,5 +1,3 @@
-import { CATEGORIES } from "@/data/categories";
-import { PRODUCTS } from "@/data/products";
 import { searchCategories, searchProducts } from "@/lib/utils/search";
 import type { Category, Product } from "@/types";
 
@@ -9,13 +7,10 @@ export interface Suggestions {
   total: number;
 }
 
-/**
- * Instant suggestions for the header search box. Phase 1 searches the bundled catalogue
- * synchronously (no artificial delay, it runs on every keystroke); phase 2 swaps in a Supabase RPC.
- */
-export function getSearchSuggestions(q: string, limit = 6): Suggestions {
-  const products = searchProducts(PRODUCTS, CATEGORIES, q);
-  return { products: products.slice(0, limit), categories: searchCategories(CATEGORIES, q), total: products.length };
+/** Instant suggestions for the search box. Runs in the browser on every keystroke, over the loaded catalogue. */
+export function getSearchSuggestions({ products, categories }: { products: Product[]; categories: Category[] }, q: string, limit = 6): Suggestions {
+  const found = searchProducts(products, categories, q);
+  return { products: found.slice(0, limit), categories: searchCategories(categories, q), total: found.length };
 }
 
 export const POPULAR_SEARCHES = ["আতর", "মধু", "ছাতা", "মিনি ফ্যান"];

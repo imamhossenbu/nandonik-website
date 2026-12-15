@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 const success = vi.fn();
 vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: (m: string) => success(m), error: vi.fn() }) }));
-vi.mock("@/lib/utils/delay", () => ({ delay: () => Promise.resolve() }));
+const send = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/actions/contact", () => ({ sendContactMessage: send }));
 
 import { ContactForm } from "@/components/info/ContactForm";
 
@@ -17,6 +18,7 @@ describe("ContactForm", () => {
   });
 
   it("sends a valid message and clears the form", async () => {
+    send.mockResolvedValue({ ok: true, data: null });
     render(<ContactForm />);
     fireEvent.change(screen.getByLabelText("আপনার নাম"), { target: { value: "রহিম উদ্দিন" } });
     fireEvent.change(screen.getByLabelText("মোবাইল নম্বর"), { target: { value: "01712345678" } });
@@ -31,5 +33,18 @@ describe("ContactForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /বার্তা পাঠান/ }));
     await waitFor(() => expect(success).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByLabelText("বার্তা")).toHaveValue(""));
+  });
+
+  it("keeps the message and says so when it was not saved", async () => {
+    success.mockReset();
+    send.mockResolvedValue({ ok: false, error: "বার্তা পাঠানো যায়নি" });
+    render(<ContactForm />);
+    fireEvent.change(screen.getByLabelText("আপনার নাম"), { target: { value: "রহিম উদ্দিন" } });
+    fireEvent.change(screen.getByLabelText("মোবাইল নম্বর"), { target: { value: "০১৭১২৩৪৫৬৭৮" } });
+    fireEvent.change(screen.getByLabelText("বার্তা"), { target: { value: "আমার অর্ডার কবে আসবে জানতে চাই" } });
+    fireEvent.click(screen.getByRole("button", { name: /বার্তা পাঠান/ }));
+    expect(await screen.findByText("বার্তা পাঠানো যায়নি")).toBeInTheDocument();
+    expect(screen.getByLabelText("বার্তা")).toHaveValue("আমার অর্ডার কবে আসবে জানতে চাই");
+    expect(success).not.toHaveBeenCalled();
   });
 });

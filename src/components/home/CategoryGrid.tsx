@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { Bone } from "@/components/ui/Bone";
 import { getCategories } from "@/lib/api/categories";
 import { getProducts } from "@/lib/api/products";
 import { getDisplayPrice } from "@/lib/utils/catalog";
@@ -32,7 +33,8 @@ const TILE = [
   "col-span-1 aspect-square lg:aspect-auto",
   "col-span-2 aspect-[16/9] lg:col-span-1 lg:aspect-auto",
 ];
-const gridCls = "grid grid-cols-2 gap-3 sm:gap-4 lg:h-[560px] lg:grid-cols-4 lg:grid-rows-2";
+const EXTRA_TILE = "col-span-1 aspect-square lg:aspect-auto";
+const gridCls = "grid grid-cols-2 gap-3 sm:gap-4 lg:auto-rows-[272px] lg:grid-cols-4";
 
 export async function CategoryGrid() {
   const [categories, products] = await Promise.all([getCategories(), getProducts()]);
@@ -46,7 +48,7 @@ export async function CategoryGrid() {
           <Link
             key={c.id}
             href={`/category/${c.slug}`}
-            className={cn("group bg-surface relative overflow-hidden rounded-xl", TILE[i % TILE.length])}
+            className={cn("group bg-surface relative overflow-hidden rounded-xl", TILE[i] ?? EXTRA_TILE)}
           >
             <Image
               src={c.image}
@@ -80,7 +82,7 @@ export function CategoryGridSkeleton() {
   return (
     <div className={gridCls} aria-hidden>
       {TILE.map((cls, i) => (
-        <div key={i} className={cn("animate-pulse rounded-xl bg-gray-200/70", cls)} />
+        <div key={i} className={cn("relative overflow-hidden rounded-xl", cls)}><Bone className="absolute inset-0 h-full" /><div className="absolute bottom-5 left-5 space-y-2"><span className="block h-5 w-20 rounded-md bg-white/70" /><span className="block h-3 w-32 rounded-md bg-white/60" /></div></div>
       ))}
     </div>
   );

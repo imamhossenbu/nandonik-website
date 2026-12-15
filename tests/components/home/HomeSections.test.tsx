@@ -42,6 +42,6 @@ describe("home sections", () => {
   it("CTA leads to the shop and to order tracking", () => {
     render(<HomeCta />);
     expect(screen.getByRole("link", { name: /এখনই শপিং করুন/ })).toHaveAttribute("href", "/shop");
-    expect(screen.getByRole("link", { name: /অর্ডার ট্র্যাক করুন/ })).toHaveAttribute("href", "/dashboard/track");
+    expect(screen.getByRole("link", { name: /অর্ডার ট্র্যাক করুন/ })).toHaveAttribute("href", "/order/track");
   });
 });

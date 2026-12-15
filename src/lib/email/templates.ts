@@ -6,7 +6,7 @@ const FONT = "'Anek Bangla','Noto Sans Bengali','Hind Siliguri',-apple-system,'S
 export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** Shared frame. Tables and inline styles only: Gmail and Outlook drop most other CSS. */
-export function layout({ preview, title, body }: { preview: string; title: string; body: string }) {
+export function layout({ preview, title, body, footer = "এই ইমেইল নান্দনিক থেকে নিজে নিজে পাঠানো হয়েছে।" }: { preview: string; title: string; body: string; footer?: string }) {
   return `<!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${title}</title></head>
 <body style="margin:0;padding:0;background:#f3f6f9;font-family:${FONT};color:#1e3a5f">
@@ -22,7 +22,7 @@ export function layout({ preview, title, body }: { preview: string; title: strin
 <h1 style="margin:0 0 10px;font-size:22px;line-height:1.4;font-weight:700;color:#1e3a5f">${title}</h1>
 ${body}
 </td></tr></table>
-<p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:#6b7a8c">এই ইমেইল নান্দনিক থেকে নিজে নিজে পাঠানো হয়েছে।</p>
+<p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:#6b7a8c">${footer}</p>
 </td></tr></table></body></html>`;
 }
 
@@ -96,5 +96,45 @@ export function reviewRequestMail(to: string, o: { customerName: string; orderNu
     subject: `${title} — অর্ডার ${o.orderNumber}`,
     text: `${title}\n\n${intro}\n\n${products.map((x) => `${x.name}\n${x.url}`).join("\n\n")}\n\n${help}`,
     html: layout({ preview: "এক মিনিটে আপনার মতামত লিখুন", title, body: p(escapeHtml(intro)) + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;color:#1e3a5f">${products.map(row).join("")}</table>` + p(help, "#6b7a8c") }),
+  };
+}
+
+export interface MailProduct {
+  name: string;
+  slug: string;
+  image: string;
+  price: number;
+  oldPrice?: number;
+  /** Sizes cost different amounts; this is the lowest. */
+  from?: boolean;
+}
+
+/** Links that were typed become links; everything else stays plain text. */
+const linked = (text: string) => escapeHtml(text).replace(/https?:\/\/[^\s<]+[^\s<.,!?;:)।]/g, (url) => `<a href="${url}" style="color:#1e3a5f;font-weight:700">${url}</a>`);
+
+/** What the owner wrote to the newsletter list. `site` is empty only in the preview. */
+export function newsletterMail(to: string, letter: { subject: string; body: string }, products: MailProduct[], site: string, leaveUrl: string): Mail {
+  const paragraphs = letter.body.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const cell = (x: MailProduct, i: number) => {
+    const url = escapeHtml(`${site}/product/${x.slug}`);
+    const src = escapeHtml(/^https?:/.test(x.image) ? x.image : site + x.image);
+    const price = `${x.from ? "শুরু " : ""}<strong style="color:#1e3a5f;font-size:16px">${money(x.price)}</strong>${x.oldPrice ? ` <s style="color:#8a97a6;font-size:13px">${money(x.oldPrice)}</s>` : ""}`;
+    return `<td width="50%" valign="top" style="padding:6px ${i ? "0 6px 6px" : "6px 6px 0"}"><a href="${url}" style="text-decoration:none;color:#1e3a5f"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #edf1f5;border-radius:12px;overflow:hidden">${
+      // Email apps cannot show SVG pictures.
+      x.image && !/\.svg$/i.test(x.image) ? `<tr><td><img src="${src}" width="200" alt="${escapeHtml(x.name)}" style="display:block;width:100%;height:170px;object-fit:cover;border:0"></td></tr>` : ""
+    }<tr><td style="padding:12px;font-size:14px;line-height:1.5">${escapeHtml(x.name)}<br>${price}</td></tr></table></a></td>`;
+  };
+  const rows = Array.from({ length: Math.ceil(products.length / 2) }, (_, i) => products.slice(i * 2, i * 2 + 2));
+  const shop = `${site}/shop`;
+  const body =
+    paragraphs.map((x) => p(linked(x).replace(/\n/g, "<br>"))).join("") +
+    (rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;table-layout:fixed">${rows.map((r) => `<tr>${r.map(cell).join("")}${r.length === 1 ? '<td width="50%"></td>' : ""}</tr>`).join("")}</table>` : "") +
+    `<p style="margin:12px 0 0;text-align:center"><a href="${escapeHtml(shop)}" style="display:inline-block;background:#1e3a5f;color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:13px 28px;border-radius:12px">দোকান দেখুন</a></p>`;
+  const why = "আপনি নান্দনিকের ওয়েবসাইটে খবর পেতে ইমেইল দিয়েছিলেন।";
+  return {
+    to,
+    subject: letter.subject,
+    text: `${paragraphs.join("\n\n")}\n\n${products.map((x) => `${x.name}: ${money(x.price)}\n${site}/product/${x.slug}`).join("\n\n")}${products.length ? "\n\n" : ""}দোকান: ${shop}\n\n${why}\nআর ইমেইল চাই না: ${leaveUrl}`,
+    html: layout({ preview: escapeHtml(paragraphs[0]?.slice(0, 120) ?? ""), title: escapeHtml(letter.subject), body, footer: `${why}<br><a href="${escapeHtml(leaveUrl)}" style="color:#6b7a8c;text-decoration:underline">আর ইমেইল চাই না</a>` }),
   };
 }

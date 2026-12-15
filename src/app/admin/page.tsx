@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Banknote, Clock3, PackageMinus, ReceiptText } from "lucide-react";
@@ -24,6 +25,8 @@ const Thumb = ({ src }: { src: string }) => (
 
 async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
   const sp = await searchParams;
+  // The clock is read below: not before the page is really asked for.
+  await io();
   // eslint-disable-next-line react-hooks/purity -- rendered once per request, after the address was read
   const period = toPeriod({ from: one(sp.from), to: one(sp.to) }, Date.now());
   const { from, to, days } = period;

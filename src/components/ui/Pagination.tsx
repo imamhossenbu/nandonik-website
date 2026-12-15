@@ -21,7 +21,7 @@ interface Props {
   className?: string;
 }
 
-const base = "grid h-10 min-w-10 place-items-center rounded-xl px-2 text-sm font-medium tabular-nums transition active:scale-95";
+const base = "grid h-9 min-w-9 place-items-center rounded-xl px-1.5 sm:h-10 sm:min-w-10 sm:px-2 text-sm font-medium tabular-nums transition active:scale-95";
 
 export function Pagination({ page, pages, href, onPage, className }: Props) {
   if (pages <= 1) return null;
@@ -33,7 +33,7 @@ export function Pagination({ page, pages, href, onPage, className }: Props) {
   const arrow = (n: number, label: string, icon: React.ReactNode) => (n < 1 || n > pages ? <span aria-hidden className={cn(base, "text-muted opacity-35 ring-1 ring-black/10")}>{icon}</span> : item(n, label, icon, plain));
   return (
     <nav aria-label="পৃষ্ঠা" className={className}>
-      <ul className="flex flex-wrap items-center justify-center gap-1.5">
+      <ul className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
         <li>{arrow(page - 1, "আগের পৃষ্ঠা", <ChevronLeft className="h-4 w-4" />)}</li>
         {pageNumbers(page, pages).map((n, i) => <li key={n ?? `gap-${i}`}>{n === null ? <span className="text-muted px-1">…</span> : item(n, `পৃষ্ঠা ${formatNumber(n)}`, formatNumber(n), n === page ? "bg-navy text-white" : plain, n === page)}</li>)}
         <li>{arrow(page + 1, "পরের পৃষ্ঠা", <ChevronRight className="h-4 w-4" />)}</li>

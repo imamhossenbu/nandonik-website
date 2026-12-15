@@ -105,3 +105,15 @@ body {
   .marquee-up, .marquee-down, .marquee-x { animation: none; }
   .review-progress { animation: none; transform: scaleX(1); }
 }
+
+/* Hero: header (116px) + banner + dots (38px) fit one screen. The text is part of the picture, so it is cropped
+   to 2.05:1 at most; on shorter screens the banner gets narrower and its sides fade into its edge colours. */
+@media (min-width: 768px) {
+  .hero-frame {
+    --hero-room: max(100svh - 154px, 300px);
+    aspect-ratio: auto;
+    height: min(56.25vw, var(--hero-room), 945px);
+    max-width: min(1680px, var(--hero-room) * 2.05);
+    mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  }
+}

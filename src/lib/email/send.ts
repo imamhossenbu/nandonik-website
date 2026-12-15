@@ -15,7 +15,8 @@ export async function sendMail(mail: Mail): Promise<void> {
   const transport = nodemailer.createTransport({
     host: SMTP_HOST,
     port,
-    secure: port === 465,
+    // 587 and 25 start in plain text and upgrade (requireTLS); every other port is TLS from the start.
+    secure: port !== 587 && port !== 25,
     requireTLS: true,
     auth: { user: SMTP_USER, pass: SMTP_PASS },
     connectionTimeout: 10_000,

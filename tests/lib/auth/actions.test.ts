@@ -57,6 +57,16 @@ describe("register", () => {
     expect(h.updateUserById).toHaveBeenCalledWith("u1", expect.objectContaining({ password: "secret12" }));
   });
 
+  it("emails a code made after the password was stored, because storing it cancels earlier codes", async () => {
+    let code = 100000;
+    let live = "";
+    h.generateLink.mockImplementation(async () => ({ data: { user: { id: "u1" }, properties: { email_otp: (live = String(++code)) } }, error: null }));
+    h.updateUserById.mockImplementation(async () => ((live = ""), { error: null }));
+    await register(form);
+    expect(live).not.toBe("");
+    expect(h.mail.mock.calls[0][0].subject).toContain(live);
+  });
+
   it("answers the same for an email that already has an account, and tells its owner", async () => {
     h.generateLink.mockResolvedValue({ data: null, error: { code: "email_exists" } });
     expect(await register(form)).toEqual({ ok: true, data: { step: "code", email: "rahim@example.com" } });

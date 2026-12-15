@@ -31,8 +31,9 @@ async function sendSignupCode(v: { email: string; password: string; name?: strin
   if (refused) return fail(refused);
   const metadata = v.name ? { name: v.name, phone: v.phone } : undefined;
   const auth = adminClient().auth.admin;
+  const newCode = () => auth.generateLink({ type: "signup", email: v.email, password: v.password, options: { data: metadata } });
   try {
-    const { data, error } = await auth.generateLink({ type: "signup", email: v.email, password: v.password, options: { data: metadata } });
+    const { data, error } = await newCode();
     if (error?.code === "email_exists") {
       await sendMail(existingAccountMail(v.email));
     } else if (error || !data.user) {
@@ -41,7 +42,10 @@ async function sendSignupCode(v: { email: string; password: string; name?: strin
       // For an email that registered before but never entered its code, Supabase keeps the old details.
       const updated = await auth.updateUserById(data.user.id, { password: v.password, ...(metadata && { user_metadata: metadata }) });
       if (updated.error) throw updated.error;
-      await sendMail(signupCodeMail(v.email, data.properties.email_otp));
+      // Storing a password cancels the code made above, so email a fresh one.
+      const fresh = await newCode();
+      if (fresh.error) throw fresh.error;
+      await sendMail(signupCodeMail(v.email, fresh.data.properties.email_otp));
     }
     return done({ step: "code", email: v.email });
   } catch (e) {

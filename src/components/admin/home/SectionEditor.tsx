@@ -162,6 +162,7 @@ function List({ f, path, items, tools, onChange }: ListProps) {
   return (
     <div>
       <p className="text-navy mb-2 text-sm font-semibold">{f.label} <span className="text-muted font-normal">{formatNumber(items.length)}টি</span></p>
+      {f.hint && <p className="text-muted -mt-1 mb-2 text-xs">{f.hint}</p>}
       <Reorder.Group axis="y" aria-label={f.label} values={items.map((x) => x._k)} onReorder={(keys: string[]) => arrange((list) => keys.map((k) => list.find((x) => x._k === k)!))} className="space-y-2.5">
         <AnimatePresence initial={false}>
           {items.map((item, i) => (

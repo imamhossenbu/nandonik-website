@@ -21,9 +21,11 @@ const RELATED: Partial<Record<SectionKey, { href: string; text: string }>> = {
   reviews: { href: "/admin/reviews", text: "রিভিউ অনুমোদন করুন" },
   newsletter: { href: "/admin/newsletter", text: "ইমেইলের তালিকা দেখুন" },
   faq: { href: "/admin/settings", text: "ডেলিভারি চার্জ বদলান" },
+  aboutPage: { href: "/admin/categories", text: "ক্যাটাগরির ছবি বদলান" },
+  returnPage: { href: "/admin/home/returnFaq", text: "এই পাতার প্রশ্ন ও উত্তর বদলান" },
   site: { href: "/admin/settings", text: "ফোন, ঠিকানা ও Facebook বদলান" },
 };
-const SHOWN_AT: Partial<Record<SectionKey, string>> = { contactFaq: "/contact", returnFaq: "/return-policy" };
+const SHOWN_AT: Partial<Record<SectionKey, string>> = { aboutPage: "/about", returnPage: "/return-policy", contactFaq: "/contact", returnFaq: "/return-policy" };
 
 async function Section({ params }: { params: PageProps<"/admin/home/[section]">["params"] }) {
   const { section } = await params;

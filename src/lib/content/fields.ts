@@ -2,7 +2,7 @@ import { z } from "zod";
 import { imageField } from "@/lib/validation/image";
 import type { SiteContent } from "./defaults";
 
-export const ICON_NAMES = { truck: "ট্রাক", badge: "গ্যারান্টি", return: "ফেরত", zap: "দ্রুত", bag: "ব্যাগ", phone: "ফোন", hand: "টাকা", gift: "উপহার", shield: "নিরাপদ", clock: "সময়", heart: "ভালোবাসা", star: "তারা", leaf: "প্রাকৃতিক", box: "প্যাকেট", chat: "কথা", pin: "ঠিকানা" } as const;
+export const ICON_NAMES = { truck: "ট্রাক", badge: "গ্যারান্টি", return: "ফেরত", zap: "দ্রুত", bag: "ব্যাগ", phone: "ফোন", hand: "টাকা", gift: "উপহার", shield: "নিরাপদ", clock: "সময়", heart: "ভালোবাসা", star: "তারা", leaf: "প্রাকৃতিক", box: "প্যাকেট", chat: "কথা", pin: "ঠিকানা", camera: "ক্যামেরা", calendar: "তারিখ" } as const;
 export type IconName = keyof typeof ICON_NAMES;
 
 interface Base {
@@ -36,6 +36,14 @@ const questions: ContentField = {
   kind: "list", name: "items", label: "প্রশ্ন ও উত্তর", item: "প্রশ্ন", title: "q", min: 1, maxItems: 20,
   fields: [text("q", "প্রশ্ন", 160, { placeholder: "যেমন: ডেলিভারি চার্জ কত?" }), area("a", "উত্তর", 1000, { placeholder: "ক্রেতাকে যেভাবে বলতেন, সেভাবেই লিখুন", hint: CHARGES })],
 };
+
+const intro = area("intro", "শিরোনামের নিচের লেখা", 300, { placeholder: "এক বা দুই লাইনে পাতার কথা" });
+const EMPTY = "সব মুছে দিলে এই অংশটি দেখাবে না";
+const points = (name: string, label: string, item: string, maxItems: number, hint?: string): ContentField => ({
+  kind: "list", name, label, item, title: "title", min: 0, maxItems,
+  fields: [{ kind: "icon", name: "icon", label: "আইকন" }, text("title", "শিরোনাম", 60, { placeholder: "অল্প কথায়" }), area("text", "লেখা", 300, { placeholder: "এক বা দুই লাইনে", hint })],
+});
+const lines = (name: string, label: string): ContentField => ({ kind: "list", name, label, item: "লাইন", title: "text", min: 1, maxItems: 12, fields: [text("text", "লেখা", 200, { placeholder: "একটি কারণ" })] });
 
 export const SECTIONS = {
   hero: {
@@ -87,6 +95,46 @@ export const SECTIONS = {
   newsletter: { name: "নিউজলেটার", about: "ইমেইল নেওয়ার বাক্স", fields: [title, area("text", "লেখা", 250, { placeholder: "ইমেইল দিলে কী পাবেন" }), text("placeholder", "বাক্সের ভেতরের হালকা লেখা", 60, { placeholder: "যেমন: আপনার ইমেইল" }), text("button", "বাটনের লেখা", 30, { placeholder: "যেমন: খবর চাই" })] },
   cta: { name: "শেষের ডাক", about: "পাতার নিচে কেনার বাটন", fields: [title, text("text", "লেখা", 200, { placeholder: "এক লাইনে" }), text("button", "প্রথম বাটন", 40, { placeholder: "যেমন: এখনই শপিং করুন" }), { kind: "link", name: "href", label: "প্রথম বাটন কোথায় যাবে" }, text("button2", "দ্বিতীয় বাটন", 40, { placeholder: "যেমন: অর্ডার ট্র্যাক করুন" }), { kind: "link", name: "href2", label: "দ্বিতীয় বাটন কোথায় যাবে" }] },
   site: { name: "ওপরের সরু লাইন ও ফুটার", about: "সব পাতায় থাকে", fields: [text("strip", "একেবারে ওপরের লাইন", 80, { placeholder: "যেমন: দেশজুড়ে ক্যাশ অন ডেলিভারি" }), area("about", "ফুটারে দোকানের পরিচয়", 250, { placeholder: "দোকান নিয়ে এক বা দুই লাইন" }), text("badge1", "ফুটারের প্রথম চিহ্ন", 30, { placeholder: "যেমন: ক্যাশ অন ডেলিভারি" }), text("badge2", "ফুটারের দ্বিতীয় চিহ্ন", 30, { placeholder: "যেমন: 100% কোয়ালিটি" })] },
+  aboutPage: {
+    name: "“আমাদের সম্পর্কে” পাতা",
+    about: "দোকানের গল্প আর পরিচয়। ছবিগুলো ক্যাটাগরির পাতা থেকে আসে",
+    fields: [
+      kicker, title, intro,
+      text("storyKicker", "গল্পের ওপরের ছোট লেখা", 60, { optional: true, placeholder: "যেমন: কেন নান্দনিক?" }),
+      text("storyTitle", "গল্পের শিরোনাম", 80, { placeholder: "যেমন: আমাদের গল্প" }),
+      area("story", "গল্প", 3000, { placeholder: "দোকানটা কীভাবে শুরু হলো, কাদের জন্য", hint: "ফাঁকা লাইন দিলে নতুন প্যারা হবে" }),
+      { kind: "list", name: "stats", label: "বড় সংখ্যা", item: "সংখ্যা", title: "label", min: 0, maxItems: 4, hint: EMPTY, fields: [text("value", "সংখ্যা", 20, { placeholder: "যেমন: 64", hint: "{categories} লিখলে সেখানে ক্যাটাগরির সংখ্যা বসে যাবে" }), text("label", "নিচের লেখা", 40, { placeholder: "যেমন: জেলায় ডেলিভারি" })] },
+      text("valuesTitle", "মূল্যবোধের শিরোনাম", 80, { placeholder: "যেমন: আমাদের মূল্যবোধ" }),
+      text("valuesSubtitle", "মূল্যবোধের ছোট লেখা", 160, { optional: true, placeholder: "এক লাইনে" }),
+      { ...points("values", "মূল্যবোধ", "মূল্যবোধ", 8), hint: EMPTY },
+      text("notesTitle", "ক্যাটাগরির শিরোনাম", 80, { placeholder: "যেমন: আমরা যা বিক্রি করি" }),
+      text("notesSubtitle", "ক্যাটাগরির ছোট লেখা", 160, { optional: true, placeholder: "এক লাইনে" }),
+      { kind: "list", name: "notes", label: "ক্যাটাগরি নিয়ে কথা", item: "কথা", title: "category", min: 0, maxItems: 20, hint: "সব ক্যাটাগরি নিজে থেকেই দেখায়, এখানে শুধু তাদের লেখা", fields: [{ kind: "category", name: "category", label: "ক্যাটাগরি" }, area("text", "লেখা", 200, { placeholder: "এই পণ্যগুলো কেমন", hint: "শুধু সত্যি কথা লিখুন, ক্রেতা এটা দেখেই ভরসা করেন" })] },
+      text("ctaTitle", "শেষের শিরোনাম", 80, { placeholder: "যেমন: আজই কেনাকাটা শুরু করুন" }),
+      text("ctaText", "শেষের লেখা", 200, { optional: true, placeholder: "এক লাইনে" }),
+      text("ctaButton", "বাটনের লেখা", 40, { placeholder: "যেমন: শপিং শুরু করুন" }),
+      { kind: "link", name: "ctaHref", label: "বাটন কোথায় যাবে" },
+    ],
+  },
+  returnPage: {
+    name: "“রিটার্ন পলিসি” পাতা",
+    about: "ফেরতের নিয়ম। যা লিখবেন, সেটাই ক্রেতাকে দেওয়া কথা",
+    fields: [
+      kicker, title, intro,
+      { ...points("highlights", "মূল কথা", "কথা", 3), hint: EMPTY },
+      text("stepsTitle", "ধাপের শিরোনাম", 80, { placeholder: "যেমন: কীভাবে রিটার্ন করবেন" }),
+      { ...points("steps", "ধাপ", "ধাপ", 8, "{phone} লিখলে সেখানে সেটিংসের ফোন নম্বর বসে যাবে"), hint: EMPTY },
+      text("yesTitle", "“যাবে” তালিকার শিরোনাম", 60, { placeholder: "যেমন: রিটার্ন করা যাবে" }),
+      lines("yes", "কখন রিটার্ন করা যাবে"),
+      text("noTitle", "“যাবে না” তালিকার শিরোনাম", 60, { placeholder: "যেমন: রিটার্ন করা যাবে না" }),
+      lines("no", "কখন রিটার্ন করা যাবে না"),
+      text("notesTitle", "পণ্যভেদে নিয়মের শিরোনাম", 80, { placeholder: "যেমন: ক্যাটাগরি অনুযায়ী নিয়ম" }),
+      { kind: "list", name: "notes", label: "পণ্যভেদে নিয়ম", item: "নিয়ম", title: "name", min: 0, maxItems: 20, hint: EMPTY, fields: [text("name", "কোন পণ্য", 60, { placeholder: "যেমন: মধু" }), area("text", "নিয়ম", 400, { placeholder: "এই পণ্য ফেরতের নিয়ম" })] },
+      text("refundTitle", "রিফান্ডের শিরোনাম", 60, { placeholder: "যেমন: রিফান্ড" }),
+      area("refundText", "রিফান্ডের নিয়ম", 800, { placeholder: "কত দিনে, কীভাবে টাকা ফেরত দেন" }),
+      text("refundButton", "বাটনের লেখা", 40, { placeholder: "যেমন: রিটার্নের অনুরোধ করুন", hint: "বাটনটি যোগাযোগ পাতায় নিয়ে যায়" }),
+    ],
+  },
   contactFaq: { name: "যোগাযোগ পাতার প্রশ্ন", about: "“যোগাযোগ” পাতার প্রশ্ন ও উত্তর", fields: [questions] },
   returnFaq: { name: "রিটার্ন পাতার প্রশ্ন", about: "“রিটার্ন পলিসি” পাতার প্রশ্ন ও উত্তর", fields: [questions] },
 } satisfies Record<Exclude<keyof SiteContent, "layout">, Section> as Record<Exclude<keyof SiteContent, "layout">, Section>;
@@ -94,7 +142,7 @@ export const SECTIONS = {
 export type SectionKey = keyof typeof SECTIONS;
 export const isSection = (key: string): key is SectionKey => Object.hasOwn(SECTIONS, key);
 /** Sections outside the home page: always shown, so not in its order. */
-export const ELSEWHERE: SectionKey[] = ["site", "contactFaq", "returnFaq"];
+export const ELSEWHERE: SectionKey[] = ["site", "aboutPage", "returnPage", "returnFaq", "contactFaq"];
 
 /** A page of this site, or a full https address. */
 export const linkField = z.string().trim().max(500).regex(/^(\/(?![/\\])|https:\/\/[^\s/])\S*$/, "সাইটের কোনো পাতা, বা https:// দিয়ে পুরো লিংক দিন");

@@ -24,7 +24,7 @@ export function ConfirmDialog({ title, confirmLabel, busy, blocked, danger, onCo
   return (
     <div className="fixed inset-0 z-[60] grid place-items-end sm:place-items-center">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="relative w-full rounded-t-2xl bg-white p-5 shadow-pop outline-none sm:max-w-md sm:rounded-2xl sm:p-6">
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="relative max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-pop outline-none sm:max-w-md sm:rounded-2xl sm:p-6">
         <h2 className="text-ink text-lg font-bold">{title}</h2>
         <div className="text-muted mt-2 text-sm">{children}</div>
         <div className="mt-5 flex justify-end gap-2">

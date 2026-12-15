@@ -11,3 +11,38 @@ export async function resizeImage(file: File, size = 256): Promise<Blob> {
   bitmap.close();
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("canvas empty"))), "image/webp", 0.85));
 }
+
+const MAX_UPLOAD = 5 * 1024 * 1024;
+
+async function drawPhoto(bitmap: ImageBitmap, width: number, height: number, quality: number): Promise<Blob> {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("canvas unavailable");
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  const blob = (type: string) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+  const webp = await blob("image/webp");
+  // Older Safari answers with a (huge) PNG when asked for WebP.
+  const out = webp?.type === "image/webp" ? webp : await blob("image/jpeg");
+  if (!out) throw new Error("canvas empty");
+  return out;
+}
+
+/** A product photo ready to upload: at most 1600 px and 5 MB. Throws an Error whose message can be shown. */
+export async function shrinkPhoto(file: File, { decode = (f: File) => createImageBitmap(f), draw = drawPhoto } = {}): Promise<Blob> {
+  const bitmap = await decode(file).catch(() => {
+    const heic = /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
+    throw new Error(heic ? "এটি আইফোনের HEIC ছবি, এই ব্রাউজারে খোলে না। ছবিটি JPG করে দিন (Settings → Camera → Formats → Most Compatible)" : "ছবিটি পড়া যায়নি। JPG, PNG বা WebP ছবি দিন");
+  });
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const [width, height] = [Math.round(bitmap.width * scale), Math.round(bitmap.height * scale)];
+  let out: Blob | undefined;
+  for (const quality of [0.86, 0.7, 0.5, 0.3]) {
+    out = await draw(bitmap, width, height, quality);
+    if (out.size <= MAX_UPLOAD) break;
+  }
+  bitmap.close?.();
+  if (!out || out.size > MAX_UPLOAD) throw new Error("ছবিটি অনেক বড়, অন্য একটি দিন");
+  return out;
+}

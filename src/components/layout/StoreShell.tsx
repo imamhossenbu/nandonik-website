@@ -29,17 +29,21 @@ export async function StoreShell({ children }: { children: React.ReactNode }) {
   return (
     <ShopDataProvider value={{ products, categories, settings }}>
       <OfferClock changesAt={changesAt} />
-      <TopStrip />
-      <Header />
-      <main className="flex flex-1 flex-col pb-20 lg:pb-0">{children}</main>
-      <Footer />
-      <Suspense fallback={<MobileBottomNavFallback />}>
-        <MobileBottomNav />
-      </Suspense>
-      <Suspense fallback={<FloatingChatFallback />}>
-        <FloatingChat />
-      </Suspense>
-      <CartDrawer />
+      <div className="contents print:hidden">
+        <TopStrip />
+        <Header />
+      </div>
+      <main className="flex flex-1 flex-col pb-20 lg:pb-0 print:p-0">{children}</main>
+      <div className="contents print:hidden">
+        <Footer />
+        <Suspense fallback={<MobileBottomNavFallback />}>
+          <MobileBottomNav />
+        </Suspense>
+        <Suspense fallback={<FloatingChatFallback />}>
+          <FloatingChat />
+        </Suspense>
+        <CartDrawer />
+      </div>
       <Suspense fallback={null}>
         <Visitor />
       </Suspense>

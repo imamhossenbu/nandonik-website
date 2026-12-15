@@ -28,3 +28,6 @@ if (!("IntersectionObserver" in globalThis)) {
   }
   Object.assign(globalThis, { IntersectionObserver: IO });
 }
+
+// jsdom does not scroll.
+Element.prototype.scrollIntoView ??= () => {};

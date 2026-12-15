@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
+import { useEffect, useEffectEvent, type RefObject } from "react";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -10,6 +10,8 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
  * element that had it when the dialog opened.
  */
 export function useDialogFocus(open: boolean, ref: RefObject<HTMLElement | null>, onClose: () => void) {
+  // Not a dependency: a new function on every render must not move the focus while someone types.
+  const close = useEffectEvent(onClose);
   useEffect(() => {
     if (!open) return;
     const returnTo = document.activeElement as HTMLElement | null;
@@ -18,7 +20,7 @@ export function useDialogFocus(open: boolean, ref: RefObject<HTMLElement | null>
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
+        close();
         return;
       }
       if (e.key !== "Tab") return;
@@ -44,5 +46,5 @@ export function useDialogFocus(open: boolean, ref: RefObject<HTMLElement | null>
       document.body.style.overflow = prevOverflow;
       returnTo?.focus?.();
     };
-  }, [open, ref, onClose]);
+  }, [open, ref]);
 }

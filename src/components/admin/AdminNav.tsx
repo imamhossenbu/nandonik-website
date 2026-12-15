@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ChartColumn, Ellipsis, ExternalLink, FolderTree, LogOut, Mail, Package, ReceiptText, Settings, X } from "lucide-react";
+import { BadgePercent, Boxes, ChartColumn, Ellipsis, ExternalLink, FolderTree, LogOut, Mail, Package, ReceiptText, Settings, X } from "lucide-react";
 import { LogoMark, Wordmark } from "@/components/layout/LogoMark";
 import { useLogout } from "@/lib/hooks/useLogout";
 import { cn } from "@/lib/utils/cn";
@@ -13,10 +13,15 @@ const LINKS = [
   { href: "/admin", label: "ড্যাশবোর্ড", icon: ChartColumn },
   { href: "/admin/orders", label: "অর্ডার", icon: ReceiptText, count: "pending" },
   { href: "/admin/products", label: "পণ্য", icon: Package },
+  { href: "/admin/inventory", label: "ইনভেন্টরি", icon: Boxes },
+  { href: "/admin/offers", label: "অফার", icon: BadgePercent },
   { href: "/admin/messages", label: "মেসেজ", icon: Mail, count: "unread" },
   { href: "/admin/categories", label: "ক্যাটাগরি", icon: FolderTree },
   { href: "/admin/settings", label: "সেটিংস", icon: Settings },
 ] as const;
+
+/** On a phone these stay in the bar; the rest open under "আরও". */
+const TABS: string[] = ["/admin", "/admin/orders", "/admin/products", "/admin/messages"];
 
 type Counts = { pending: number; unread: number };
 const isActive = (href: string, pathname: string | null) => !!pathname && (pathname === href || (href !== "/admin" && pathname.startsWith(href + "/")));
@@ -28,8 +33,8 @@ function Count({ n, className }: { n: number; className?: string }) {
 export function AdminNavView({ pathname, counts }: { pathname: string | null; counts: Counts }) {
   const [more, setMore] = useState(false);
   const { logout, busy } = useLogout();
-  const main = LINKS.slice(0, 4);
-  const rest = LINKS.slice(4);
+  const main = LINKS.filter((l) => TABS.includes(l.href));
+  const rest = LINKS.filter((l) => !TABS.includes(l.href));
   const inRest = rest.some((l) => isActive(l.href, pathname));
 
   return (

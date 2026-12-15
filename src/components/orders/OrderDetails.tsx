@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { Banknote, MapPin, Phone, User } from "lucide-react";
+import Link from "next/link";
+import { Banknote, FileText, MapPin, Phone, User } from "lucide-react";
 import { formatNumber, formatPrice } from "@/lib/utils/format";
 import type { Order } from "@/types";
 import { OrderTimeline } from "./OrderTimeline";
@@ -11,7 +12,10 @@ export function OrderDetails({ order }: { order: Order }) {
       <OrderTimeline status={order.status} history={order.statusHistory ?? []} />
       <div className="grid gap-4 md:grid-cols-[1fr_280px]">
         <div className="rounded-xl bg-white p-4 ring-1 ring-navy/8">
-          <p className="text-navy mb-3 text-sm font-bold">পণ্যসমূহ</p>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <p className="text-navy text-sm font-bold">পণ্যসমূহ</p>
+            <Link href={`/invoice?order=${order.orderNumber}`} className="text-cta flex items-center gap-1 text-sm font-medium hover:underline"><FileText className="h-4 w-4" /> ইনভয়েস</Link>
+          </div>
           <ul className="space-y-3">
             {order.items.map((i) => (
               <li key={`${i.productId}-${i.variantId}`} className="flex items-center gap-3">

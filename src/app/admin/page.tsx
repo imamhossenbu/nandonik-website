@@ -39,7 +39,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
         <StatCard label="বিক্রি" value={formatPrice(s.sales)} now={s.sales} before={s.previousSales} note="বাতিল অর্ডার বাদে" icon={Banknote} />
         <StatCard label="অর্ডার" value={formatNumber(s.orders)} now={s.orders} before={s.previousOrders} note="বাতিল অর্ডার বাদে" icon={ReceiptText} href="/admin/orders" />
         <StatCard label="অপেক্ষায়" value={formatNumber(s.pending)} note={s.pending ? "ফোন করে কনফার্ম করুন" : "সব দেখা হয়েছে"} icon={Clock3} href="/admin/orders?status=pending" alert={s.pending > 0} />
-        <StatCard label="কম স্টক" value={formatNumber(s.lowCount)} note="5টি বা তার কম আছে" icon={PackageMinus} href="/admin/products?stock=low" alert={s.lowCount > 0} />
+        <StatCard label="কম স্টক" value={formatNumber(s.lowCount)} note="কমে এসেছে বা শেষ" icon={PackageMinus} href="/admin/inventory?show=low" alert={s.lowCount > 0} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
@@ -96,7 +96,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
             )}
           />
         </section>
-        <Panel title="স্টক শেষের পথে" action={s.lowCount > s.low.length && <Link href="/admin/products?stock=low" className="text-cta text-sm font-medium hover:underline">সব দেখুন</Link>}>
+        <Panel title="স্টক শেষের পথে" action={s.lowCount > s.low.length && <Link href="/admin/inventory?show=low" className="text-cta text-sm font-medium hover:underline">সব দেখুন</Link>}>
           {s.low.length === 0 ? (
             <p className="text-muted py-6 text-center text-sm">সব পণ্যের স্টক ঠিক আছে</p>
           ) : (
